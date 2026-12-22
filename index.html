@@ -208,6 +208,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .row2,.row3{display:grid;gap:8px 10px}
 .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row2.pipe{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 .in{width:100%;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 10px;font:600 17px var(--body)}
 textarea.in{height:auto;min-height:96px;padding:8px 10px;font-weight:400;resize:vertical}
 .cline{font-size:14.5px;color:var(--muted);line-height:1.35}
@@ -251,7 +252,7 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="6396b8015b">
+<meta name="rt-sniper-version" content="2db3395c2e">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -357,6 +358,10 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
   </div>
   <section class="card" id="c-time" aria-labelledby="h-time">
     <h3 id="h-time">Shot time</h3>
+    <div class="row2 pipe">
+      <div class="f"><label for="s-size">Pipe size</label><select id="s-size"></select></div>
+      <div class="f"><label for="s-sch">Schedule</label><select id="s-sch"></select></div>
+    </div>
     <div class="row2">
       <div class="f"><label for="s-film">Film</label><select id="s-film"></select></div>
       <div class="f"><label for="s-ff">Film factor (R)</label><input class="in" id="s-ff" inputmode="decimal" autocomplete="off"></div>
@@ -1476,6 +1481,7 @@ $('cam-del').addEventListener('click', () => {
 
 /* ---------- shots ---------- */
 let camOpts = '';
+let schOpts = '';
 const lenVal = (mm, u) => isPos(mm) ? len(mm, u) : '';
 const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el && el.value !== v) el.value = v; };
 const needs = l => 'Enter the ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]) + '.';
@@ -1497,7 +1503,12 @@ function renderShots() {
   $('s-iso').value = ui.noCam.iso;
   setVal('s-ci', ui.noCam.ci ? nf(ui.noCam.ci, 2) : '');
   $('s-camline').textContent = src.ci > 0 ? `${ISOS[src.iso]} · ${ciTxt(src.ci)} today` : `${ISOS[src.iso]} · enter today's Ci`;
-  // shot time
+  // shot time: the pipe is the same one Tapes uses
+  if (!$('s-size').options.length) $('s-size').innerHTML = SIZES.map(n => `<option value="${n}">${n}</option>`).join('');
+  const so = schsAt(cur.name).map(([s, i, m]) => `<option value="${s}">${schLabel(s)} · ${u.thick === 'in' ? i.toFixed(3) + ' in' : mm2(m) + ' mm'}</option>`).join('');
+  if (so !== schOpts) { $('s-sch').innerHTML = so; schOpts = so; }
+  $('s-size').value = cur.name;
+  $('s-sch').value = S.sch;
   if (!$('s-film').options.length) $('s-film').innerHTML = Object.keys(FILM_DEF).map(k => `<option value="${k}">${k}</option>`).join('');
   const film = ui.film, ff = DB.settings.films[film], th = thickNow(), a = th.auto;
   $('s-film').value = film;
@@ -1508,8 +1519,8 @@ function renderShots() {
   setVal('s-t', len(th.mm, u.thick));
   $('s-pano').checked = ui.panoramic;
   $('s-twork').textContent = th.how === 'typed'
-    ? `Typed in. Auto would be ${len(a.mm, u.thick)} ${u.thick} (${th.pipe}).`
-    : `${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)} = ${len(a.mm, u.thick)} ${u.thick} (${th.pipe}${ui.panoramic ? ', panoramic' : ''})`;
+    ? `Typed in. Auto would be ${len(a.mm, u.thick)} ${u.thick}.`
+    : `${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)} = ${len(a.mm, u.thick)} ${u.thick}`;
   $('s-tauto').hidden = th.how !== 'typed';
   const miss = [];
   if (!(src.ci > 0)) miss.push('Ci');
@@ -1621,6 +1632,9 @@ $('v-shots').addEventListener('change', e => {
     case 's-pano': ui.panoramic = el.checked; break;
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
     case 'y-date': ydate = el.value || null; renderShots(); return;
+    case 's-size': case 's-sch':   // a typed thickness was for the old pipe, so go back to auto
+      if (el.id === 's-size') setSize(el.value); else S.sch = el.value;
+      ui.thick = null; saveData(); update(); renderShots(); return;
     default: renderShots(); return;   // a text field was left: show its tidy value
   }
   saveData(); renderShots();
