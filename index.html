@@ -251,7 +251,7 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="5c1070497b">
+<meta name="rt-sniper-version" content="6396b8015b">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -345,7 +345,72 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 </section>
 </div>
 
-<div id="v-shots" class="view" hidden><div class="wrap vpad"><h2>Shots</h2><p class="empty">Shot times come in the next update.</p></div></div>
+<div id="v-shots" class="view" hidden><div class="wrap vpad">
+  <h2>Shots</h2>
+  <div class="card">
+    <div class="f"><label for="s-cam">Camera</label><select id="s-cam"></select></div>
+    <div class="row2" id="s-nocam" hidden>
+      <div class="f"><label for="s-iso">Isotope</label><select id="s-iso"><option value="ir192">Ir-192</option><option value="se75">Se-75</option><option value="co60">Co-60</option></select></div>
+      <div class="f"><label for="s-ci">Ci today</label><input class="in" id="s-ci" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <p class="cline" id="s-camline"></p>
+  </div>
+  <section class="card" id="c-time" aria-labelledby="h-time">
+    <h3 id="h-time">Shot time</h3>
+    <div class="row2">
+      <div class="f"><label for="s-film">Film</label><select id="s-film"></select></div>
+      <div class="f"><label for="s-ff">Film factor (R)</label><input class="in" id="s-ff" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="s-sfd" id="s-sfd-l">SFD</label><input class="in" id="s-sfd" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="s-t" id="s-t-l">Thickness</label><input class="in" id="s-t" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <label class="sw"><input type="checkbox" id="s-pano"> Panoramic (1 wall)</label>
+    <p class="cline" id="s-twork"></p>
+    <button type="button" class="linkb" id="s-tauto" hidden>Use auto</button>
+    <div class="out"><p class="big" id="s-time"></p><p class="cline" id="s-work"></p></div>
+  </section>
+  <section class="card" id="c-scale" aria-labelledby="h-scale">
+    <h3 id="h-scale">Scale a known shot</h3>
+    <div class="row3">
+      <div class="f"><label for="k-old">Old time (m:ss)</label><input class="in" id="k-old" autocomplete="off" placeholder="2:30"></div>
+      <div class="f"><label for="k-oci">Old Ci</label><input class="in" id="k-oci" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="k-nci">New Ci</label><input class="in" id="k-nci" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <details class="more" id="k-more"><summary>More changes</summary>
+      <div class="row2"><div class="f"><label for="k-osfd" id="k-osfd-l">Old SFD</label><input class="in" id="k-osfd" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="k-nsfd" id="k-nsfd-l">New SFD</label><input class="in" id="k-nsfd" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="row2"><div class="f"><label for="k-ot" id="k-ot-l">Old thickness</label><input class="in" id="k-ot" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="k-nt" id="k-nt-l">New thickness</label><input class="in" id="k-nt" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="row2"><div class="f"><label for="k-of">Old film</label><select id="k-of"></select></div>
+        <div class="f"><label for="k-nf">New film</label><select id="k-nf"></select></div></div>
+    </details>
+    <div class="out"><p class="big" id="k-time"></p><p class="cline" id="k-work"></p></div>
+  </section>
+  <section class="card" id="c-decay" aria-labelledby="h-decay">
+    <h3 id="h-decay">Decay</h3>
+    <p class="cline" id="y-none" hidden>Pick a camera to see decay.</p>
+    <div class="form" id="y-body">
+      <div class="out"><p class="big" id="y-today"></p><p class="cline">today</p></div>
+      <div class="row2">
+        <div class="f"><label for="y-date">Ci on</label><input class="in" id="y-date" type="date"></div>
+        <p class="yci" id="y-ci"></p>
+      </div>
+      <button type="button" class="linkb" id="y-tb" aria-expanded="false" aria-controls="y-tbl">Show table</button>
+      <div class="tw" id="y-tbl" hidden></div>
+    </div>
+  </section>
+  <section class="card" id="c-ug" aria-labelledby="h-ug">
+    <h3 id="h-ug">Ug</h3>
+    <div class="row3">
+      <div class="f"><label for="g-f" id="g-f-l">F</label><input class="in" id="g-f" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="g-ofd" id="g-ofd-l">OFD</label><input class="in" id="g-ofd" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="g-sfd" id="g-sfd-l">SFD</label><input class="in" id="g-sfd" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="btns"><button type="button" class="tool" id="g-wall" aria-label="Set OFD to 1 wall plus reinforcement">Wall</button><button type="button" class="tool" id="g-od" aria-label="Set OFD to the pipe OD">OD</button></div>
+    <div class="out"><p class="big" id="g-ug"></p><p class="cline" id="g-work"></p></div>
+  </section>
+</div></div>
 <div id="v-cams" class="view" hidden><div class="wrap vpad">
   <div class="vhead"><h2>Cameras</h2><button type="button" class="tool" id="cam-add">Add camera</button></div>
   <div class="clist" id="cam-list"></div>
@@ -1180,6 +1245,31 @@ function readBackup(text) {
   const data = cleanData(o.data);
   return { ok: true, data, tapes: o.tapes && typeof o.tapes === 'object' ? o.tapes : null, saved: isWhen(o.saved) ? o.saved : null, cams: data.cameras.length, notes: data.shots.length };
 }
+/* exposure in seconds = 3600 × film factor × SFD(m)² × 2^(thickness ÷ HVL) ÷ (Ci × output) */
+const shotSec = ({ ff, sfdMm, tMm, ci, g, hvl }) => 3600 * ff * (sfdMm / 1000) ** 2 * Math.pow(2, tMm / hvl) / (ci * g);
+/* a known good shot, moved to today's Ci; each optional pair only counts when both halves are filled in */
+function scaleSec({ oldSec, oldCi, newCi, oldSfd, newSfd, oldT, newT, hvl, oldFf, newFf }) {
+  let t = oldSec * oldCi / newCi;
+  if (oldSfd > 0 && newSfd > 0) t *= (newSfd / oldSfd) ** 2;
+  if (isNum(oldT) && isNum(newT) && hvl > 0) t *= Math.pow(2, (newT - oldT) / hvl);
+  if (oldFf > 0 && newFf > 0) t *= newFf / oldFf;
+  return t;
+}
+const ugMm = (f, ofd, sfd) => f * ofd / (sfd - ofd);
+function fmtTime(sec) {
+  if (!isNum(sec) || sec < 0) return '—';
+  if (sec > 86400) return 'Over 24 h';
+  const s = Math.round(sec), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+  return h ? `${h}:${pad2(m)}:${pad2(r)}` : `${m}:${pad2(r)}`;
+}
+/* "2:30", "1:02:03", or plain minutes like "2" or "2.5" */
+function parseTime(t) {
+  const s = String(t ?? '').trim();
+  if (/^\d+([.,]\d+)?$/.test(s)) return num(s) * 60;
+  const m = s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+  if (!m || +m[2] > 59 || (m[3] !== undefined && +m[3] > 59)) return null;
+  return m[3] === undefined ? +m[1] * 60 + +m[2] : +m[1] * 3600 + +m[2] * 60 + +m[3];
+}
 /* ---------- end shots pure ---------- */
 
 /* ---------- saved data: cameras, shots, settings ---------- */
@@ -1200,7 +1290,6 @@ function setTab(t, quiet) {
   if (!quiet) scrollTo(0, 0);
 }
 function renderTab() { if (curTab === 'cams') renderCams(); else if (curTab === 'shots') renderShots(); else if (curTab === 'notes') renderNotes(); }
-function renderShots() {}
 function renderNotes() {}
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 
@@ -1384,6 +1473,159 @@ $('cam-del').addEventListener('click', () => {
   if (DB.ui.camId === camEdit) DB.ui.camId = DB.cameras.length ? DB.cameras[0].id : null;
   saveData(); closeCam();
 });
+
+/* ---------- shots ---------- */
+let camOpts = '';
+const lenVal = (mm, u) => isPos(mm) ? len(mm, u) : '';
+const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el && el.value !== v) el.value = v; };
+const needs = l => 'Enter the ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]) + '.';
+function srcNow() {
+  const cam = DB.cameras.find(c => c.id === DB.ui.camId) || null;
+  const iso = cam ? cam.iso : DB.ui.noCam.iso, p = DB.settings.iso[iso];
+  return { cam, iso, g: p.g, hvl: p.hvl, half: p.half, ci: cam ? ciToday(cam) : DB.ui.noCam.ci };
+}
+function thickNow() {
+  const P = pipeNow(), a = autoThick(P.wmm, P.odIn, DB.ui.panoramic, DB.settings.reinf), pipe = `${cur.name} ${schLabel(S.sch)}`;
+  return DB.ui.thick ? { mm: DB.ui.thick, how: 'typed', auto: a, pipe } : { mm: a.mm, how: DB.ui.panoramic ? 'panoramic' : '2 walls', auto: a, pipe };
+}
+function renderShots() {
+  const u = DB.settings.units, ui = DB.ui, src = srcNow();
+  const opts = DB.cameras.map(c => `<option value="${esc(c.id)}">${esc(camName(c))}</option>`).join('') + '<option value="">No camera</option>';
+  if (opts !== camOpts) { $('s-cam').innerHTML = opts; camOpts = opts; }
+  $('s-cam').value = src.cam ? src.cam.id : '';
+  $('s-nocam').hidden = !!src.cam;
+  $('s-iso').value = ui.noCam.iso;
+  setVal('s-ci', ui.noCam.ci ? nf(ui.noCam.ci, 2) : '');
+  $('s-camline').textContent = src.ci > 0 ? `${ISOS[src.iso]} · ${ciTxt(src.ci)} today` : `${ISOS[src.iso]} · enter today's Ci`;
+  // shot time
+  if (!$('s-film').options.length) $('s-film').innerHTML = Object.keys(FILM_DEF).map(k => `<option value="${k}">${k}</option>`).join('');
+  const film = ui.film, ff = DB.settings.films[film], th = thickNow(), a = th.auto;
+  $('s-film').value = film;
+  setVal('s-ff', nf(ff, 3));
+  $('s-sfd-l').textContent = `SFD (${u.sfd})`;
+  setVal('s-sfd', lenVal(ui.sfd, u.sfd));
+  $('s-t-l').textContent = `Thickness (${u.thick})`;
+  setVal('s-t', len(th.mm, u.thick));
+  $('s-pano').checked = ui.panoramic;
+  $('s-twork').textContent = th.how === 'typed'
+    ? `Typed in. Auto would be ${len(a.mm, u.thick)} ${u.thick} (${th.pipe}).`
+    : `${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)} = ${len(a.mm, u.thick)} ${u.thick} (${th.pipe}${ui.panoramic ? ', panoramic' : ''})`;
+  $('s-tauto').hidden = th.how !== 'typed';
+  const miss = [];
+  if (!(src.ci > 0)) miss.push('Ci');
+  if (!(ui.sfd > 0)) miss.push('SFD');
+  if (!(th.mm > 0)) miss.push('thickness');
+  const sec = miss.length ? NaN : shotSec({ ff, sfdMm: ui.sfd, tMm: th.mm, ci: src.ci, g: src.g, hvl: src.hvl });
+  $('s-time').textContent = fmtTime(sec);
+  $('s-work').textContent = miss.length ? needs(miss)
+    : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(ui.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
+  renderCards(src);
+}
+function renderCards(src) { renderScale(src); renderDecay(src); renderUg(src); }
+let ydate = null, ytable = false;
+function renderDecay(src) {
+  const c = src.cam;
+  $('y-none').hidden = !!c;
+  $('y-body').hidden = !c;
+  if (!c) return;
+  const today = todayYmd();
+  if (!ydate) ydate = today;
+  $('y-today').textContent = ciTxt(src.ci);
+  setVal('y-date', ydate);
+  $('y-ci').textContent = isYmd(ydate) ? ciTxt(ciOn(c.ci, c.assay, ydate, src.half)) : '—';
+  $('y-tb').textContent = ytable ? 'Hide table' : 'Show table';
+  $('y-tb').setAttribute('aria-expanded', ytable);
+  $('y-tbl').hidden = !ytable;
+  if (ytable) $('y-tbl').innerHTML = '<table><thead><tr><th>Date</th><th>Days from today</th><th>Ci</th></tr></thead><tbody>' +
+    decayRows(c.ci, c.assay, today, src.half).map(r => `<tr><td>${r.ymd}</td><td>${r.days}</td><td>${r.ci.toFixed(1)}</td></tr>`).join('') + '</tbody></table>';
+}
+function renderUg(src) {
+  const u = DB.settings.units, ui = DB.ui, f = ui.f || (src.cam && src.cam.diag) || null;
+  $('g-f-l').textContent = `F (${u.diag})`;
+  setVal('g-f', lenVal(f, u.diag));
+  $('g-ofd-l').textContent = `OFD (${u.ofd})`;
+  setVal('g-ofd', lenVal(ui.ofd, u.ofd));
+  $('g-sfd-l').textContent = `SFD (${u.sfd})`;
+  setVal('g-sfd', lenVal(ui.sfd, u.sfd));
+  const miss = [];
+  if (!f) miss.push('F');
+  if (!ui.ofd) miss.push('OFD');
+  if (!ui.sfd) miss.push('SFD');
+  let ug = NaN, why;
+  if (miss.length) why = needs(miss);
+  else if (ui.ofd >= ui.sfd) why = 'OFD must be smaller than SFD.';
+  else {
+    ug = ugMm(f, ui.ofd, ui.sfd);
+    why = `${(ug / 25.4).toFixed(3)} in · ${len(f, 'mm', 1)} × ${len(ui.ofd, 'mm', 1)} ÷ (${len(ui.sfd, 'mm')} − ${len(ui.ofd, 'mm', 1)}) mm`;
+  }
+  $('g-ug').textContent = isNum(ug) ? ug.toFixed(2) + ' mm' : '—';
+  $('g-work').textContent = why;
+}
+$('g-wall').addEventListener('click', () => { const P = pipeNow(); DB.ui.ofd = autoThick(P.wmm, P.odIn, true, DB.settings.reinf).mm; saveData(); renderShots(); });
+$('g-od').addEventListener('click', () => { DB.ui.ofd = pipeNow().odMm; saveData(); renderShots(); });
+$('y-tb').addEventListener('click', () => { ytable = !ytable; renderShots(); });
+function renderScale(src) {
+  const u = DB.settings.units, k = DB.ui.scale, films = DB.settings.films;
+  if (!$('k-of').options.length) {
+    const o = '<option value="">Same film</option>' + Object.keys(FILM_DEF).map(f => `<option value="${f}">${f}</option>`).join('');
+    $('k-of').innerHTML = o; $('k-nf').innerHTML = o;
+  }
+  const nci = k.nci || (src.ci > 0 ? src.ci : null);
+  setVal('k-old', k.old ? fmtTime(k.old) : '');
+  setVal('k-oci', k.oci ? nf(k.oci, 2) : '');
+  setVal('k-nci', nci ? nf(nci, 2) : '');
+  [['osfd', 'sfd', 'Old SFD'], ['nsfd', 'sfd', 'New SFD'], ['ot', 'thick', 'Old thickness'], ['nt', 'thick', 'New thickness']].forEach(([key, m, l]) => {
+    $('k-' + key + '-l').textContent = `${l} (${u[m]})`;
+    setVal('k-' + key, lenVal(k[key], u[m]));
+  });
+  $('k-of').value = k.of || '';
+  $('k-nf').value = k.nf || '';
+  const miss = [];
+  if (!k.old) miss.push('old time');
+  if (!k.oci) miss.push('old Ci');
+  if (!nci) miss.push('new Ci');
+  const both = k.of && k.nf;
+  const sec = miss.length ? NaN : scaleSec({ oldSec: k.old, oldCi: k.oci, newCi: nci, oldSfd: k.osfd, newSfd: k.nsfd, oldT: k.ot, newT: k.nt,
+    hvl: src.hvl, oldFf: both ? films[k.of] : null, newFf: both ? films[k.nf] : null });
+  $('k-time').textContent = fmtTime(sec);
+  const parts = miss.length ? [] : [`${fmtTime(k.old)} at ${nf(k.oci, 2)} Ci → ${nf(nci, 2)} Ci`];
+  if (!miss.length && k.osfd && k.nsfd) parts.push(`SFD ${len(k.osfd, u.sfd)} → ${len(k.nsfd, u.sfd)} ${u.sfd}`);
+  if (!miss.length && isPos(k.ot) && isPos(k.nt)) parts.push(`${len(k.ot, u.thick)} → ${len(k.nt, u.thick)} ${u.thick} at HVL ${nf(src.hvl, 2)} mm`);
+  if (!miss.length && both) parts.push(`${k.of} → ${k.nf}`);
+  $('k-work').textContent = miss.length ? needs(miss) : parts.join(' · ');
+}
+$('v-shots').addEventListener('input', e => {
+  const el = e.target, ui = DB.ui, u = DB.settings.units, v = num(el.value), pos = v > 0 ? v : null;
+  switch (el.id) {
+    case 's-ci': ui.noCam.ci = pos; break;
+    case 's-ff': if (!pos) return; DB.settings.films[ui.film] = pos; break;
+    case 's-sfd': case 'g-sfd': ui.sfd = pos ? toMm(pos, u.sfd) : null; break;
+    case 's-t': ui.thick = pos ? toMm(pos, u.thick) : null; break;
+    case 'k-old': ui.scale.old = parseTime(el.value) || null; break;
+    case 'k-oci': ui.scale.oci = pos; break;
+    case 'k-nci': ui.scale.nci = pos; break;
+    case 'k-osfd': case 'k-nsfd': ui.scale[el.id.slice(2)] = pos ? toMm(pos, u.sfd) : null; break;
+    case 'k-ot': case 'k-nt': ui.scale[el.id.slice(2)] = pos ? toMm(pos, u.thick) : null; break;
+    case 'g-f': ui.f = pos ? toMm(pos, u.diag) : null; break;
+    case 'g-ofd': ui.ofd = pos ? toMm(pos, u.ofd) : null; break;
+    default: return;
+  }
+  saveData(); renderShots();
+});
+$('v-shots').addEventListener('change', e => {
+  const el = e.target, ui = DB.ui;
+  switch (el.id) {
+    case 's-cam': ui.camId = el.value || null; delete ui.scale.nci; ui.f = null; break;   // Scale and Ug start again from the new camera
+    case 's-iso': ui.noCam.iso = el.value; break;
+    case 's-film': ui.film = el.value; break;
+    case 's-pano': ui.panoramic = el.checked; break;
+    case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
+    case 'y-date': ydate = el.value || null; renderShots(); return;
+    default: renderShots(); return;   // a text field was left: show its tidy value
+  }
+  saveData(); renderShots();
+});
+$('s-tauto').addEventListener('click', () => { DB.ui.thick = null; saveData(); renderShots(); });
 
 /* ---------- start: link first, then last choices, then defaults ---------- */
 let stored = null;
