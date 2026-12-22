@@ -252,7 +252,7 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="2db3395c2e">
+<meta name="rt-sniper-version" content="85c0bc4e99">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -374,6 +374,8 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
     <p class="cline" id="s-twork"></p>
     <button type="button" class="linkb" id="s-tauto" hidden>Use auto</button>
     <div class="out"><p class="big" id="s-time"></p><p class="cline" id="s-work"></p></div>
+    <button type="button" class="tool wide" id="s-save">Save shot</button>
+    <p class="msg" id="s-msg" role="status"></p>
   </section>
   <section class="card" id="c-scale" aria-labelledby="h-scale">
     <h3 id="h-scale">Scale a known shot</h3>
@@ -441,7 +443,40 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
     <div class="btns"><button type="submit" class="tool">Save</button><button type="button" class="tool" id="cam-cancel">Cancel</button><button type="button" class="tool danger" id="cam-del" hidden>Delete</button></div>
   </form>
 </div></div>
-<div id="v-notes" class="view" hidden><div class="wrap vpad"><h2>Notes</h2><p class="empty">Saved shots come in a later update.</p></div></div>
+<div id="v-notes" class="view" hidden><div class="wrap vpad">
+  <h2>Notes</h2>
+  <div class="clist" id="n-list"></div>
+  <form class="card form" id="n-form" hidden novalidate>
+    <h3>Shot note</h3>
+    <div class="f"><label for="n-at">Date and time</label><input class="in" id="n-at" type="datetime-local"></div>
+    <div class="row2">
+      <div class="f"><label for="n-sec">Time shot (m:ss)</label><input class="in" id="n-sec" autocomplete="off"></div>
+      <div class="f"><label for="n-sfd" id="n-sfd-l">SFD</label><input class="in" id="n-sfd" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="f"><label for="n-cam">Camera</label><input class="in" id="n-cam" autocomplete="off"></div>
+    <div class="row3">
+      <div class="f"><label for="n-iso">Isotope</label><select id="n-iso"><option value="">–</option><option value="ir192">Ir-192</option><option value="se75">Se-75</option><option value="co60">Co-60</option></select></div>
+      <div class="f"><label for="n-capsule">Capsule</label><input class="in" id="n-capsule" autocomplete="off"></div>
+      <div class="f"><label for="n-ci">Ci</label><input class="in" id="n-ci" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="n-film">Film</label><input class="in" id="n-film" autocomplete="off"></div>
+      <div class="f"><label for="n-ff">Film factor (R)</label><input class="in" id="n-ff" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="n-t" id="n-t-l">Thickness</label><input class="in" id="n-t" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="n-how">Thickness from</label><select id="n-how"><option value="2 walls">2 walls</option><option value="panoramic">Panoramic</option><option value="typed">Typed</option></select></div>
+    </div>
+    <div class="f"><label for="n-pipe">Pipe</label><input class="in" id="n-pipe" autocomplete="off"></div>
+    <div class="row2">
+      <div class="f"><label for="n-temp">Chem temp (°F)</label><input class="in" id="n-temp" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="n-dev">Dev time (m:ss)</label><input class="in" id="n-dev" autocomplete="off"></div>
+    </div>
+    <div class="f"><label for="n-notes">Notes</label><textarea class="in" id="n-notes" rows="4"></textarea></div>
+    <p class="msg" id="n-msg" role="status"></p>
+    <div class="btns"><button type="submit" class="tool">Save</button><button type="button" class="tool" id="n-cancel">Cancel</button><button type="button" class="tool danger" id="n-del">Delete</button></div>
+  </form>
+</div></div>
 
 <nav id="tabs" aria-label="Sections">
   <button type="button" data-tab="tapes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Tapes</button>
@@ -1275,6 +1310,11 @@ function parseTime(t) {
   if (!m || +m[2] > 59 || (m[3] !== undefined && +m[3] > 59)) return null;
   return m[3] === undefined ? +m[1] * 60 + +m[2] : +m[1] * 3600 + +m[2] * 60 + +m[3];
 }
+/* a note copies the camera details, so deleting the camera later leaves the note as it was */
+function makeShot(id, at, src, film, ff, th, sfdMm, sec) {
+  return cleanShot({ id, at, cam: src.cam ? camName(src.cam) : 'No camera', iso: src.iso, capsule: src.cam ? src.cam.capsule : '', ci: src.ci,
+    film, ff, tMm: th.mm, how: th.how, pipe: th.how === 'typed' ? null : th.pipe, sfdMm, sec, temp: null, dev: null, notes: '' });
+}
 /* ---------- end shots pure ---------- */
 
 /* ---------- saved data: cameras, shots, settings ---------- */
@@ -1295,7 +1335,6 @@ function setTab(t, quiet) {
   if (!quiet) scrollTo(0, 0);
 }
 function renderTab() { if (curTab === 'cams') renderCams(); else if (curTab === 'shots') renderShots(); else if (curTab === 'notes') renderNotes(); }
-function renderNotes() {}
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 
 /* ---------- settings ---------- */
@@ -1480,7 +1519,7 @@ $('cam-del').addEventListener('click', () => {
 });
 
 /* ---------- shots ---------- */
-let camOpts = '';
+let camOpts = '', lastShot = null;
 let schOpts = '';
 const lenVal = (mm, u) => isPos(mm) ? len(mm, u) : '';
 const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el && el.value !== v) el.value = v; };
@@ -1528,6 +1567,9 @@ function renderShots() {
   if (!(th.mm > 0)) miss.push('thickness');
   const sec = miss.length ? NaN : shotSec({ ff, sfdMm: ui.sfd, tMm: th.mm, ci: src.ci, g: src.g, hvl: src.hvl });
   $('s-time').textContent = fmtTime(sec);
+  lastShot = miss.length ? null : { sec, src, film, ff, th, sfdMm: ui.sfd };
+  $('s-save').disabled = !lastShot;
+  $('s-msg').textContent = '';   // a "Saved" message only stays until something changes
   $('s-work').textContent = miss.length ? needs(miss)
     : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(ui.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
   renderCards(src);
@@ -1640,6 +1682,97 @@ $('v-shots').addEventListener('change', e => {
   saveData(); renderShots();
 });
 $('s-tauto').addEventListener('click', () => { DB.ui.thick = null; saveData(); renderShots(); });
+$('s-save').addEventListener('click', () => {
+  if (!lastShot) return;
+  const x = lastShot, rec = makeShot(newId(), new Date().toISOString(), x.src, x.film, x.ff, x.th, x.sfdMm, x.sec);
+  DB.shots.unshift(rec);
+  saveData();
+  $('s-msg').textContent = `Saved to Notes: ${fmtTime(rec.sec)}.`;
+});
+
+/* ---------- notes: saved shots ---------- */
+let noteEdit = null, noteDel = null;
+const localDT = iso => { const d = new Date(iso); return `${todayYmd(d)}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const shortWhen = iso => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function renderNotes() {
+  const editing = noteEdit !== null, u = DB.settings.units;
+  $('n-form').hidden = !editing;
+  $('n-list').hidden = editing;
+  if (editing) return;
+  $('n-list').innerHTML = DB.shots.length ? DB.shots.map(s =>
+    `<button type="button" class="crow" data-note="${esc(s.id)}"><span class="cn">${esc(s.cam || 'No camera')}</span><span class="ci">${fmtTime(s.sec)}</span>` +
+    `<span class="cd">${esc(shortWhen(s.at))} · ${s.tMm ? len(s.tMm, u.thick) + ' ' + u.thick : 'no thickness'}${s.film ? ' · ' + esc(s.film) : ''}` +
+    `${s.temp !== null ? ' · ' + nf(s.temp, 1) + ' °F' : ''}</span></button>`).join('')
+    : '<p class="empty">No saved shots yet. Use Save shot on the Shots tab.</p>';
+}
+function openNote(id) {
+  const s = DB.shots.find(x => x.id === id), u = DB.settings.units;
+  if (!s) return;
+  noteEdit = id;
+  noteDel = null;
+  $('n-at').value = localDT(s.at);
+  $('n-sec').value = s.sec ? fmtTime(s.sec) : '';
+  $('n-cam').value = s.cam;
+  $('n-iso').value = s.iso || '';
+  $('n-capsule').value = s.capsule;
+  $('n-ci').value = s.ci ? nf(s.ci, 2) : '';
+  $('n-film').value = s.film;
+  $('n-ff').value = s.ff ? nf(s.ff, 3) : '';
+  $('n-t-l').textContent = `Thickness (${u.thick})`;
+  $('n-t').value = lenVal(s.tMm, u.thick);
+  $('n-how').value = s.how;
+  $('n-pipe').value = s.pipe || '';
+  $('n-sfd-l').textContent = `SFD (${u.sfd})`;
+  $('n-sfd').value = lenVal(s.sfdMm, u.sfd);
+  $('n-temp').value = s.temp !== null ? nf(s.temp, 1) : '';
+  $('n-dev').value = s.dev ? fmtTime(s.dev) : '';
+  $('n-notes').value = s.notes;
+  $('n-del').textContent = 'Delete';
+  $('n-msg').textContent = '';
+  renderNotes(); scrollTo(0, 0);
+}
+$('n-list').addEventListener('click', e => { const b = e.target.closest('[data-note]'); if (b) openNote(b.dataset.note); });
+$('n-cancel').addEventListener('click', () => { noteEdit = null; renderNotes(); });
+$('n-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const say = t => { $('n-msg').textContent = t; }, u = DB.settings.units, val = id => $(id).value.trim();
+  // the box only holds minutes: if it wasn't changed, keep the exact time so the note keeps its place in the list
+  const old = DB.shots.find(s => s.id === noteEdit), atTxt = val('n-at');
+  const at = old && atTxt === localDT(old.at) ? new Date(old.at) : new Date(atTxt);
+  if (isNaN(at)) return say('Enter the date and time.');
+  const fields = { sec: ['n-sec', parseTime, 'time shot'], dev: ['n-dev', parseTime, 'dev time'], ci: ['n-ci', num, 'Ci'], ff: ['n-ff', num, 'film factor'], t: ['n-t', num, 'thickness'], sfd: ['n-sfd', num, 'SFD'] };
+  const got = {};
+  for (const [k, [id, read, name]] of Object.entries(fields)) {
+    const t = val(id);
+    got[k] = t ? read(t) : null;
+    if (t && !(got[k] > 0)) return say(`Check the ${name}.`);
+  }
+  const tt = val('n-temp'), temp = tt ? num(tt) : null;
+  if (tt && temp === null) return say('Check the chem temp.');
+  const rec = cleanShot({ id: noteEdit, at: at.toISOString(), cam: val('n-cam'), iso: $('n-iso').value || null, capsule: val('n-capsule'), ci: got.ci,
+    film: val('n-film'), ff: got.ff, tMm: got.t ? toMm(got.t, u.thick) : null, how: $('n-how').value, pipe: val('n-pipe') || null,
+    sfdMm: got.sfd ? toMm(got.sfd, u.sfd) : null, sec: got.sec, temp, dev: got.dev, notes: $('n-notes').value });
+  const i = DB.shots.findIndex(s => s.id === noteEdit);
+  if (i >= 0) DB.shots[i] = rec;
+  DB.shots.sort((a, b) => b.at.localeCompare(a.at));
+  saveData();
+  noteEdit = null;
+  renderNotes();
+});
+/* delete asks first: the first tap arms it for 4 seconds */
+$('n-del').addEventListener('click', () => {
+  if (noteDel !== noteEdit) {
+    noteDel = noteEdit;
+    $('n-del').textContent = 'Tap again to delete';
+    setTimeout(() => { if (noteDel) { noteDel = null; $('n-del').textContent = 'Delete'; } }, 4000);
+    return;
+  }
+  DB.shots = DB.shots.filter(s => s.id !== noteEdit);
+  saveData();
+  noteEdit = null;
+  noteDel = null;
+  renderNotes();
+});
 
 /* ---------- start: link first, then last choices, then defaults ---------- */
 let stored = null;
