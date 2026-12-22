@@ -11,12 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style id="css">
 /* A field tool. Controls stay pinned on top. The wire answer sits on a radiation-sign yellow field. Yellow = coverage marker, magenta = source, as on the tapes. */
-:root{--bg:#fff;--panel:#fff;--ground:#f1f3f0;--ink:#101315;--muted:#465058;--line:#c9d0cb;--band:#e8ebe7;--cov:#f0b400;--cov-ink:#101315;--brand:#d42a1c;--src:#a8106f;--film:#34414d;--hero:#eef1ee;--hero-ink:#101315;--hero-num:#101315;--hero-line:#c9d0cb;--chip:#fff;--display:"Barlow Semi Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139}
+:root{--bg:#fff;--panel:#fff;--ground:#f1f3f0;--ink:#101315;--muted:#465058;--line:#c9d0cb;--band:#e8ebe7;--cov:#f0b400;--cov-ink:#101315;--brand:#d42a1c;--src:#a8106f;--film:#34414d;--hero:#eef1ee;--hero-ink:#101315;--hero-num:#101315;--hero-line:#c9d0cb;--chip:#fff;--strip:#15191c;--strip-ink:#f4f6f5;--strip-edge:#15191c;--display:"Barlow Semi Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139;--strip:#1e262d;--strip-ink:#f4f6f5;--strip-edge:#3a4650}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139;--strip:#1e262d;--strip-ink:#f4f6f5;--strip-edge:#3a4650}
 :root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:150px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);font-variant-numeric:tabular-nums;overflow-x:clip}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
 h2{font-size:30px} h3{font-size:20px}
@@ -33,12 +33,12 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* header */
-.top{display:flex;align-items:center;gap:12px;padding-block:12px 10px}
+.top{display:flex;align-items:center;gap:12px;padding-block:10px 8px}
 .top h1{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1}
-.top .b1{font-size:clamp(25px,7vw,38px);letter-spacing:.01em}
+.top .b1{font-size:clamp(23px,6.4vw,36px);letter-spacing:.01em}
 .top .b2{margin-top:3px;font-size:clamp(14px,3.8vw,18px);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.brand{flex:none;display:block;width:52px;height:52px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.brand{flex:none;display:block;width:46px;height:46px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .menub{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;min-width:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:700 17px var(--display)}
 .menub:active{background:var(--band)}
 .bars{display:grid;gap:4px;width:20px}
@@ -49,8 +49,14 @@ button{cursor:pointer}
 .tool:active{background:var(--band)}
 
 /* pinned controls */
-#bar{position:sticky;top:0;z-index:20;background:var(--panel);border-block:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.08);padding-block:8px 10px}
-@media (max-height:520px){#bar{position:static}}
+/* the job strip: pipe, shots, code and IQI side, set once for Tapes and Shots. Dark like film, white like the lead letters on it */
+#job{position:sticky;top:0;z-index:20;background:var(--bg);padding-block:4px 8px;border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+@media (max-height:520px){#job{position:static}}
+.jobb{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;border:1px solid var(--strip-edge);border-radius:10px;background:var(--strip);color:var(--strip-ink);padding:6px 12px;text-align:left}
+.jt{flex:1;display:flex;flex-direction:column;font:700 15px/1.3 var(--display);letter-spacing:.07em;text-transform:uppercase}
+.je{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:40px;font:700 12px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cov)}
+.je svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#bar{padding-top:10px}
 #bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px}
 @media (max-width:860px){#bar .wrap{grid-template-columns:minmax(0,1fr)}}
 .r1,.r2{display:grid;gap:8px}
@@ -75,9 +81,15 @@ select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px
 .h-code{margin-top:6px;font:700 16px/1.25 var(--display)}
 .h-iso{margin-top:2px;font:700 17px/1.2 var(--display)}
 .h-ans{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
-.h-wire{font:700 clamp(50px,14vw,78px)/1 var(--display);color:var(--hero-num);letter-spacing:-.01em}
+.h-wire{font:700 clamp(44px,12vw,68px)/1 var(--display);color:var(--hero-num);letter-spacing:-.01em}
 .h-wire.nc{font-size:clamp(34px,9vw,52px)}
-.h-spec{font:700 clamp(19px,4.6vw,24px)/1.2 var(--display)}
+.h-spec{font:700 clamp(17px,4.4vw,22px)/1.2 var(--display)}
+.work summary{min-height:44px;display:flex;align-items:center;gap:8px;font:700 16px var(--display);cursor:pointer}
+.work summary,.tl summary{list-style:none}
+.work summary::-webkit-details-marker{display:none}
+.work summary::after{content:"";width:8px;height:8px;margin-left:4px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg)}
+.work[open] summary::after{transform:rotate(45deg)}
+.work .h-pipe{margin-bottom:6px}
 .h-tags{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .h-tags p{background:var(--chip);color:var(--ink);border-radius:6px;padding:4px 9px;font-size:14px;line-height:1.4}
 .h-tags p b{font-weight:600}
@@ -132,17 +144,19 @@ body.lock{overflow:hidden}
 
 /* the tape */
 .panel{background:var(--panel)}
-#detail{display:flex;flex-direction:column;gap:22px}
-#d-title{font-size:clamp(28px,6vw,38px)}
-.stats{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:8px}
-.stats div{font-size:14.5px;color:var(--muted)} .stats b{color:var(--ink);font-size:19px;font-family:var(--display);margin-right:4px}
+#detail{display:flex;flex-direction:column;gap:14px}
+#d-title{font-size:22px}
+#d-cap{font-size:15px}
+#d-cap:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px 10px;margin-top:8px}
+.stats div{font-size:12.5px;line-height:1.25;color:var(--muted)} .stats b{display:block;color:var(--ink);font:700 19px/1.2 var(--display)}
 .mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
 .mode:empty{display:none}
 .mode span{font:700 17px var(--display);margin-right:4px;width:100%}
 .mode button{min-height:48px;border:2px solid var(--ink);background:var(--panel);border-radius:8px;padding:0 14px;font:700 17px var(--display)}
 .mode button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-.ring svg{width:100%;height:auto;display:block;max-width:380px;margin:0 auto}
+.ring svg{width:100%;height:auto;display:block;max-width:290px;margin:0 auto}
 .ring p{margin:8px 0 0;font-size:15.5px;text-align:center}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13.5px;color:var(--muted);margin-top:8px}
 .legend i{display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--film);vertical-align:2px;margin-right:4px}
@@ -150,8 +164,8 @@ body.lock{overflow:hidden}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;font-weight:600;font-size:13.5px;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.shotpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.shotpick button{min-width:48px;min-height:48px;border:2px solid var(--ink);background:var(--panel);border-radius:8px;padding:0 10px;font:700 19px var(--display)}
+.shotpick{display:flex;flex-wrap:wrap;gap:6px}
+.shotpick button{flex:1 0 48px;min-width:48px;min-height:48px;border:2px solid var(--ink);background:var(--panel);border-radius:8px;padding:0 10px;font:700 19px var(--display)}
 .shotpick button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 #shots td{background:var(--band)}
 .srcn{color:var(--src);font-weight:600}
@@ -242,6 +256,29 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 .prow .rst{grid-column:1/-1;justify-self:start;min-height:40px;font-size:15px}
 .pgrp{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--line);padding-left:10px}
 .pgrp b{font:700 18px var(--display)}
+.camrow{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;border-radius:6px}
+.camrow:focus-within{outline:3px solid var(--src);outline-offset:4px}
+.cr-t{flex:1;display:flex;flex-direction:column}
+.cr-n{font:700 19px/1.2 var(--display)}
+.chev{flex:none;width:10px;height:10px;margin-right:4px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg) translate(-3px,-3px)}
+select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.lbl{font:700 14px var(--display);letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.fw{position:relative}
+.fw .in{padding-right:84px}
+.atag,.utag{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:600 12px/1 var(--body);border-radius:5px}
+.atag{padding:5px 7px;background:var(--band);color:var(--muted);pointer-events:none}
+.utag{min-height:34px;padding:0 8px;border:1.5px solid var(--src);background:var(--panel);color:var(--src)}
+.tool.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#s-msg:empty{display:none}
+.tools{padding:0 12px;gap:0}
+.tl+.tl{border-top:1px solid var(--line)}
+.tl summary{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer}
+.tl summary::-webkit-details-marker{display:none}
+.tl summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(-45deg)}
+.tl[open] summary::after{transform:rotate(45deg)}
+.tn{flex:1;font:700 19px var(--display)}
+.tv{font:700 19px var(--display);text-align:right}
+.tlb{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
 .warnline{border-left:4px solid var(--src);padding:4px 9px;background:var(--chip);border-radius:6px;font-size:15px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -252,7 +289,7 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="62317da8d1">
+<meta name="rt-sniper-version" content="a0918e8105">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -266,8 +303,9 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
   </header>
 </div>
 
-<div id="v-tapes" class="view">
-<div id="bar" role="region" aria-label="Pipe and code">
+<div id="job">
+<div class="wrap"><button type="button" class="jobb" id="job-b" aria-expanded="false" aria-controls="bar"><span class="jt" id="job-t"></span><span class="je"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span id="job-e">Edit</span></span></button></div>
+<div id="bar" role="region" aria-label="Pipe and code" hidden>
   <div class="wrap">
     <div class="r1">
     <div class="f"><label for="size">Pipe size</label><select id="size"></select></div>
@@ -287,19 +325,18 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
     </div>
   </div>
 </div>
+</div>
 
+<div id="v-tapes" class="view">
 <section id="iqi" aria-live="polite" aria-label="Wire IQI">
   <div class="wrap hero">
     <div class="h-main">
-      <p class="h-pipe" id="q-pipe"></p>
       <p class="h-code" id="q-code"></p>
       <p class="h-iso" id="q-iso"></p>
       <div class="h-ans"><p class="h-wire" id="q-wire"></p><p class="h-spec" id="q-spec"></p></div>
       <div class="h-tags" id="q-tags"></div>
     </div>
     <div class="h-side">
-      <h3>The working</h3>
-      <div class="steps" id="q-steps"></div>
       <div class="adj" id="adj-b314" hidden>
         <div class="adj-h"><b>Cap and root heights</b><span class="chk">Check with your procedure</span></div>
         <p class="adj-n">Default 1/16 in each – use the WPS or measured values.</p>
@@ -313,6 +350,7 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
         <div class="step"><label for="crown">Crown</label><button type="button" data-step="crown" data-d="-1" aria-label="Lower crown">−</button><input id="crown" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" data-step="crown" data-d="1" aria-label="Higher crown">+</button><span class="u" id="crown-x"></span></div>
         <button type="button" class="linkb" id="crown-max">Back to the maximum</button>
       </div>
+      <details class="work"><summary>The working</summary><p class="h-pipe" id="q-pipe"></p><div class="steps" id="q-steps"></div></details>
     </div>
   </div>
 </section>
@@ -324,19 +362,14 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
       <div class="stats" id="d-stats"></div>
       <div class="mode" id="d-mode"></div>
     </div>
-    <div class="two">
-      <div class="ring">
-        <div id="d-ring"></div>
-        <p id="d-cap"></p>
-        <div class="legend" id="d-legend"></div>
-      </div>
-      <div>
-        <h3 style="margin-bottom:6px">Shot by shot</h3>
-        <div class="shotpick" id="shotpick" role="group" aria-label="Pick a shot"></div>
-        <div class="tw"><table id="shots" class="stack"></table></div>
-        <p class="note muted" id="d-note" style="margin-top:10px"></p>
-      </div>
+    <div class="shotpick" id="shotpick" role="group" aria-label="Pick a shot"></div>
+    <div class="ring">
+      <div id="d-ring"></div>
+      <div class="legend" id="d-legend"></div>
     </div>
+    <p id="d-cap"></p>
+    <div class="tw"><table id="shots" class="stack"></table></div>
+    <p class="note muted" id="d-note"></p>
     <div>
       <h3 style="margin-bottom:6px">The tape, laid flat</h3>
       <div class="strip"><div class="strip-in" id="d-strip"></div></div>
@@ -347,79 +380,71 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 </div>
 
 <div id="v-shots" class="view" hidden><div class="wrap vpad">
-  <h2>Shots</h2>
   <div class="card">
-    <div class="f"><label for="s-cam">Camera</label><select id="s-cam"></select></div>
+    <div class="camrow">
+      <div class="cr-t"><span class="cr-n" id="s-camname"></span><span class="cline" id="s-camline"></span></div>
+      <span class="chev" aria-hidden="true"></span>
+      <select id="s-cam" class="cover" aria-label="Camera"></select>
+    </div>
     <div class="row2" id="s-nocam" hidden>
       <div class="f"><label for="s-iso">Isotope</label><select id="s-iso"><option value="ir192">Ir-192</option><option value="se75">Se-75</option><option value="co60">Co-60</option></select></div>
       <div class="f"><label for="s-ci">Ci today</label><input class="in" id="s-ci" inputmode="decimal" autocomplete="off"></div>
     </div>
-    <p class="cline" id="s-camline"></p>
   </div>
-  <section class="card" id="c-time" aria-labelledby="h-time">
-    <h3 id="h-time">Shot time</h3>
-    <div class="row2 pipe">
-      <div class="f"><label for="s-size">Pipe size</label><select id="s-size"></select></div>
-      <div class="f"><label for="s-sch">Schedule</label><select id="s-sch"></select></div>
-    </div>
+  <section class="card" id="c-time" aria-label="Shot time">
+    <div class="out"><p class="lbl">Shot time</p><p class="big" id="s-time"></p><p class="cline" id="s-work"></p></div>
+    <div class="seg" role="group" aria-label="Set-up"><button type="button" data-pano="0" id="s-how0">Contact</button><button type="button" data-pano="1">Panoramic</button></div>
     <div class="row2">
       <div class="f"><label for="s-film">Film</label><select id="s-film"></select></div>
       <div class="f"><label for="s-ff">Film factor (R)</label><input class="in" id="s-ff" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="row2">
-      <div class="f"><label for="s-sfd" id="s-sfd-l">SFD</label><input class="in" id="s-sfd" inputmode="decimal" autocomplete="off"></div>
-      <div class="f"><label for="s-t" id="s-t-l">Thickness</label><input class="in" id="s-t" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="s-sfd" id="s-sfd-l">SFD</label><div class="fw"><input class="in" id="s-sfd" inputmode="decimal" autocomplete="off"><span class="atag" id="s-sfd-a">auto</span><button type="button" class="utag" id="s-sauto" hidden>Use auto</button></div></div>
+      <div class="f"><label for="s-t" id="s-t-l">Thickness</label><div class="fw"><input class="in" id="s-t" inputmode="decimal" autocomplete="off"><span class="atag" id="s-t-a">auto</span><button type="button" class="utag" id="s-tauto" hidden>Use auto</button></div></div>
     </div>
-    <label class="sw"><input type="checkbox" id="s-pano"> Panoramic (1 wall)</label>
-    <p class="cline" id="s-swork"></p>
-    <button type="button" class="linkb" id="s-sauto" hidden>Use auto SFD</button>
-    <p class="cline" id="s-twork"></p>
-    <button type="button" class="linkb" id="s-tauto" hidden>Use auto thickness</button>
-    <div class="out"><p class="big" id="s-time"></p><p class="cline" id="s-work"></p></div>
-    <button type="button" class="tool wide" id="s-save">Save shot</button>
+    <p class="cline" id="s-geo"></p>
+    <button type="button" class="tool wide main" id="s-save">Save shot</button>
     <p class="msg" id="s-msg" role="status"></p>
   </section>
-  <section class="card" id="c-scale" aria-labelledby="h-scale">
-    <h3 id="h-scale">Scale a known shot</h3>
-    <div class="row3">
-      <div class="f"><label for="k-old">Old time (m:ss)</label><input class="in" id="k-old" autocomplete="off" placeholder="2:30"></div>
-      <div class="f"><label for="k-oci">Old Ci</label><input class="in" id="k-oci" inputmode="decimal" autocomplete="off"></div>
-      <div class="f"><label for="k-nci">New Ci</label><input class="in" id="k-nci" inputmode="decimal" autocomplete="off"></div>
-    </div>
-    <details class="more" id="k-more"><summary>More changes</summary>
-      <div class="row2"><div class="f"><label for="k-osfd" id="k-osfd-l">Old SFD</label><input class="in" id="k-osfd" inputmode="decimal" autocomplete="off"></div>
-        <div class="f"><label for="k-nsfd" id="k-nsfd-l">New SFD</label><input class="in" id="k-nsfd" inputmode="decimal" autocomplete="off"></div></div>
-      <div class="row2"><div class="f"><label for="k-ot" id="k-ot-l">Old thickness</label><input class="in" id="k-ot" inputmode="decimal" autocomplete="off"></div>
-        <div class="f"><label for="k-nt" id="k-nt-l">New thickness</label><input class="in" id="k-nt" inputmode="decimal" autocomplete="off"></div></div>
-      <div class="row2"><div class="f"><label for="k-of">Old film</label><select id="k-of"></select></div>
-        <div class="f"><label for="k-nf">New film</label><select id="k-nf"></select></div></div>
-    </details>
-    <div class="out"><p class="big" id="k-time"></p><p class="cline" id="k-work"></p></div>
-  </section>
-  <section class="card" id="c-decay" aria-labelledby="h-decay">
-    <h3 id="h-decay">Decay</h3>
-    <p class="cline" id="y-none" hidden>Pick a camera to see decay.</p>
-    <div class="form" id="y-body">
-      <div class="out"><p class="big" id="y-today"></p><p class="cline">today</p></div>
-      <div class="row2">
-        <div class="f"><label for="y-date">Ci on</label><input class="in" id="y-date" type="date"></div>
-        <p class="yci" id="y-ci"></p>
+  <div class="card tools">
+    <details class="tl" id="c-ug"><summary><span class="tn">Ug</span><span class="tv" id="g-ug"></span></summary><div class="tlb">
+      <div class="row3">
+        <div class="f"><label for="g-f" id="g-f-l">F</label><input class="in" id="g-f" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="g-ofd" id="g-ofd-l">OFD</label><input class="in" id="g-ofd" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="g-sfd" id="g-sfd-l">SFD</label><input class="in" id="g-sfd" inputmode="decimal" autocomplete="off"></div>
       </div>
-      <button type="button" class="linkb" id="y-tb" aria-expanded="false" aria-controls="y-tbl">Show table</button>
-      <div class="tw" id="y-tbl" hidden></div>
-    </div>
-  </section>
-  <section class="card" id="c-ug" aria-labelledby="h-ug">
-    <h3 id="h-ug">Ug</h3>
-    <div class="row3">
-      <div class="f"><label for="g-f" id="g-f-l">F</label><input class="in" id="g-f" inputmode="decimal" autocomplete="off"></div>
-      <div class="f"><label for="g-ofd" id="g-ofd-l">OFD</label><input class="in" id="g-ofd" inputmode="decimal" autocomplete="off"></div>
-      <div class="f"><label for="g-sfd" id="g-sfd-l">SFD</label><input class="in" id="g-sfd" inputmode="decimal" autocomplete="off"></div>
-    </div>
-    <p class="cline" id="g-owork"></p>
-    <button type="button" class="linkb" id="g-oauto" hidden>Use auto OFD</button>
-    <div class="out"><p class="big" id="g-ug"></p><p class="cline" id="g-work"></p></div>
-  </section>
+      <p class="cline" id="g-owork"></p>
+      <button type="button" class="linkb" id="g-oauto" hidden>Use auto OFD</button>
+      <p class="cline" id="g-work"></p>
+    </div></details>
+    <details class="tl" id="c-decay"><summary><span class="tn">Decay</span><span class="tv" id="y-today"></span></summary><div class="tlb">
+      <p class="cline" id="y-none" hidden>Pick a camera to see decay.</p>
+      <div class="form" id="y-body">
+        <div class="row2">
+          <div class="f"><label for="y-date">Ci on</label><input class="in" id="y-date" type="date"></div>
+          <p class="yci" id="y-ci"></p>
+        </div>
+        <button type="button" class="linkb" id="y-tb" aria-expanded="false" aria-controls="y-tbl">Show table</button>
+        <div class="tw" id="y-tbl" hidden></div>
+      </div>
+    </div></details>
+    <details class="tl" id="c-scale"><summary><span class="tn">Scale a known shot</span><span class="tv" id="k-time"></span></summary><div class="tlb">
+      <div class="row3">
+        <div class="f"><label for="k-old">Old time (m:ss)</label><input class="in" id="k-old" autocomplete="off" placeholder="2:30"></div>
+        <div class="f"><label for="k-oci">Old Ci</label><input class="in" id="k-oci" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="k-nci">New Ci</label><input class="in" id="k-nci" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <details class="more" id="k-more"><summary>More changes</summary>
+        <div class="row2"><div class="f"><label for="k-osfd" id="k-osfd-l">Old SFD</label><input class="in" id="k-osfd" inputmode="decimal" autocomplete="off"></div>
+          <div class="f"><label for="k-nsfd" id="k-nsfd-l">New SFD</label><input class="in" id="k-nsfd" inputmode="decimal" autocomplete="off"></div></div>
+        <div class="row2"><div class="f"><label for="k-ot" id="k-ot-l">Old thickness</label><input class="in" id="k-ot" inputmode="decimal" autocomplete="off"></div>
+          <div class="f"><label for="k-nt" id="k-nt-l">New thickness</label><input class="in" id="k-nt" inputmode="decimal" autocomplete="off"></div></div>
+        <div class="row2"><div class="f"><label for="k-of">Old film</label><select id="k-of"></select></div>
+          <div class="f"><label for="k-nf">New film</label><select id="k-nf"></select></div></div>
+      </details>
+      <p class="cline" id="k-work"></p>
+    </div></details>
+  </div>
 </div></div>
 <div id="v-cams" class="view" hidden><div class="wrap vpad">
   <div class="vhead"><h2>Cameras</h2><button type="button" class="tool" id="cam-add">Add camera</button></div>
@@ -887,16 +912,28 @@ function renderBar() {
   $('code').value = S.code;
   document.querySelectorAll('[data-src]').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === S.src));
   document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === S.side));
+  const P = pipeNow(), opt = el => el.selectedOptions[0] ? el.selectedOptions[0].textContent : '';
+  $('job-t').innerHTML = `<span>${esc(cur.name)} · ${esc(schLabel(S.sch))} ${mm2(P.wmm)} mm · ${esc(opt($('tape')))}</span>` +
+    `<span>${esc(opt($('code')))} · ${S.src === 'xray' ? 'X-ray' : 'Gamma'} · IQI ${S.side} side</span>`;
 }
+/* the strip opens the six settings under it; the answers below change as you pick */
+let jobOpen = false;
+function setJob(open) {
+  jobOpen = open;
+  $('bar').hidden = !open;
+  $('job-b').setAttribute('aria-expanded', open);
+  $('job-e').textContent = open ? 'Done' : 'Edit';
+}
+$('job-b').addEventListener('click', () => setJob(!jobOpen));
 function setSize(name) {
   const at = ALL.filter(t => t.name === name);
   const pick = at.find(t => t.kind === cur.kind && t.N === cur.N) || at.find(t => t.kind === cur.kind) || at[0];
   S.id = pick.id; shot = 0;
 }
 $('size').innerHTML = SIZES.map(n => `<option value="${n}">${n}</option>`).join('');
-$('size').addEventListener('change', e => { setSize(e.target.value); update(); });
-$('tape').addEventListener('change', e => { S.id = e.target.value; shot = 0; update(); });
-$('sch').addEventListener('change', e => { S.sch = e.target.value; update(); });
+$('size').addEventListener('change', e => { setSize(e.target.value); update(); newPipe(); });
+$('tape').addEventListener('change', e => { S.id = e.target.value; shot = 0; update(); newPipe(); });
+$('sch').addEventListener('change', e => { S.sch = e.target.value; update(); newPipe(); });
 $('code').addEventListener('change', e => { S.code = e.target.value; update(); });
 document.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => { S.src = b.dataset.src; update(); }));
 document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; update(); }));
@@ -1085,7 +1122,7 @@ function ringAbc(t) {
 }
 
 /* ---------- render: the tape ---------- */
-function stat(v, l) { return `<div><b>${v}</b>${l}</div>`; }
+function stat(v, l) { return `<div><b>${v}</b><span>${l}</span></div>`; }
 function pickBtns(labels) {
   return labels.map((l, i) => `<button type="button" data-shot="${i}" aria-pressed="${i === shot}" aria-label="Shot ${l}">${l}</button>`).join('');
 }
@@ -1096,9 +1133,8 @@ function labelCells(tbl) {
 function renderContact(t) {
   const sh = shotsOf(t), f = fac(t), nums = numsOf(t), off = offPct(t);
   $('d-title').textContent = modeOf(t) ? `${t.name} pipe, ${t.N} films in ${modeOf(t)[0]} shots` : `${t.name} pipe, ${t.N} shots`;
-  $('d-stats').innerHTML = stat(f1(t.c) + ' cm', 'around the pipe') +
-    stat(f1(t.c / t.N) + ' cm', 'on each film') + stat('every ' + fmt(t.p) + ' cm', 'on the tape') +
-    stat((t.p * f).toFixed(2) + ' cm', 'real spacing') + stat('× ' + f.toFixed(3), 'reading to real cm');
+  $('d-stats').innerHTML = stat(f1(t.c) + ' cm', 'around the pipe') + stat(f1(t.c / t.N) + ' cm', 'each film') +
+    stat(fmt(t.p) + ' cm', 'between numbers') + stat('× ' + f.toFixed(3), 'tape to real cm');
   $('d-ring').innerHTML = ringContact(t);
   const ex = exposuresOf(t), s = ex[shot], md = modeOf(t), grouped = !!md;
   const pills = q => q.marks.map(v => `<span class="pill">${fmt(v)}</span>`).join(' → ');
@@ -1106,9 +1142,7 @@ function renderContact(t) {
     ? `<span>Shoot it as</span><button type="button" data-multi="0" aria-pressed="${!md}">${t.N} shots, 1 film each</button>` +
       modesOf(t).map(([n, m]) => `<button type="button" data-multi="${n}" aria-pressed="${!!md && md[0] === n}">${n} shots, ${m} films each</button>`).join('')
     : '';
-  $('d-cap').innerHTML = grouped
-    ? `<b>Shot ${shot + 1}.</b> ${s.n} films from <span class="pill">${fmt(s.s)}</span> to <span class="pill">${fmt(s.e)}</span>. Middle of the set ${where(t, s.ctr)}. Source <span class="srcn">${where(t, s.src)}</span>.`
-    : `<b>Shot ${shot + 1}.</b> Film from <span class="pill">${fmt(s.s)}</span> to <span class="pill">${fmt(s.e)}</span>, centre ${where(t, s.ctr)}. Source <span class="srcn">${where(t, s.src)}</span>.`;
+  $('d-cap').innerHTML = '';   // the shot table says it
   $('d-legend').innerHTML = `<span><span class="pill" style="font-size:12px">12</span> coverage marker</span><span><i></i>film</span><span><span class="dot"></span> source</span>`;
   $('shotpick').innerHTML = pickBtns(ex.map((q, i) => i + 1));
   $('shots').innerHTML = grouped
@@ -1334,6 +1368,7 @@ let curTab = 'tapes';
 function setTab(t, quiet) {
   curTab = TABS.includes(t) ? t : 'tapes';
   TABS.forEach(k => { $('v-' + k).hidden = k !== curTab; });
+  $('job').hidden = curTab === 'cams' || curTab === 'notes';
   document.querySelectorAll('#tabs [data-tab]').forEach(b => {
     if (b.dataset.tab === curTab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -1527,7 +1562,6 @@ $('cam-del').addEventListener('click', () => {
 
 /* ---------- shots ---------- */
 let camOpts = '', lastShot = null;
-let schOpts = '';
 const lenVal = (mm, u) => isPos(mm) ? len(mm, u) : '';
 const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el && el.value !== v) el.value = v; };
 const needs = l => 'Enter the ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]) + '.';
@@ -1541,7 +1575,6 @@ function thickNow() {
   return DB.ui.thick ? { mm: DB.ui.thick, how: 'typed', auto: a, pipe } : { mm: a.mm, how: DB.ui.panoramic ? 'panoramic' : '2 walls', auto: a, pipe };
 }
 /* the SFD and OFD in use: what was typed, or else the auto value for where the source sits */
-const HOW_L = { contact: 'contact, source on the pipe', panoramic: 'panoramic, source in the center', superimposed: 'superimposed, source set back' };
 function geoNow() {
   const P = pipeNow(), ui = DB.ui, how = ui.panoramic ? 'panoramic' : cur.kind === 'abc' ? 'superimposed' : 'contact';
   const auto = autoGeo(how, P.odMm, autoThick(P.wmm, P.odIn, true, DB.settings.reinf).mm);
@@ -1555,31 +1588,29 @@ function renderShots() {
   $('s-nocam').hidden = !!src.cam;
   $('s-iso').value = ui.noCam.iso;
   setVal('s-ci', ui.noCam.ci ? nf(ui.noCam.ci, 2) : '');
+  $('s-camname').textContent = src.cam ? camName(src.cam) : 'No camera';
   $('s-camline').textContent = src.ci > 0 ? `${ISOS[src.iso]} · ${ciTxt(src.ci)} today` : `${ISOS[src.iso]} · enter today's Ci`;
-  // shot time: the pipe is the same one Tapes uses
-  if (!$('s-size').options.length) $('s-size').innerHTML = SIZES.map(n => `<option value="${n}">${n}</option>`).join('');
-  const so = schsAt(cur.name).map(([s, i, m]) => `<option value="${s}">${schLabel(s)} · ${u.thick === 'in' ? i.toFixed(3) + ' in' : mm2(m) + ' mm'}</option>`).join('');
-  if (so !== schOpts) { $('s-sch').innerHTML = so; schOpts = so; }
-  $('s-size').value = cur.name;
-  $('s-sch').value = S.sch;
-  if (!$('s-film').options.length) $('s-film').innerHTML = Object.keys(FILM_DEF).map(k => `<option value="${k}">${k}</option>`).join('');
   const film = ui.film, ff = DB.settings.films[film], th = thickNow(), a = th.auto, geo = geoNow();
+  if (!$('s-film').options.length) $('s-film').innerHTML = Object.keys(FILM_DEF).map(k => `<option value="${k}">${k}</option>`).join('');
   $('s-film').value = film;
   setVal('s-ff', nf(ff, 3));
   $('s-sfd-l').textContent = `SFD (${u.sfd})`;
   setVal('s-sfd', lenVal(geo.sfd, u.sfd));
   $('s-t-l').textContent = `Thickness (${u.thick})`;
   setVal('s-t', len(th.mm, u.thick));
-  $('s-pano').checked = ui.panoramic;
-  const sAuto = geo.auto.sfd ? `${geo.how === 'panoramic' ? 'OD ÷ 2' : 'OD'} = ${len(geo.auto.sfd, u.sfd)} ${u.sfd}` : null;
-  $('s-swork').textContent = ui.sfd
-    ? `SFD typed in. ${sAuto ? 'Auto would be ' + sAuto : 'No auto SFD'} (${HOW_L[geo.how]}).`
-    : sAuto ? `SFD: ${sAuto} (${HOW_L[geo.how]})` : `SFD: type the distance you set (${HOW_L[geo.how]}).`;
+  // set-up switch: the first button is what the tape shoots, the second is panoramic
+  $('s-how0').textContent = cur.kind === 'abc' ? 'Superimposed' : 'Contact';
+  document.querySelectorAll('[data-pano]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.pano === '1') === ui.panoramic));
+  // "auto" sits in a box that fills itself in; "Use auto" replaces it once the box is typed over
+  $('s-sfd-a').hidden = !!ui.sfd || !geo.auto.sfd;
   $('s-sauto').hidden = !(ui.sfd && geo.auto.sfd);
-  $('s-twork').textContent = th.how === 'typed'
-    ? `Thickness typed in. Auto would be ${len(a.mm, u.thick)} ${u.thick}.`
-    : `Thickness: ${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)} = ${len(a.mm, u.thick)} ${u.thick}`;
+  $('s-t-a').hidden = th.how === 'typed';
   $('s-tauto').hidden = th.how !== 'typed';
+  const sTxt = ui.sfd ? (geo.auto.sfd ? `SFD typed, auto is ${len(geo.auto.sfd, u.sfd)} ${u.sfd}` : 'SFD typed')
+    : geo.auto.sfd ? `SFD = ${geo.how === 'panoramic' ? 'OD ÷ 2' : 'OD'}` : 'Superimposed: type the SFD you set';
+  const tTxt = th.how === 'typed' ? `thickness typed, auto is ${len(a.mm, u.thick)} ${u.thick}`
+    : `thickness = ${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)}`;
+  $('s-geo').textContent = `${sTxt} · ${tTxt}`;
   const miss = [];
   if (!(src.ci > 0)) miss.push('Ci');
   if (!(geo.sfd > 0)) miss.push('SFD');
@@ -1597,12 +1628,12 @@ function renderCards(src) { renderScale(src); renderDecay(src); renderUg(src); }
 let ydate = null, ytable = false;
 function renderDecay(src) {
   const c = src.cam;
+  $('y-today').textContent = c ? ciTxt(src.ci) + ' today' : 'No camera';
   $('y-none').hidden = !!c;
   $('y-body').hidden = !c;
   if (!c) return;
   const today = todayYmd();
   if (!ydate) ydate = today;
-  $('y-today').textContent = ciTxt(src.ci);
   setVal('y-date', ydate);
   $('y-ci').textContent = isYmd(ydate) ? ciTxt(ciOn(c.ci, c.assay, ydate, src.half)) : '—';
   $('y-tb').textContent = ytable ? 'Hide table' : 'Show table';
@@ -1694,17 +1725,21 @@ $('v-shots').addEventListener('change', e => {
     case 's-cam': ui.camId = el.value || null; delete ui.scale.nci; ui.f = null; break;   // Scale and Ug start again from the new camera
     case 's-iso': ui.noCam.iso = el.value; break;
     case 's-film': ui.film = el.value; break;
-    case 's-pano': ui.panoramic = el.checked; ui.thick = ui.sfd = ui.ofd = null; break;   // a new set-up: typed values go back to auto
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
     case 'y-date': ydate = el.value || null; renderShots(); return;
-    case 's-size': case 's-sch':   // typed values were for the old pipe, so go back to auto
-      if (el.id === 's-size') setSize(el.value); else S.sch = el.value;
-      ui.thick = ui.sfd = ui.ofd = null; saveData(); update(); renderShots(); return;
     default: renderShots(); return;   // a text field was left: show its tidy value
   }
   saveData(); renderShots();
 });
 $('s-tauto').addEventListener('click', () => { DB.ui.thick = null; saveData(); renderShots(); });
+/* a new set-up, pipe or tape: typed shot values were for the old one, so they go back to auto */
+document.querySelectorAll('[data-pano]').forEach(b => b.addEventListener('click', () => {
+  const p = b.dataset.pano === '1';
+  if (DB.ui.panoramic === p) return;
+  DB.ui.panoramic = p; DB.ui.thick = DB.ui.sfd = DB.ui.ofd = null;
+  saveData(); renderShots();
+}));
+function newPipe() { DB.ui.thick = DB.ui.sfd = DB.ui.ofd = null; saveData(); if (curTab === 'shots') renderShots(); }
 $('s-save').addEventListener('click', () => {
   if (!lastShot) return;
   const x = lastShot, rec = makeShot(newId(), new Date().toISOString(), x.src, x.film, x.ff, x.th, x.sfdMm, x.sec);
