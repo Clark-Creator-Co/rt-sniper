@@ -252,7 +252,7 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="85c0bc4e99">
+<meta name="rt-sniper-version" content="62317da8d1">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -371,8 +371,10 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
       <div class="f"><label for="s-t" id="s-t-l">Thickness</label><input class="in" id="s-t" inputmode="decimal" autocomplete="off"></div>
     </div>
     <label class="sw"><input type="checkbox" id="s-pano"> Panoramic (1 wall)</label>
+    <p class="cline" id="s-swork"></p>
+    <button type="button" class="linkb" id="s-sauto" hidden>Use auto SFD</button>
     <p class="cline" id="s-twork"></p>
-    <button type="button" class="linkb" id="s-tauto" hidden>Use auto</button>
+    <button type="button" class="linkb" id="s-tauto" hidden>Use auto thickness</button>
     <div class="out"><p class="big" id="s-time"></p><p class="cline" id="s-work"></p></div>
     <button type="button" class="tool wide" id="s-save">Save shot</button>
     <p class="msg" id="s-msg" role="status"></p>
@@ -414,7 +416,8 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
       <div class="f"><label for="g-ofd" id="g-ofd-l">OFD</label><input class="in" id="g-ofd" inputmode="decimal" autocomplete="off"></div>
       <div class="f"><label for="g-sfd" id="g-sfd-l">SFD</label><input class="in" id="g-sfd" inputmode="decimal" autocomplete="off"></div>
     </div>
-    <div class="btns"><button type="button" class="tool" id="g-wall" aria-label="Set OFD to 1 wall plus reinforcement">Wall</button><button type="button" class="tool" id="g-od" aria-label="Set OFD to the pipe OD">OD</button></div>
+    <p class="cline" id="g-owork"></p>
+    <button type="button" class="linkb" id="g-oauto" hidden>Use auto OFD</button>
     <div class="out"><p class="big" id="g-ug"></p><p class="cline" id="g-work"></p></div>
   </section>
 </div></div>
@@ -1296,6 +1299,10 @@ function scaleSec({ oldSec, oldCi, newCi, oldSfd, newSfd, oldT, newT, hvl, oldFf
   return t;
 }
 const ugMm = (f, ofd, sfd) => f * ofd / (sfd - ofd);
+/* where the source sits sets the SFD: on the pipe (contact) = OD, in the center (panoramic) = OD ÷ 2,
+   set back (superimposed) = no fixed SFD. OFD runs from the film to the source side of what is read:
+   the film-side wall and its reinforcement, or the whole pipe when both walls are read (superimposed). */
+const autoGeo = (how, odMm, wallMm) => ({ sfd: how === 'contact' ? odMm : how === 'panoramic' ? odMm / 2 : null, ofd: how === 'superimposed' ? odMm : wallMm });
 function fmtTime(sec) {
   if (!isNum(sec) || sec < 0) return '—';
   if (sec > 86400) return 'Over 24 h';
@@ -1533,6 +1540,13 @@ function thickNow() {
   const P = pipeNow(), a = autoThick(P.wmm, P.odIn, DB.ui.panoramic, DB.settings.reinf), pipe = `${cur.name} ${schLabel(S.sch)}`;
   return DB.ui.thick ? { mm: DB.ui.thick, how: 'typed', auto: a, pipe } : { mm: a.mm, how: DB.ui.panoramic ? 'panoramic' : '2 walls', auto: a, pipe };
 }
+/* the SFD and OFD in use: what was typed, or else the auto value for where the source sits */
+const HOW_L = { contact: 'contact, source on the pipe', panoramic: 'panoramic, source in the center', superimposed: 'superimposed, source set back' };
+function geoNow() {
+  const P = pipeNow(), ui = DB.ui, how = ui.panoramic ? 'panoramic' : cur.kind === 'abc' ? 'superimposed' : 'contact';
+  const auto = autoGeo(how, P.odMm, autoThick(P.wmm, P.odIn, true, DB.settings.reinf).mm);
+  return { how, auto, sfd: ui.sfd || auto.sfd, ofd: ui.ofd || auto.ofd };
+}
 function renderShots() {
   const u = DB.settings.units, ui = DB.ui, src = srcNow();
   const opts = DB.cameras.map(c => `<option value="${esc(c.id)}">${esc(camName(c))}</option>`).join('') + '<option value="">No camera</option>';
@@ -1549,29 +1563,34 @@ function renderShots() {
   $('s-size').value = cur.name;
   $('s-sch').value = S.sch;
   if (!$('s-film').options.length) $('s-film').innerHTML = Object.keys(FILM_DEF).map(k => `<option value="${k}">${k}</option>`).join('');
-  const film = ui.film, ff = DB.settings.films[film], th = thickNow(), a = th.auto;
+  const film = ui.film, ff = DB.settings.films[film], th = thickNow(), a = th.auto, geo = geoNow();
   $('s-film').value = film;
   setVal('s-ff', nf(ff, 3));
   $('s-sfd-l').textContent = `SFD (${u.sfd})`;
-  setVal('s-sfd', lenVal(ui.sfd, u.sfd));
+  setVal('s-sfd', lenVal(geo.sfd, u.sfd));
   $('s-t-l').textContent = `Thickness (${u.thick})`;
   setVal('s-t', len(th.mm, u.thick));
   $('s-pano').checked = ui.panoramic;
+  const sAuto = geo.auto.sfd ? `${geo.how === 'panoramic' ? 'OD ÷ 2' : 'OD'} = ${len(geo.auto.sfd, u.sfd)} ${u.sfd}` : null;
+  $('s-swork').textContent = ui.sfd
+    ? `SFD typed in. ${sAuto ? 'Auto would be ' + sAuto : 'No auto SFD'} (${HOW_L[geo.how]}).`
+    : sAuto ? `SFD: ${sAuto} (${HOW_L[geo.how]})` : `SFD: type the distance you set (${HOW_L[geo.how]}).`;
+  $('s-sauto').hidden = !(ui.sfd && geo.auto.sfd);
   $('s-twork').textContent = th.how === 'typed'
-    ? `Typed in. Auto would be ${len(a.mm, u.thick)} ${u.thick}.`
-    : `${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)} = ${len(a.mm, u.thick)} ${u.thick}`;
+    ? `Thickness typed in. Auto would be ${len(a.mm, u.thick)} ${u.thick}.`
+    : `Thickness: ${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)} = ${len(a.mm, u.thick)} ${u.thick}`;
   $('s-tauto').hidden = th.how !== 'typed';
   const miss = [];
   if (!(src.ci > 0)) miss.push('Ci');
-  if (!(ui.sfd > 0)) miss.push('SFD');
+  if (!(geo.sfd > 0)) miss.push('SFD');
   if (!(th.mm > 0)) miss.push('thickness');
-  const sec = miss.length ? NaN : shotSec({ ff, sfdMm: ui.sfd, tMm: th.mm, ci: src.ci, g: src.g, hvl: src.hvl });
+  const sec = miss.length ? NaN : shotSec({ ff, sfdMm: geo.sfd, tMm: th.mm, ci: src.ci, g: src.g, hvl: src.hvl });
   $('s-time').textContent = fmtTime(sec);
-  lastShot = miss.length ? null : { sec, src, film, ff, th, sfdMm: ui.sfd };
+  lastShot = miss.length ? null : { sec, src, film, ff, th, sfdMm: geo.sfd };
   $('s-save').disabled = !lastShot;
   $('s-msg').textContent = '';   // a "Saved" message only stays until something changes
   $('s-work').textContent = miss.length ? needs(miss)
-    : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(ui.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
+    : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(geo.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
   renderCards(src);
 }
 function renderCards(src) { renderScale(src); renderDecay(src); renderUg(src); }
@@ -1593,29 +1612,33 @@ function renderDecay(src) {
     decayRows(c.ci, c.assay, today, src.half).map(r => `<tr><td>${r.ymd}</td><td>${r.days}</td><td>${r.ci.toFixed(1)}</td></tr>`).join('') + '</tbody></table>';
 }
 function renderUg(src) {
-  const u = DB.settings.units, ui = DB.ui, f = ui.f || (src.cam && src.cam.diag) || null;
+  const u = DB.settings.units, ui = DB.ui, f = ui.f || (src.cam && src.cam.diag) || null, geo = geoNow(), sfd = geo.sfd, ofd = geo.ofd;
   $('g-f-l').textContent = `F (${u.diag})`;
   setVal('g-f', lenVal(f, u.diag));
   $('g-ofd-l').textContent = `OFD (${u.ofd})`;
-  setVal('g-ofd', lenVal(ui.ofd, u.ofd));
+  setVal('g-ofd', lenVal(ofd, u.ofd));
   $('g-sfd-l').textContent = `SFD (${u.sfd})`;
-  setVal('g-sfd', lenVal(ui.sfd, u.sfd));
+  setVal('g-sfd', lenVal(sfd, u.sfd));
+  const oAuto = `${geo.how === 'superimposed' ? 'OD' : '1 wall + reinforcement'} = ${len(geo.auto.ofd, u.ofd)} ${u.ofd}`;
+  $('g-owork').textContent = ui.ofd ? `OFD typed in. Auto would be ${oAuto}.`
+    : `OFD: ${oAuto} (${geo.how === 'superimposed' ? 'both walls read' : 'film-side wall'})`;
+  $('g-oauto').hidden = !ui.ofd;
   const miss = [];
   if (!f) miss.push('F');
-  if (!ui.ofd) miss.push('OFD');
-  if (!ui.sfd) miss.push('SFD');
+  if (!ofd) miss.push('OFD');
+  if (!sfd) miss.push('SFD');
   let ug = NaN, why;
   if (miss.length) why = needs(miss);
-  else if (ui.ofd >= ui.sfd) why = 'OFD must be smaller than SFD.';
+  else if (ofd >= sfd) why = 'OFD must be smaller than SFD.';
   else {
-    ug = ugMm(f, ui.ofd, ui.sfd);
-    why = `${(ug / 25.4).toFixed(3)} in · ${len(f, 'mm', 1)} × ${len(ui.ofd, 'mm', 1)} ÷ (${len(ui.sfd, 'mm')} − ${len(ui.ofd, 'mm', 1)}) mm`;
+    ug = ugMm(f, ofd, sfd);
+    why = `${(ug / 25.4).toFixed(3)} in · ${len(f, 'mm', 1)} × ${len(ofd, 'mm', 1)} ÷ (${len(sfd, 'mm')} − ${len(ofd, 'mm', 1)}) mm`;
   }
   $('g-ug').textContent = isNum(ug) ? ug.toFixed(2) + ' mm' : '—';
   $('g-work').textContent = why;
 }
-$('g-wall').addEventListener('click', () => { const P = pipeNow(); DB.ui.ofd = autoThick(P.wmm, P.odIn, true, DB.settings.reinf).mm; saveData(); renderShots(); });
-$('g-od').addEventListener('click', () => { DB.ui.ofd = pipeNow().odMm; saveData(); renderShots(); });
+$('g-oauto').addEventListener('click', () => { DB.ui.ofd = null; saveData(); renderShots(); });
+$('s-sauto').addEventListener('click', () => { DB.ui.sfd = null; saveData(); renderShots(); });
 $('y-tb').addEventListener('click', () => { ytable = !ytable; renderShots(); });
 function renderScale(src) {
   const u = DB.settings.units, k = DB.ui.scale, films = DB.settings.films;
@@ -1671,12 +1694,12 @@ $('v-shots').addEventListener('change', e => {
     case 's-cam': ui.camId = el.value || null; delete ui.scale.nci; ui.f = null; break;   // Scale and Ug start again from the new camera
     case 's-iso': ui.noCam.iso = el.value; break;
     case 's-film': ui.film = el.value; break;
-    case 's-pano': ui.panoramic = el.checked; break;
+    case 's-pano': ui.panoramic = el.checked; ui.thick = ui.sfd = ui.ofd = null; break;   // a new set-up: typed values go back to auto
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
     case 'y-date': ydate = el.value || null; renderShots(); return;
-    case 's-size': case 's-sch':   // a typed thickness was for the old pipe, so go back to auto
+    case 's-size': case 's-sch':   // typed values were for the old pipe, so go back to auto
       if (el.id === 's-size') setSize(el.value); else S.sch = el.value;
-      ui.thick = null; saveData(); update(); renderShots(); return;
+      ui.thick = ui.sfd = ui.ofd = null; saveData(); update(); renderShots(); return;
     default: renderShots(); return;   // a text field was left: show its tidy value
   }
   saveData(); renderShots();
