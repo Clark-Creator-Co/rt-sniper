@@ -1,9 +1,14 @@
-// Offline cache for RT Sniper. Opens from the cache straight away, then
-// fetches the newest page in the background for next time.
-const V = 'rt-sniper-9da69dfaa6';
+// Offline cache for RT Sniper. The app always opens from this cache. A new
+// version arrives as a new sw.js: it downloads every file fresh (past the
+// browser's and GitHub's caches), checks the page really is the new one,
+// and only then takes over. If anything is missing it keeps the old version
+// and tries again next time.
+const VER = '94176ea1de';
+const V = 'rt-sniper-' + VER;
 const FONTS = 'rt-sniper-fonts';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
+const FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
+const fresh = u => fetch(u + '?v=' + VER, { cache: 'reload' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r; });
 
 // Save the two Google fonts (Latin set only) so the app looks the same with no signal.
 async function cacheFonts() {
@@ -21,7 +26,15 @@ async function cacheFonts() {
 }
 
 self.addEventListener('install', e => {
-  e.waitUntil(Promise.all([caches.open(V).then(c => c.addAll(CORE)), cacheFonts()]).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(V);
+    const page = await fresh('index.html');
+    if (!(await page.clone().text()).includes(VER)) throw new Error('page not updated yet');
+    await c.put('index.html', page);
+    await Promise.all(FILES.map(async u => c.put(u, await fresh(u))));
+    await cacheFonts();
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
@@ -36,11 +49,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin === location.origin) {
     const key = r.mode === 'navigate' ? 'index.html' : r;
-    e.respondWith(caches.open(V).then(c => c.match(key, { ignoreSearch: true }).then(hit => {
-      const net = fetch(r).then(res => { if (res.ok) c.put(key, res.clone()); return res; });
-      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-      return net;
-    })));
+    e.respondWith(caches.open(V).then(c => c.match(key, { ignoreSearch: true })).then(hit => hit || fetch(r)));
     return;
   }
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
