@@ -1,6 +1,6 @@
 // Offline cache for RT Sniper. Opens from the cache straight away, then
 // fetches the newest page in the background for next time.
-const V = 'rt-sniper-88371a724a';
+const V = 'rt-sniper-9da69dfaa6';
 const FONTS = 'rt-sniper-fonts';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];

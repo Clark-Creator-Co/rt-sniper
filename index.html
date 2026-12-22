@@ -101,9 +101,7 @@ select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px
 
 /* below the answer */
 /* menu and the pages it opens */
-.more{border-top:1px solid var(--line);background:var(--ground);padding-block:12px 28px}
-.mlinks{display:flex;flex-wrap:wrap;gap:8px}
-.mlinks button{min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--panel);padding:0 14px;font:700 16px var(--display)}
+.band.last{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
 body.lock{overflow:hidden}
 #sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 .sh-head{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
@@ -267,7 +265,7 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
   </div>
 </section>
 
-<section class="band panel" aria-label="The tape">
+<section class="band panel last" aria-label="The tape">
   <div class="wrap" id="detail">
     <div>
       <h2 id="d-title"></h2>
@@ -294,16 +292,6 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
     </div>
   </div>
 </section>
-
-<nav class="more" aria-label="More">
-  <div class="wrap mlinks">
-    <button type="button" data-open="build">Build list</button>
-    <button type="button" data-open="codes">All codes and where it goes</button>
-    <button type="button" data-open="how">Reading a tape</button>
-    <button type="button" data-open="set">The whole set</button>
-    <button type="button" data-open="basis">What the set is built on</button>
-  </div>
-</nav>
 
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t">
 <div class="sh-head"><div class="wrap">
