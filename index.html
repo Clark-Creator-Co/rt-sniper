@@ -101,7 +101,7 @@ select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px
 
 /* below the answer */
 /* menu and the pages it opens */
-.band.last{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+.band.last{padding-bottom:36px}
 body.lock{overflow:hidden}
 #sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 .sh-head{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
@@ -193,6 +193,55 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 #set td.wrapok{white-space:normal;min-width:220px}
 #basis ul{margin:0;padding-left:20px;max-width:75ch}
 #basis li{margin:5px 0;font-size:15.5px}
+/* bottom bar and the Shots, Cameras and Notes tabs */
+[hidden]{display:none!important}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#tabs button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;border:0;background:none;color:var(--muted);font:700 14px/1 var(--display);padding:6px 2px}
+#tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--brand)}
+.vpad{padding-block:14px 28px;display:flex;flex-direction:column;gap:14px}
+.vpad h2{font-size:clamp(24px,6vw,30px)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card{border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:20px}
+.row2,.row3{display:grid;gap:8px 10px}
+.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.in{width:100%;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 10px;font:600 17px var(--body)}
+textarea.in{height:auto;min-height:96px;padding:8px 10px;font-weight:400;resize:vertical}
+.cline{font-size:14.5px;color:var(--muted);line-height:1.35}
+.out{background:var(--hero);color:var(--hero-ink);border-top:5px solid var(--cov);border-radius:8px;padding:10px 12px}
+.out .cline{color:var(--hero-ink)}
+.big{font:700 clamp(40px,12vw,60px)/1 var(--display);color:var(--hero-num)}
+.yci{align-self:end;font:700 28px/48px var(--display)}
+.sw{display:flex;align-items:center;gap:10px;min-height:48px;font:700 17px var(--display)}
+.sw input{width:24px;height:24px;accent-color:var(--ink)}
+.wide{width:100%}
+.tool:disabled{opacity:.45}
+.clist{display:flex;flex-direction:column;gap:8px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;width:100%;text-align:left;min-height:58px;border:2px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px}
+.crow .cn{font:700 18px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .ci{font:700 18px var(--display)}
+.crow .cd{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.nw{white-space:nowrap}
+.empty{font-size:15.5px;color:var(--muted);padding:12px 0}
+.form{display:flex;flex-direction:column;gap:12px;max-width:560px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool.danger{border-color:var(--brand);color:var(--brand)}
+.msg{font-size:15px;min-height:1.5em}
+.msep{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
+details.more summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details.more[open]{display:flex;flex-direction:column;gap:8px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 3.2em;align-items:center;gap:6px 8px}
+.prow .pl{font:600 16px/1.25 var(--display)}
+.prow .seg{grid-column:2/-1}
+.prow .pu{font-size:14px;color:var(--muted)}
+.prow .rst{grid-column:1/-1;justify-self:start;min-height:40px;font-size:15px}
+.pgrp{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--line);padding-left:10px}
+.pgrp b{font:700 18px var(--display)}
+.warnline{border-left:4px solid var(--src);padding:4px 9px;background:var(--chip);border-radius:6px;font-size:15px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -202,7 +251,7 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="94176ea1de">
+<meta name="rt-sniper-version" content="5c1070497b">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -216,6 +265,7 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
   </header>
 </div>
 
+<div id="v-tapes" class="view">
 <div id="bar" role="region" aria-label="Pipe and code">
   <div class="wrap">
     <div class="r1">
@@ -293,6 +343,42 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
     </div>
   </div>
 </section>
+</div>
+
+<div id="v-shots" class="view" hidden><div class="wrap vpad"><h2>Shots</h2><p class="empty">Shot times come in the next update.</p></div></div>
+<div id="v-cams" class="view" hidden><div class="wrap vpad">
+  <div class="vhead"><h2>Cameras</h2><button type="button" class="tool" id="cam-add">Add camera</button></div>
+  <div class="clist" id="cam-list"></div>
+  <form class="card form" id="cam-form" hidden novalidate>
+    <h3 id="cam-ft">New camera</h3>
+    <div class="row2">
+      <div class="f"><label for="c-model">Model</label><input class="in" id="c-model" autocomplete="off"></div>
+      <div class="f"><label for="c-serial">Serial</label><input class="in" id="c-serial" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="c-iso">Isotope</label><select id="c-iso"><option value="ir192">Ir-192</option><option value="se75">Se-75</option><option value="co60">Co-60</option></select></div>
+      <div class="f"><label for="c-capsule">Capsule serial</label><input class="in" id="c-capsule" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="c-ci">Ci on assay date</label><input class="in" id="c-ci" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="c-assay">Assay date</label><input class="in" id="c-assay" type="date"></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="c-diag" id="c-diag-l">Capsule diagonal</label><input class="in" id="c-diag" inputmode="decimal" autocomplete="off"></div>
+      <p class="yci" id="c-today"></p>
+    </div>
+    <p class="msg" id="cam-msg" role="status"></p>
+    <div class="btns"><button type="submit" class="tool">Save</button><button type="button" class="tool" id="cam-cancel">Cancel</button><button type="button" class="tool danger" id="cam-del" hidden>Delete</button></div>
+  </form>
+</div></div>
+<div id="v-notes" class="view" hidden><div class="wrap vpad"><h2>Notes</h2><p class="empty">Saved shots come in a later update.</p></div></div>
+
+<nav id="tabs" aria-label="Sections">
+  <button type="button" data-tab="tapes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Tapes</button>
+  <button type="button" data-tab="shots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14v-4M10 3h4M12 3v4"/></svg>Shots</button>
+  <button type="button" data-tab="cams"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="2.5"/><path d="M8 7V5h8v2"/></svg>Cameras</button>
+  <button type="button" data-tab="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Notes</button>
+</nav>
 
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t">
 <div class="sh-head"><div class="wrap">
@@ -304,6 +390,9 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 <section class="pane" id="p-menu">
   <div class="wrap">
     <div class="mlist">
+      <button type="button" data-open="prefs">Settings</button>
+      <button type="button" data-open="backup">Backup</button>
+      <hr class="msep">
       <button type="button" data-open="build">Build list</button>
       <button type="button" data-open="codes">All codes and where it goes</button>
       <button type="button" data-open="how">Reading a tape</button>
@@ -357,7 +446,7 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
     <ul>
       <li>Each film covers exactly the same length of weld, and the numbers divide it evenly.</li>
       <li>The number interval is 2, 3, 4 or 5 cm, picked per tape so the coverage markers land on regular numbers and the tape reads as close to real cm as it can. Where two picks were close, the one nearer your usual spacing won.</li>
-      <li>Four tapes use a half interval because nothing in 2 to 5 cm fits: 2.5 cm on 2 in 4-shot and 2½ in 5-shot, 3.5 cm on 3 in 4-shot and 4 in 5-shot. A plain lead dash works for the half numbers.</li>
+      <li>Four tapes use a half interval because nothing in 2 to 5 cm fits: 2.5 cm on 2 in 4-shot and 2½ in 5-shot, 3.5 cm on 3 in 4-shot and 4 in 5-shot. The half numbers on those tapes are marked with a lead X.</li>
       <li>The numbers are not exact cm. The build list gives the real spot for every number, and each tape shows the factor for turning a reading into real cm. The set table shows how far each tape reads off.</li>
       <li>No film is longer than 35 cm, which sets the shot count on 14 in and up. The 22 in tape is the one edge case: 5 shots at 35.1 cm.</li>
       <li>On 24 in and up, the film count is picked so the weld splits into 3 or 4 equal shots of 2, 3 or 4 films each. 18 to 22 in have a second, 6-film tape for 3 shots of 2 films, 28 and 30 in are 9-film tapes for 3 shots of 3, and 32 and 34 in have a second, 9-film tape for the same. On those tapes a switch moves the source to straight across from the middle of each set of films. Every shot on a tape covers the same length of weld.</li>
@@ -366,6 +455,39 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
       <li>Pipe walls are nominal, from ASME B36.10M (carbon and alloy steel) and B36.19M (5S and 10S stainless). STD is kept apart from Sch 40 and XS from Sch 80, because they differ from NPS 10–12 up.</li>
       <li>Wire sizes are ASTM E747. The wire tables are B31.3-2022 with ASME V 2023 Table T-276, API 1104 22nd edition Table 17, and CSA Z662:23 Tables 7.10 and 7.11.</li>
     </ul>
+  </div>
+</section>
+
+<section class="pane" id="p-backup">
+  <div class="wrap form">
+    <p class="cline">Cameras, notes, settings and your Tapes choices are kept on this phone only. A backup file is a copy you can put back, on this phone or a new one.</p>
+    <p id="bk-last"></p>
+    <div class="mlist">
+      <button type="button" id="bk-save">Back up now</button>
+      <button type="button" id="bk-pick">Restore from a backup file</button>
+    </div>
+    <input type="file" id="bk-file" accept=".json,application/json" hidden>
+    <div class="card" id="bk-ask" hidden>
+      <p id="bk-what"></p>
+      <div class="btns"><button type="button" class="tool danger" id="bk-yes">Replace what's on this phone</button><button type="button" class="tool" id="bk-no">Cancel</button></div>
+    </div>
+    <p class="msg" id="bk-msg" role="status"></p>
+  </div>
+</section>
+
+<section class="pane" id="p-prefs">
+  <div class="wrap form">
+    <p class="warnline" id="store-warn" hidden>This phone isn't saving. Make a backup before you close the app.</p>
+    <h3>Units</h3>
+    <div class="plist" id="pr-units"></div>
+    <h3>Film factors</h3>
+    <p class="cline">Roentgens the film needs. A change here or on the Shots tab stays until you reset it.</p>
+    <div class="plist" id="pr-films"></div>
+    <h3>Reinforcement by pipe size</h3>
+    <div class="plist" id="pr-reinf"></div>
+    <h3>Isotopes</h3>
+    <p class="adj-n"><span class="chk">Check with your procedure</span> Textbook values.</p>
+    <div class="plist" id="pr-iso"></div>
   </div>
 </section>
 
@@ -691,12 +813,14 @@ $('cr-reset').addEventListener('click', () => { S.cap = DEF.cap; S.root = DEF.ro
 $('crown-max').addEventListener('click', () => { S.crown = null; update(); });
 
 /* ---------- menu: each page opens full screen over the app ---------- */
-const PANES = { menu: 'Menu', build: 'Build list', codes: 'All codes and where it goes', how: 'Reading a tape', set: 'The whole set', basis: 'What the set is built on' };
+const PANES = { menu: 'Menu', build: 'Build list', codes: 'All codes and where it goes', how: 'Reading a tape', set: 'The whole set', basis: 'What the set is built on', prefs: 'Settings', backup: 'Backup' };
 let back = null;
 function openPane(p) {
   if ($('sheet').hidden) back = document.activeElement;
   Object.keys(PANES).forEach(k => { $('p-' + k).hidden = k !== p; });
   $('sheet-t').textContent = PANES[p];
+  if (p === 'prefs') renderPrefs();
+  if (p === 'backup') { pending = null; $('bk-msg').textContent = ''; renderBackup(); }
   $('sheet-back').hidden = p === 'menu';
   $('sheet').hidden = false;
   document.body.classList.add('lock');
@@ -762,6 +886,7 @@ const onNum = (t, x) => Math.abs(x / t.p - Math.round(x / t.p)) < 1e-6;
 const isCov = (t, v) => onNum(t, v) && Math.round(v / t.p) % t.k === 0;
 const isCtr = (t, v) => t.k % 2 === 0 && onNum(t, v) && Math.round(v / t.p) % t.k === t.k / 2;
 const fmt = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
+const lead = v => Number.isInteger(v) ? String(v) : 'X';   /* half numbers are a lead X */
 function shotsOf(t) {
   const T = TT(t), L = t.k * t.p;
   return Array.from({ length: t.N }, (_, i) => {
@@ -770,7 +895,7 @@ function shotsOf(t) {
   });
 }
 function where(t, x) {
-  if (onNum(t, x)) return `on the ${fmt(x)}`;
+  if (onNum(t, x)) return Number.isInteger(x) ? `on the ${x}` : `on the X between ${fmt(x - t.p)} and ${fmt((x + t.p) % TT(t))}`;
   const lo = Math.floor(x / t.p) * t.p, hi = (lo + t.p) % TT(t);
   return `halfway between ${fmt(lo)} and ${fmt(hi)}`;
 }
@@ -829,7 +954,7 @@ function ringContact(t) {
     if (isCov(t, v)) g += `<path d="M${P2(pt(a, R - 3))} L${P2(pt(a, R + 18))}" stroke="var(--cov)" stroke-width="3"/>` + pillLabel(a, R + 34, fmt(v));
     else {
       g += `<path d="M${P2(pt(a, R + 15))} L${P2(pt(a, R + 21))}" stroke="var(--muted)" stroke-width="1.5"/>`;
-      if (isCtr(t, v)) { const [x, y] = pt(a, R + 32); g += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${fmt(v)}</text>`; }
+      if (isCtr(t, v)) { const [x, y] = pt(a, R + 32); g += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${lead(v)}</text>`; }
     }
   });
   g += `<circle cx="${sp[0].toFixed(1)}" cy="${sp[1].toFixed(1)}" r="7.5" fill="var(--src)" stroke="var(--panel)" stroke-width="2"/>`;
@@ -889,7 +1014,7 @@ function renderContact(t) {
   const ppc = 42 / (t.p * f);
   let st = '';
   sh.forEach((q, i) => { st += `<div class="fband${i % 2 ? ' alt' : ''}" style="left:${(q.s * f * ppc).toFixed(1)}px;width:${(t.c / t.N * ppc).toFixed(1)}px"></div>`; });
-  nums.forEach(v => { st += `<div class="mk ${isCov(t, v) ? 'cov' : ''}" style="left:${(v * f * ppc).toFixed(1)}px"><b>${fmt(v)}</b><i>${f1(v * f)}</i></div>`; });
+  nums.forEach(v => { st += `<div class="mk ${isCov(t, v) ? 'cov' : ''}" style="left:${(v * f * ppc).toFixed(1)}px"><b>${lead(v)}</b><i>${f1(v * f)}</i></div>`; });
   st += `<div class="mk end" style="left:${(t.c * ppc).toFixed(1)}px"><b>0</b><i>${f1(t.c)}</i></div>`;
   st += `<div class="pin" style="left:${(s.ctr * f * ppc).toFixed(1)}px">${grouped ? 'middle of set' : 'film centre'}</div><div class="pin src" style="left:${(s.src * f * ppc).toFixed(1)}px">source</div>`;
   $('d-strip').style.width = (t.c * ppc).toFixed(0) + 'px';
@@ -897,7 +1022,7 @@ function renderContact(t) {
   $('d-stripnote').textContent = `Shown for shot ${shot + 1}. Big number is the lead number. Small number under it is the real distance from 0 in cm, which is where to stick it.`;
   $('build').innerHTML = nums.map(v => {
     const c = isCov(t, v), job = c ? 'Coverage marker' : isCtr(t, v) ? 'Film centre' : '';
-    return `<div class="brow ${c ? 'cov' : ''}"><b>${fmt(v)}</b><span>${f1(v * f)} cm</span><em>${job}</em></div>`;
+    return `<div class="brow ${c ? 'cov' : ''}"><b>${lead(v)}</b><span>${f1(v * f)} cm</span><em>${job}</em></div>`;
   }).join('') + `<div class="brow"><b>|</b><span>${f1(t.c)} cm</span><em>Wrap mark, lands back on 0</em></div>`;
 }
 function renderAbc(t) {
@@ -957,9 +1082,307 @@ function buildSet() {
 addEventListener('claude:export', e => {
   const rows = [];
   D.s.forEach(t => ['A', 'B', 'C'].forEach((l, i) => rows.push({ Tape: `${t.name} superimposed`, 'Lead marker': l, 'Stick at (cm)': f1(i * t.c / 6), Job: 'Shot letter', 'Wrap (cm)': f1(t.c) })));
-  D.t.forEach(t => numsOf(t).forEach(v => rows.push({ Tape: `${t.name}, ${t.N} shots`, 'Lead marker': fmt(v), 'Stick at (cm)': f1(v * fac(t)),
+  D.t.forEach(t => numsOf(t).forEach(v => rows.push({ Tape: `${t.name}, ${t.N} shots`, 'Lead marker': lead(v), 'Stick at (cm)': f1(v * fac(t)),
     Job: isCov(t, v) ? 'Coverage marker' : isCtr(t, v) ? 'Film centre' : '', 'Wrap (cm)': f1(t.c) })));
   e.detail.setRows('#build', rows);
+});
+
+/* ---------- shots pure: math and data, no page access (tests/*.test.mjs run this block) ---------- */
+const MM = { in: 25.4, cm: 10, mm: 1 };
+const toMm = (v, u) => v * MM[u];
+const fromMm = (mm, u) => mm / MM[u];
+const nf = (v, d) => String(+v.toFixed(d));
+const len = (mm, u, more = 0) => nf(fromMm(mm, u), { in: 3, cm: 2, mm: 1 }[u] + more);
+const num = t => { const v = parseFloat(String(t ?? '').replace(',', '.')); return isFinite(v) ? v : null; };
+const ISOS = { ir192: 'Ir-192', se75: 'Se-75', co60: 'Co-60' };
+/* textbook starting values, all editable in Settings: output in R·m² per Ci·h, HVL in steel in mm, half-life in days */
+const ISO_DEF = { ir192: { g: 0.48, hvl: 12.7, half: 73.83 }, se75: { g: 0.203, hvl: 8, half: 119.78 }, co60: { g: 1.30, hvl: 21, half: 1925.3 } };
+const FILM_DEF = { CR: 1.2, D3: 6.5, D4: 4.5, D5: 2.5, D7: 2.0 };   // roentgens the film needs
+const REINF_DEF = { small: 2, mid: 3, large: 5 };                    // mm, picked by the pipe OD
+const UNIT_DEF = { sfd: 'in', thick: 'mm', diag: 'mm', ofd: 'mm' };
+const reinfGroup = odIn => odIn < 4.5 - 1e-9 ? 'small' : odIn <= 8.625 + 1e-9 ? 'mid' : 'large';
+function autoThick(wmm, odIn, panoramic, reinf) {
+  const walls = panoramic ? 1 : 2, r = reinf[reinfGroup(odIn)];
+  return { walls, wall: wmm, reinf: r, mm: walls * wmm + r };
+}
+const pad2 = n => String(n).padStart(2, '0');
+const todayYmd = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const dayNum = ymd => { const [y, m, d] = ymd.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const daysBetween = (a, b) => dayNum(b) - dayNum(a);
+const addDays = (ymd, n) => new Date((dayNum(ymd) + n) * 864e5).toISOString().slice(0, 10);
+const ciOn = (ci0, assay, ymd, half) => ci0 * Math.pow(0.5, daysBetween(assay, ymd) / half);
+const decayRows = (ci0, assay, from, half) => Array.from({ length: 19 }, (_, i) => {
+  const ymd = addDays(from, i * 5);
+  return { ymd, days: i * 5, ci: ciOn(ci0, assay, ymd, half) };
+});
+const DKEY = 'rt-sniper:data:v1';
+const TABS = ['tapes', 'shots', 'cams', 'notes'];
+const HOWS = ['2 walls', 'panoramic', 'typed'];
+const isNum = v => typeof v === 'number' && isFinite(v);
+const isPos = v => isNum(v) && v > 0;
+const posOr = v => isPos(v) ? v : null;
+const isYmd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s));
+const isWhen = s => typeof s === 'string' && !isNaN(Date.parse(s));
+const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
+const camName = c => [c.model, c.serial].filter(Boolean).join(' ') || 'Camera';
+function freshData() {
+  return {
+    settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinf: { ...REINF_DEF }, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
+    cameras: [],
+    shots: [],
+    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, panoramic: false, thick: null, ofd: null, f: null, noCam: { iso: 'ir192', ci: null }, scale: {}, lastBackup: null }
+  };
+}
+function cleanCam(c) {
+  if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !ISOS[c.iso] || !isPos(c.ci) || !isYmd(c.assay)) return null;
+  return { id: c.id, model: str(c.model, 80), serial: str(c.serial, 80), iso: c.iso, capsule: str(c.capsule, 80), ci: c.ci, assay: c.assay, diag: posOr(c.diag) };
+}
+function cleanShot(s) {
+  if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !isWhen(s.at)) return null;
+  return {
+    id: s.id, at: s.at, cam: str(s.cam, 170), iso: ISOS[s.iso] ? s.iso : null, capsule: str(s.capsule, 80), ci: posOr(s.ci),
+    film: str(s.film, 20), ff: posOr(s.ff), tMm: posOr(s.tMm), how: HOWS.includes(s.how) ? s.how : 'typed', pipe: s.pipe ? str(s.pipe, 40) : null,
+    sfdMm: posOr(s.sfdMm), sec: posOr(s.sec), temp: isNum(s.temp) ? s.temp : null, dev: posOr(s.dev), notes: str(s.notes, 4000)
+  };
+}
+const SCALE_KEYS = ['old', 'oci', 'nci', 'osfd', 'nsfd', 'ot', 'nt'];
+function cleanData(o) {
+  const d = freshData();
+  if (!o || typeof o !== 'object') return d;
+  const s = o.settings && typeof o.settings === 'object' ? o.settings : {}, ds = d.settings;
+  Object.keys(ds.units).forEach(k => { if (s.units && MM[s.units[k]]) ds.units[k] = s.units[k]; });
+  Object.keys(ds.films).forEach(k => { if (s.films && isPos(s.films[k])) ds.films[k] = s.films[k]; });
+  Object.keys(ds.reinf).forEach(k => { if (s.reinf && isNum(s.reinf[k]) && s.reinf[k] >= 0) ds.reinf[k] = s.reinf[k]; });
+  Object.keys(ds.iso).forEach(k => ['g', 'hvl', 'half'].forEach(f => { if (s.iso && s.iso[k] && isPos(s.iso[k][f])) ds.iso[k][f] = s.iso[k][f]; }));
+  if (Array.isArray(o.cameras)) d.cameras = o.cameras.map(cleanCam).filter(Boolean);
+  if (Array.isArray(o.shots)) d.shots = o.shots.map(cleanShot).filter(Boolean);
+  const u = o.ui && typeof o.ui === 'object' ? o.ui : {}, du = d.ui;
+  if (TABS.includes(u.tab)) du.tab = u.tab;
+  if (typeof u.camId === 'string' && d.cameras.some(c => c.id === u.camId)) du.camId = u.camId;
+  if (FILM_DEF[u.film]) du.film = u.film;
+  ['sfd', 'thick', 'ofd', 'f'].forEach(k => { du[k] = posOr(u[k]); });
+  du.panoramic = u.panoramic === true;
+  if (u.noCam && ISOS[u.noCam.iso]) du.noCam.iso = u.noCam.iso;
+  if (u.noCam) du.noCam.ci = posOr(u.noCam.ci);
+  if (u.scale && typeof u.scale === 'object') {
+    SCALE_KEYS.forEach(k => { if (isPos(u.scale[k])) du.scale[k] = u.scale[k]; });
+    ['of', 'nf'].forEach(k => { if (FILM_DEF[u.scale[k]]) du.scale[k] = u.scale[k]; });
+  }
+  if (isWhen(u.lastBackup)) du.lastBackup = u.lastBackup;
+  return d;
+}
+const backupName = ymd => `rt-sniper-backup-${ymd}.json`;
+const makeBackup = (data, tapes, saved) => ({ app: 'rt-sniper', backup: 1, saved, tapes: tapes || null, data });
+function readBackup(text) {
+  let o = null;
+  try { o = JSON.parse(text); } catch (e) { return { ok: false }; }
+  if (!o || o.app !== 'rt-sniper' || o.backup !== 1 || !o.data || typeof o.data !== 'object') return { ok: false };
+  const data = cleanData(o.data);
+  return { ok: true, data, tapes: o.tapes && typeof o.tapes === 'object' ? o.tapes : null, saved: isWhen(o.saved) ? o.saved : null, cams: data.cameras.length, notes: data.shots.length };
+}
+/* ---------- end shots pure ---------- */
+
+/* ---------- saved data: cameras, shots, settings ---------- */
+let DB = freshData(), storeOk = true;
+function saveData() { try { localStorage.setItem(DKEY, JSON.stringify(DB)); storeOk = true; } catch (e) { storeOk = false; } }
+try { DB = cleanData(JSON.parse(localStorage.getItem(DKEY) || 'null')); } catch (e) { storeOk = false; }
+
+/* ---------- tabs ---------- */
+let curTab = 'tapes';
+function setTab(t, quiet) {
+  curTab = TABS.includes(t) ? t : 'tapes';
+  TABS.forEach(k => { $('v-' + k).hidden = k !== curTab; });
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => {
+    if (b.dataset.tab === curTab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  if (DB.ui.tab !== curTab) { DB.ui.tab = curTab; saveData(); }
+  renderTab();
+  if (!quiet) scrollTo(0, 0);
+}
+function renderTab() { if (curTab === 'cams') renderCams(); else if (curTab === 'shots') renderShots(); else if (curTab === 'notes') renderNotes(); }
+function renderShots() {}
+function renderNotes() {}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+
+/* ---------- settings ---------- */
+const UNIT_L = { sfd: 'SFD (source to film)', thick: 'Thickness and reinforcement', diag: 'Capsule diagonal', ofd: 'OFD (object to film)' };
+const REINF_L = { small: 'Under 4 in (¾ to 3 in)', mid: '4 to 8 in', large: '10 in and up' };
+const ISO_F = { g: ['Output', 'R·m² per Ci·h'], hvl: ['HVL in steel', 'mm'], half: ['Half-life', 'days'] };
+const numIn = (attrs, val, label) => `<input class="in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" ${attrs} value="${esc(val)}" aria-label="${esc(label)}">`;
+const isoSame = k => Object.keys(ISO_F).every(f => DB.settings.iso[k][f] === ISO_DEF[k][f]);
+function renderPrefs() {
+  const st = DB.settings, tu = st.units.thick;
+  $('store-warn').hidden = storeOk;
+  $('pr-units').innerHTML = Object.keys(UNIT_L).map(k => `<div class="prow"><span class="pl">${UNIT_L[k]}</span>` +
+    `<div class="seg" role="group" aria-label="${UNIT_L[k]} unit">` +
+    Object.keys(MM).map(u => `<button type="button" data-unit="${k}" data-u="${u}" aria-pressed="${st.units[k] === u}">${u}</button>`).join('') + '</div></div>').join('');
+  $('pr-films').innerHTML = Object.keys(FILM_DEF).map(k => `<div class="prow"><span class="pl">${k}</span>${numIn(`data-film="${k}"`, nf(st.films[k], 3), k + ' film factor')}` +
+    `<button type="button" class="tool rst" data-rfilm="${k}"${st.films[k] === FILM_DEF[k] ? ' hidden' : ''}>Reset to ${nf(FILM_DEF[k], 3)}</button></div>`).join('');
+  $('pr-reinf').innerHTML = Object.keys(REINF_DEF).map(k => `<div class="prow"><span class="pl">${REINF_L[k]}</span>` +
+    `${numIn(`data-reinf="${k}"`, len(st.reinf[k], tu), REINF_L[k] + ' reinforcement in ' + tu)}<span class="pu">${tu}</span>` +
+    `<button type="button" class="tool rst" data-rreinf="${k}"${st.reinf[k] === REINF_DEF[k] ? ' hidden' : ''}>Reset to ${len(REINF_DEF[k], tu)} ${tu}</button></div>`).join('');
+  $('pr-iso').innerHTML = Object.keys(ISO_DEF).map(k => `<div class="pgrp"><b>${ISOS[k]}</b>` +
+    Object.keys(ISO_F).map(f => `<div class="prow"><span class="pl">${ISO_F[f][0]}</span>` +
+      `${numIn(`data-iso="${k}.${f}"`, nf(st.iso[k][f], 3), ISOS[k] + ' ' + ISO_F[f][0] + ' in ' + ISO_F[f][1])}<span class="pu">${ISO_F[f][1]}</span></div>`).join('') +
+    `<button type="button" class="tool rst" data-riso="${k}"${isoSame(k) ? ' hidden' : ''}>Reset ${ISOS[k]}</button></div>`).join('');
+}
+/* show or hide the reset buttons while typing, without redrawing the inputs */
+function syncResets() {
+  const st = DB.settings;
+  document.querySelectorAll('[data-rfilm]').forEach(b => { b.hidden = st.films[b.dataset.rfilm] === FILM_DEF[b.dataset.rfilm]; });
+  document.querySelectorAll('[data-rreinf]').forEach(b => { b.hidden = st.reinf[b.dataset.rreinf] === REINF_DEF[b.dataset.rreinf]; });
+  document.querySelectorAll('[data-riso]').forEach(b => { b.hidden = isoSame(b.dataset.riso); });
+}
+$('p-prefs').addEventListener('input', e => {
+  const el = e.target, v = num(el.value), st = DB.settings;
+  if (el.dataset.film) { if (!(v > 0)) return; st.films[el.dataset.film] = v; }
+  else if (el.dataset.reinf) { if (v === null || v < 0) return; st.reinf[el.dataset.reinf] = toMm(v, st.units.thick); }
+  else if (el.dataset.iso) { const [k, f] = el.dataset.iso.split('.'); if (!(v > 0)) return; st.iso[k][f] = v; }
+  else return;
+  saveData(); syncResets();
+});
+/* when a field is left, show the value that was kept (a bad entry goes back to the last good one) */
+$('p-prefs').addEventListener('change', e => {
+  const el = e.target, st = DB.settings;
+  if (el.dataset.film) el.value = nf(st.films[el.dataset.film], 3);
+  else if (el.dataset.reinf) el.value = len(st.reinf[el.dataset.reinf], st.units.thick);
+  else if (el.dataset.iso) { const [k, f] = el.dataset.iso.split('.'); el.value = nf(st.iso[k][f], 3); }
+});
+$('p-prefs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const st = DB.settings, d = b.dataset;
+  if (d.unit) st.units[d.unit] = d.u;
+  else if (d.rfilm) st.films[d.rfilm] = FILM_DEF[d.rfilm];
+  else if (d.rreinf) st.reinf[d.rreinf] = REINF_DEF[d.rreinf];
+  else if (d.riso) st.iso[d.riso] = { ...ISO_DEF[d.riso] };
+  else return;
+  saveData(); renderPrefs(); renderTab();
+});
+
+/* ---------- backup: one file, no account ---------- */
+let pending = null;
+const whenTxt = iso => new Date(iso).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function renderBackup() {
+  $('bk-last').textContent = DB.ui.lastBackup ? 'Last backup: ' + whenTxt(DB.ui.lastBackup) : 'No backup made on this phone yet.';
+  $('bk-ask').hidden = !pending;
+}
+/* inside claude.ai the artifact's downloads capability saves the file; on the installed app the browser downloads it */
+async function saveFile(filename, text) {
+  if (DL) { await DL.save({ filename, data: text }); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+$('bk-save').addEventListener('click', async () => {
+  const now = new Date(), name = backupName(todayYmd(now)), say = t => { $('bk-msg').textContent = t; };
+  try {
+    await saveFile(name, JSON.stringify(makeBackup(DB, { ...S }, now.toISOString()), null, 1));
+    DB.ui.lastBackup = now.toISOString(); saveData(); renderBackup();
+    say(`Saved ${name}. Keep a copy somewhere safe, like your email or Drive.`);
+  } catch (e) {
+    say(e && e.code === 'declined' ? 'Not saved.' : 'This view can\'t save files. Open the app from your home screen and try again.');
+  }
+});
+$('bk-pick').addEventListener('click', () => { $('bk-file').value = ''; $('bk-file').click(); });
+$('bk-file').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const b = readBackup(await f.text());
+  pending = b.ok ? b : null;
+  $('bk-msg').textContent = b.ok ? '' : 'That isn\'t an RT Sniper backup. Nothing was changed.';
+  if (b.ok) $('bk-what').textContent = `This file has ${plural(b.cams, 'camera', 'cameras')} and ${plural(b.notes, 'note', 'notes')}` +
+    `${b.saved ? ', saved ' + whenTxt(b.saved) : ''}. Restoring replaces the cameras, notes, settings and Tapes choices on this phone.`;
+  renderBackup();
+});
+$('bk-no').addEventListener('click', () => { pending = null; $('bk-msg').textContent = 'Nothing was changed.'; renderBackup(); });
+$('bk-yes').addEventListener('click', () => {
+  if (!pending) return;
+  const b = pending;
+  pending = null;
+  DB = b.data;
+  DB.ui.tab = curTab;
+  if (b.saved) DB.ui.lastBackup = b.saved;
+  saveData();
+  if (b.tapes) { Object.assign(S, DEF, clean(b.tapes)); shot = 0; update(); }
+  $('bk-msg').textContent = `Restored ${plural(b.cams, 'camera', 'cameras')} and ${plural(b.notes, 'note', 'notes')}.`;
+  renderBackup(); renderTab();
+});
+
+/* ---------- cameras ---------- */
+let camEdit = null, camDel = null;
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ciTxt = v => v.toFixed(1) + ' Ci';
+const ciToday = c => ciOn(c.ci, c.assay, todayYmd(), DB.settings.iso[c.iso].half);
+function renderCams() {
+  const editing = camEdit !== null;
+  $('cam-form').hidden = !editing;
+  $('cam-list').hidden = editing;
+  $('cam-add').hidden = editing;
+  if (editing) return;
+  $('cam-list').innerHTML = DB.cameras.length ? DB.cameras.map(c =>
+    `<button type="button" class="crow" data-cam="${esc(c.id)}"><span class="cn">${esc(camName(c))}</span><span class="ci">${ciTxt(ciToday(c))}</span>` +
+    `<span class="cd">${ISOS[c.iso]} today${c.capsule ? ' · capsule ' + esc(c.capsule) : ''} · ${nf(c.ci, 2)} Ci on <span class="nw">${esc(c.assay)}</span></span></button>`).join('')
+    : '<p class="empty">No cameras yet</p>';
+}
+function camToday() {
+  const ci = num($('c-ci').value), d = $('c-assay').value, iso = $('c-iso').value;
+  $('c-today').textContent = ci > 0 && isYmd(d) ? `Today ${ciTxt(ciOn(ci, d, todayYmd(), DB.settings.iso[iso].half))}` : '';
+}
+function openCam(id) {
+  const c = DB.cameras.find(x => x.id === id) || null, du = DB.settings.units.diag;
+  camEdit = c ? c.id : 'new';
+  camDel = null;
+  $('cam-ft').textContent = c ? 'Edit camera' : 'New camera';
+  $('c-model').value = c ? c.model : '';
+  $('c-serial').value = c ? c.serial : '';
+  $('c-iso').value = c ? c.iso : 'ir192';
+  $('c-capsule').value = c ? c.capsule : '';
+  $('c-ci').value = c ? nf(c.ci, 3) : '';
+  $('c-assay').value = c ? c.assay : todayYmd();
+  $('c-diag-l').textContent = `Capsule diagonal (${du})`;
+  $('c-diag').value = c && c.diag ? len(c.diag, du, 1) : '';
+  $('cam-del').hidden = !c;
+  $('cam-del').textContent = 'Delete';
+  $('cam-msg').textContent = '';
+  renderCams(); camToday(); scrollTo(0, 0);
+}
+function closeCam() { camEdit = null; camDel = null; renderCams(); }
+$('cam-add').addEventListener('click', () => openCam(null));
+$('cam-list').addEventListener('click', e => { const b = e.target.closest('[data-cam]'); if (b) openCam(b.dataset.cam); });
+$('cam-form').addEventListener('input', camToday);
+$('cam-form').addEventListener('change', camToday);
+$('cam-cancel').addEventListener('click', closeCam);
+$('cam-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const say = t => { $('cam-msg').textContent = t; };
+  const model = $('c-model').value.trim(), serial = $('c-serial').value.trim(), ci = num($('c-ci').value), assay = $('c-assay').value;
+  const dv = $('c-diag').value.trim(), diag = dv ? num(dv) : null;
+  if (!model && !serial) return say('Enter the model or the serial.');
+  if (!(ci > 0)) return say('Enter the Ci on the assay date.');
+  if (!isYmd(assay)) return say('Enter the assay date.');
+  if (dv && !(diag > 0)) return say('Enter the capsule diagonal as a number, or leave it blank.');
+  const rec = cleanCam({ id: camEdit === 'new' ? newId() : camEdit, model, serial, iso: $('c-iso').value, capsule: $('c-capsule').value.trim(),
+    ci, assay, diag: diag ? toMm(diag, DB.settings.units.diag) : null });
+  const i = DB.cameras.findIndex(c => c.id === rec.id);
+  if (i < 0) DB.cameras.push(rec); else DB.cameras[i] = rec;
+  if (!DB.ui.camId) DB.ui.camId = rec.id;
+  saveData(); closeCam();
+});
+/* delete asks first: the first tap arms it for 4 seconds */
+$('cam-del').addEventListener('click', () => {
+  if (camDel !== camEdit) {
+    camDel = camEdit;
+    $('cam-del').textContent = 'Tap again to delete';
+    setTimeout(() => { if (camDel) { camDel = null; $('cam-del').textContent = 'Delete'; } }, 4000);
+    return;
+  }
+  DB.cameras = DB.cameras.filter(c => c.id !== camEdit);
+  if (DB.ui.camId === camEdit) DB.ui.camId = DB.cameras.length ? DB.cameras[0].id : null;
+  saveData(); closeCam();
 });
 
 /* ---------- start: link first, then last choices, then defaults ---------- */
@@ -976,6 +1399,7 @@ const fromHash = dec(location.hash.slice(1));
 Object.assign(S, clean(BOOT), clean(stored), fromHash || {});
 cur = byId[S.id]; fixSch();
 buildSet(); render(); save(); writeHash();
+setTab(DB.ui.tab, true);
 addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
   if (h === enc()) return;
