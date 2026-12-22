@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hellcat NDE - RT Sniper</title>
+<meta name="claude:search" content="A field app for radiography on pipe from 3/4 inch to 48 inch: pick a size, schedule, clock tape and code to get the wire IQI and see where every lead number and the source go. Covers ASME B31.3, ASME B31.4 (API 1104) and CSA Z662 with gamma or X-ray, shows the thickness working, and draws a pipe cross-section, a shot table, the tape laid flat and a build list. Also called number belts, location marker tapes or an IQI wire selector.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="css">
+/* A field tool. Controls stay pinned on top. The wire answer sits on a radiation-sign yellow field. Yellow = coverage marker, magenta = source, as on the tapes. */
+:root{--bg:#fff;--panel:#fff;--ground:#f1f3f0;--ink:#101315;--muted:#465058;--line:#c9d0cb;--band:#e8ebe7;--cov:#f0b400;--cov-ink:#101315;--brand:#d42a1c;--src:#a8106f;--film:#34414d;--hero:#eef1ee;--hero-ink:#101315;--hero-num:#101315;--hero-line:#c9d0cb;--chip:#fff;--display:"Barlow Semi Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:30px} h3{font-size:20px}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band{padding-block:24px}
+.muted{color:var(--muted)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--src);outline-offset:2px}
+.pill{display:inline-block;background:var(--cov);color:var(--cov-ink);font-weight:600;border-radius:4px;padding:0 6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--src);vertical-align:-1px}
+.chk{display:inline-block;border:2px solid var(--src);color:var(--src);border-radius:6px;padding:0 7px;font:700 14px/1.5 var(--display);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* header */
+.top{display:flex;align-items:center;gap:12px;padding-block:12px 10px}
+.top h1{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1}
+.top .b1{font-size:clamp(25px,7vw,38px);letter-spacing:.01em}
+.top .b2{margin-top:3px;font-size:clamp(14px,3.8vw,18px);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.brand{flex:none;display:block;width:52px;height:52px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.menub{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;min-width:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:700 17px var(--display)}
+.menub:active{background:var(--band)}
+.bars{display:grid;gap:4px;width:20px}
+.bars i{display:block;height:2.5px;border-radius:2px;background:currentColor}
+@media (max-width:520px){.menub{width:48px;padding:0}.menub .ml{display:none}}
+.plat{display:flex;flex-wrap:wrap;gap:10px;--claude-height:48px;--claude-radius:10px;--claude-font-family:var(--display);--claude-color:var(--ink);--claude-background:var(--panel)}
+.tool{min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);font:700 17px var(--display)}
+.tool:active{background:var(--band)}
+
+/* pinned controls */
+#bar{position:sticky;top:0;z-index:20;background:var(--panel);border-block:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.08);padding-block:8px 10px}
+@media (max-height:520px){#bar{position:static}}
+#bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px}
+@media (max-width:860px){#bar .wrap{grid-template-columns:minmax(0,1fr)}}
+.r1,.r2{display:grid;gap:8px}
+.r1{grid-template-columns:minmax(0,.75fr) minmax(0,.85fr) minmax(0,1.3fr)}
+.r2{grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr)}
+.f label,.f .lb{display:block;font:600 13px/1.25 var(--display);color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f label b,.f .lb b{color:var(--src);font-weight:700}
+select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px solid var(--ink);border-radius:8px;background-color:var(--panel);padding:0 30px 0 10px;font:600 17px var(--display);text-overflow:ellipsis;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 17px) 21px,calc(100% - 11px) 21px;background-size:6px 6px;background-repeat:no-repeat}
+.seg{display:flex;height:48px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{flex:1 1 0;border:0;background:none;font:700 17px var(--display);padding:0 2px;white-space:nowrap}
+#code{padding-right:24px;background-position:calc(100% - 15px) 21px,calc(100% - 9px) 21px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* wire answer */
+#iqi{background:var(--hero);color:var(--hero-ink);border-top:5px solid var(--cov);padding-block:10px 14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px 40px;align-items:start}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.h-pipe{font-size:14.5px;line-height:1.35}
+.h-pipe b{font:700 18px var(--display);margin-right:4px}
+.h-code{margin-top:6px;font:700 16px/1.25 var(--display)}
+.h-iso{margin-top:2px;font:700 17px/1.2 var(--display)}
+.h-ans{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+.h-wire{font:700 clamp(50px,14vw,78px)/1 var(--display);color:var(--hero-num);letter-spacing:-.01em}
+.h-wire.nc{font-size:clamp(34px,9vw,52px)}
+.h-spec{font:700 clamp(19px,4.6vw,24px)/1.2 var(--display)}
+.h-tags{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.h-tags p{background:var(--chip);color:var(--ink);border-radius:6px;padding:4px 9px;font-size:14px;line-height:1.4}
+.h-tags p b{font-weight:600}
+.h-tags p.warn{border-left:4px solid var(--src)}
+.h-side h3{font-size:16px;margin-bottom:2px}
+.steps{font-size:14.5px;line-height:1.5}
+.steps i{font-style:normal;font-weight:700;margin:0 3px}
+.steps b{font-weight:700}
+.adj{margin-top:10px;border-top:2px solid var(--hero-line);padding-top:8px}
+.adj-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.adj-h b{font:700 18px var(--display)}
+.adj .chk{border-color:var(--hero-ink);color:var(--hero-ink)}
+.adj-n{font-size:14px;margin:2px 0 4px}
+.step{display:grid;grid-template-columns:3.8em 52px minmax(0,7em) 52px;align-items:center;gap:4px 6px;margin-top:10px}
+.step .u{grid-column:2/-1}
+.step label{font:700 17px var(--display)}
+.step button{height:52px;border:2px solid var(--hero-ink);border-radius:8px;background:var(--chip);color:var(--ink);font:700 26px/1 var(--display)}
+.step input{height:52px;width:100%;border:2px solid var(--hero-ink);border-radius:8px;background:var(--panel);color:var(--ink);text-align:center;font:600 18px var(--body)}
+.step .u{font-size:14.5px;line-height:1.3}
+.linkb{margin-top:10px;min-height:44px;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--hero-ink)}
+
+/* below the answer */
+/* menu and the pages it opens */
+.more{border-top:1px solid var(--line);background:var(--ground);padding-block:12px 28px}
+.mlinks{display:flex;flex-wrap:wrap;gap:8px}
+.mlinks button{min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--panel);padding:0 14px;font:700 16px var(--display)}
+body.lock{overflow:hidden}
+#sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.sh-head{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.sh-head .wrap{display:flex;align-items:center;gap:10px;min-height:68px}
+.sh-head h2{flex:1;font-size:clamp(20px,5vw,26px)}
+.sh-head .tool{padding:0 12px}
+.pane{padding-block:16px 40px}
+.mlist{display:flex;flex-direction:column;gap:10px;max-width:560px}
+.mlist button{min-height:58px;text-align:left;border:2px solid var(--ink);border-radius:10px;background:var(--panel);padding:0 16px;font:700 19px var(--display)}
+#msg{margin-top:12px;font-size:15px;max-width:560px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px 36px}
+.cols h3{margin-bottom:8px}
+.allc{display:flex;flex-direction:column;gap:8px}
+.allc button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;text-align:left;width:100%;min-height:58px;border:2px solid var(--line);border-radius:10px;background:var(--panel);padding:7px 12px}
+.allc button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.allc .c{font:700 17px var(--display)}
+.allc .w{font:700 24px/1.1 var(--display);text-align:right}
+.allc .d{grid-column:1/-1;font-size:14.5px;color:var(--muted)}
+.allc .d em{font-style:normal;color:var(--src);font-weight:600}
+#q-where{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+#q-where li{font-size:15.5px;padding-left:12px;border-left:4px solid var(--line);color:var(--muted)}
+#q-where li.on{color:var(--ink);border-color:var(--src)}
+#q-where li b{display:inline-block;margin-right:6px;color:var(--src);font:700 14px var(--display)}
+#q-ref{font-size:15.5px}
+.notes{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.notes p{font-size:14.5px;color:var(--muted)}
+.notes p .chk{margin-right:6px}
+
+/* the tape */
+.panel{background:var(--panel)}
+#detail{display:flex;flex-direction:column;gap:22px}
+#d-title{font-size:clamp(28px,6vw,38px)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:8px}
+.stats div{font-size:14.5px;color:var(--muted)} .stats b{color:var(--ink);font-size:19px;font-family:var(--display);margin-right:4px}
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.mode:empty{display:none}
+.mode span{font:700 17px var(--display);margin-right:4px;width:100%}
+.mode button{min-height:48px;border:2px solid var(--ink);background:var(--panel);border-radius:8px;padding:0 14px;font:700 17px var(--display)}
+.mode button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.ring svg{width:100%;height:auto;display:block;max-width:380px;margin:0 auto}
+.ring p{margin:8px 0 0;font-size:15.5px;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--film);vertical-align:2px;margin-right:4px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13.5px;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.shotpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.shotpick button{min-width:48px;min-height:48px;border:2px solid var(--ink);background:var(--panel);border-radius:8px;padding:0 10px;font:700 19px var(--display)}
+.shotpick button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#shots td{background:var(--band)}
+.srcn{color:var(--src);font-weight:600}
+@media (max-width:600px){
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;white-space:normal}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted);font-size:13.5px;padding-top:2px}
+  #shots tr{background:var(--band);border-radius:8px;padding-inline:10px;border:0} #shots td{background:none}
+}
+.strip{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--ground)}
+.strip-in{position:relative;height:108px;margin:0 30px}
+.fband{position:absolute;top:0;bottom:0}
+.fband.alt{background:var(--band)}
+.mk{position:absolute;top:14px;transform:translateX(-50%);text-align:center;width:40px}
+.mk b{display:block;margin:0 auto;width:34px;line-height:26px;border-radius:5px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.mk.cov b{background:var(--cov);color:var(--cov-ink);border-color:var(--cov)}
+.pin{position:absolute;top:66px;transform:translateX(-50%);text-align:center;font-size:13px;white-space:nowrap;color:var(--muted)}
+.pin::before{content:"";display:block;width:2px;height:10px;margin:0 auto 2px;background:currentColor}
+.pin.src{color:var(--src);font-weight:600}
+.mk.end b{border-style:dashed;background:none;color:var(--muted)}
+.mk i{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:3px}
+.build{columns:230px;column-gap:26px}
+.brow{display:grid;grid-template-columns:50px 78px minmax(0,1fr);gap:6px;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:15px;align-items:center}
+.brow b{justify-self:start;min-width:34px;text-align:center;border-radius:4px;padding:0 5px;border:1px solid var(--line)}
+.brow.cov b{background:var(--cov);color:var(--cov-ink);border-color:var(--cov)}
+.brow em{font-style:normal;color:var(--muted);font-size:13.5px}
+.note{font-size:15px;margin:0;max-width:75ch}
+
+/* reading the tapes, the set, the basis */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.rules div{border-left:4px solid var(--line);padding-left:12px}
+.rules div.c{border-color:var(--cov)} .rules div.s{border-color:var(--src)}
+.rules b{display:block;font-family:var(--display);font-size:19px}
+.rules p{margin:2px 0 0;font-size:15px}
+#set h3{margin:18px 0 6px}
+#set tbody tr{cursor:pointer}
+#set tbody tr:hover td,#set tbody tr.on td{background:var(--band)}
+#set td.wrapok{white-space:normal;min-width:220px}
+#basis ul{margin:0;padding-left:20px;max-width:75ch}
+#basis li{margin:5px 0;font-size:15.5px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1316" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RT Sniper">
+<meta name="application-name" content="RT Sniper">
+</head>
+<body>
+<div id="app">
+
+<div class="wrap">
+  <header class="top">
+    <img class="brand" src="data:image/png;base64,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" alt="" width="48" height="48">
+    <h1><span class="b1">Hellcat NDE</span><span class="vh"> - </span><span class="b2">RT Sniper</span></h1>
+    <button type="button" class="menub" data-open="menu" aria-haspopup="dialog" aria-label="Menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="ml">Menu</span></button>
+  </header>
+</div>
+
+<div id="bar" role="region" aria-label="Pipe and code">
+  <div class="wrap">
+    <div class="r1">
+    <div class="f"><label for="size">Pipe size</label><select id="size"></select></div>
+    <div class="f"><label for="tape">Shots</label><select id="tape"></select></div>
+    <div class="f"><label for="sch">Schedule</label><select id="sch"></select></div>
+    </div>
+    <div class="r2">
+    <div class="f"><label for="code">Code</label><select id="code">
+      <option value="b313">B31.3</option>
+      <option value="b314">B31.4</option>
+      <option value="z662">Z662</option>
+    </select></div>
+    <div class="f"><span class="lb" id="src-l">Source</span>
+      <div class="seg" role="group" aria-labelledby="src-l"><button type="button" data-src="gamma">Gamma</button><button type="button" data-src="xray">X-ray</button></div></div>
+    <div class="f"><span class="lb" id="side-l">IQI side</span>
+      <div class="seg" role="group" aria-labelledby="side-l"><button type="button" data-side="source">Source</button><button type="button" data-side="film">Film</button></div></div>
+    </div>
+  </div>
+</div>
+
+<section id="iqi" aria-live="polite" aria-label="Wire IQI">
+  <div class="wrap hero">
+    <div class="h-main">
+      <p class="h-pipe" id="q-pipe"></p>
+      <p class="h-code" id="q-code"></p>
+      <p class="h-iso" id="q-iso"></p>
+      <div class="h-ans"><p class="h-wire" id="q-wire"></p><p class="h-spec" id="q-spec"></p></div>
+      <div class="h-tags" id="q-tags"></div>
+    </div>
+    <div class="h-side">
+      <h3>The working</h3>
+      <div class="steps" id="q-steps"></div>
+      <div class="adj" id="adj-b314" hidden>
+        <div class="adj-h"><b>Cap and root heights</b><span class="chk">Check with your procedure</span></div>
+        <p class="adj-n">Default 1/16 in each – use the WPS or measured values.</p>
+        <div class="step"><label for="cap">Cap</label><button type="button" data-step="cap" data-d="-1" aria-label="Less cap">−</button><input id="cap" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" data-step="cap" data-d="1" aria-label="More cap">+</button><span class="u" id="cap-x"></span></div>
+        <div class="step"><label for="root">Root</label><button type="button" data-step="root" data-d="-1" aria-label="Less root">−</button><input id="root" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" data-step="root" data-d="1" aria-label="More root">+</button><span class="u" id="root-x"></span></div>
+        <button type="button" class="linkb" id="cr-reset">Back to 1/16 in each</button>
+      </div>
+      <div class="adj" id="adj-z662" hidden>
+        <div class="adj-h"><b>Outside crown</b></div>
+        <p class="adj-n" id="crown-n"></p>
+        <div class="step"><label for="crown">Crown</label><button type="button" data-step="crown" data-d="-1" aria-label="Lower crown">−</button><input id="crown" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" data-step="crown" data-d="1" aria-label="Higher crown">+</button><span class="u" id="crown-x"></span></div>
+        <button type="button" class="linkb" id="crown-max">Back to the maximum</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band panel" aria-label="The tape">
+  <div class="wrap" id="detail">
+    <div>
+      <h2 id="d-title"></h2>
+      <div class="stats" id="d-stats"></div>
+      <div class="mode" id="d-mode"></div>
+    </div>
+    <div class="two">
+      <div class="ring">
+        <div id="d-ring"></div>
+        <p id="d-cap"></p>
+        <div class="legend" id="d-legend"></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">Shot by shot</h3>
+        <div class="shotpick" id="shotpick" role="group" aria-label="Pick a shot"></div>
+        <div class="tw"><table id="shots" class="stack"></table></div>
+        <p class="note muted" id="d-note" style="margin-top:10px"></p>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:6px">The tape, laid flat</h3>
+      <div class="strip"><div class="strip-in" id="d-strip"></div></div>
+      <p class="note muted" style="margin-top:6px" id="d-stripnote"></p>
+    </div>
+  </div>
+</section>
+
+<nav class="more" aria-label="More">
+  <div class="wrap mlinks">
+    <button type="button" data-open="build">Build list</button>
+    <button type="button" data-open="codes">All codes and where it goes</button>
+    <button type="button" data-open="how">Reading a tape</button>
+    <button type="button" data-open="set">The whole set</button>
+    <button type="button" data-open="basis">What the set is built on</button>
+  </div>
+</nav>
+
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+<div class="sh-head"><div class="wrap">
+  <button type="button" class="tool" id="sheet-back" aria-label="Back to the menu">‹ Menu</button>
+  <h2 id="sheet-t"></h2>
+  <button type="button" class="tool" id="sheet-x">Close</button>
+</div></div>
+
+<section class="pane" id="p-menu">
+  <div class="wrap">
+    <div class="mlist">
+      <button type="button" data-open="build">Build list</button>
+      <button type="button" data-open="codes">All codes and where it goes</button>
+      <button type="button" data-open="how">Reading a tape</button>
+      <button type="button" data-open="set">The whole set</button>
+      <button type="button" data-open="basis">What the set is built on</button>
+      <button type="button" id="save" hidden>Save offline copy</button>
+      <div class="plat"><claude-share></claude-share><claude-comment></claude-comment><claude-people></claude-people></div>
+    </div>
+    <p id="msg" role="status"></p>
+  </div>
+</section>
+
+<section class="pane" id="p-build">
+  <div class="wrap">
+    <p class="muted" id="b-tape" style="font-size:15px;margin-bottom:8px"></p>
+    <div class="build" id="build"></div>
+  </div>
+</section>
+
+<section class="pane" id="p-codes">
+  <div class="wrap cols">
+    <div><h3>All codes on this pipe</h3><div class="allc" id="q-all"></div></div>
+    <div><h3>Where it goes</h3><ul id="q-where"></ul></div>
+    <div><h3>Code used</h3><p id="q-ref"></p><div class="notes" id="q-notes"></div></div>
+  </div>
+</section>
+
+<section class="pane" id="p-how">
+  <div class="wrap">
+    <div class="rules">
+      <div><b>Even spacing</b><p>Every film on a tape covers the same length of weld, with the same count of numbers spaced evenly along it.</p></div>
+      <div class="c"><b>Coverage markers</b><p>The <span class="pill">yellow</span> numbers. Each film runs from one to the next, and both must show on the film. The next film starts on the same number.</p></div>
+      <div class="s"><b>Source</b><p>The <span class="dot"></span> source goes straight across the pipe from the film centre. It always lands on a number or exactly halfway between two.</p></div>
+      <div><b>Measuring defects</b><p>The numbers are stretched or squeezed a little to fit the pipe. Each tape shows its real spacing and the factor that turns a tape reading into real cm.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p-set">
+  <div class="wrap" id="set">
+    <p class="muted" style="font-size:15px">Tap a row to open that tape.</p>
+    <h3>Superimposed A, B, C</h3>
+    <div class="tw"><table id="set-abc"></table></div>
+    <h3>Contact shots</h3>
+    <div class="tw"><table id="set-con"></table></div>
+  </div>
+</section>
+
+<section class="pane" id="p-basis">
+  <div class="wrap" id="basis">
+    <ul>
+      <li>Each film covers exactly the same length of weld, and the numbers divide it evenly.</li>
+      <li>The number interval is 2, 3, 4 or 5 cm, picked per tape so the coverage markers land on regular numbers and the tape reads as close to real cm as it can. Where two picks were close, the one nearer your usual spacing won.</li>
+      <li>Four tapes use a half interval because nothing in 2 to 5 cm fits: 2.5 cm on 2 in 4-shot and 2½ in 5-shot, 3.5 cm on 3 in 4-shot and 4 in 5-shot. A plain lead dash works for the half numbers.</li>
+      <li>The numbers are not exact cm. The build list gives the real spot for every number, and each tape shows the factor for turning a reading into real cm. The set table shows how far each tape reads off.</li>
+      <li>No film is longer than 35 cm, which sets the shot count on 14 in and up. The 22 in tape is the one edge case: 5 shots at 35.1 cm.</li>
+      <li>On 24 in and up, the film count is picked so the weld splits into 3 or 4 equal shots of 2, 3 or 4 films each. 18 to 22 in have a second, 6-film tape for 3 shots of 2 films, 28 and 30 in are 9-film tapes for 3 shots of 3, and 32 and 34 in have a second, 9-film tape for the same. On those tapes a switch moves the source to straight across from the middle of each set of films. Every shot on a tape covers the same length of weld.</li>
+      <li>A, B and C sit on the source side of the pipe, 60° apart, with B on top. The gap between letters is one sixth of the way round, so it grows with the pipe diameter.</li>
+      <li>The wrap length comes from standard pipe OD on bare pipe. Coating or insulation makes the wrap longer, so check the wrap mark lands on 0.</li>
+      <li>Pipe walls are nominal, from ASME B36.10M (carbon and alloy steel) and B36.19M (5S and 10S stainless). STD is kept apart from Sch 40 and XS from Sch 80, because they differ from NPS 10–12 up.</li>
+      <li>Wire sizes are ASTM E747. The wire tables are B31.3-2022 with ASME V 2023 Table T-276, API 1104 22nd edition Table 17, and CSA Z662:23 Tables 7.10 and 7.11.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+</div>
+<script id="js">
+{
+const $ = id => document.getElementById(id);
+/* the page's own source, kept for the offline copy */
+const SRC = { css: $('css').textContent, app: $('app').outerHTML, js: $('js').textContent };
+const BOOT = /*BOOT*/null;
+const KEY = 'clock-tapes:v1';
+
+/* ---------- tapes ---------- */
+const D = {"s":[{"id":"abc-34","name":"¾ in","od":26.67,"c":8.38},{"id":"abc-1","name":"1 in","od":33.4,"c":10.49},{"id":"abc-114","name":"1¼ in","od":42.16,"c":13.24},{"id":"abc-112","name":"1½ in","od":48.26,"c":15.16},{"id":"abc-2","name":"2 in","od":60.33,"c":18.95},{"id":"abc-212","name":"2½ in","od":73.03,"c":22.94}],"t":[{"id":"t-2-4","name":"2 in","od":60.33,"c":18.95,"N":4,"p":2.5,"k":2},{"id":"t-2-5","name":"2 in","od":60.33,"c":18.95,"N":5,"p":2,"k":2},{"id":"t-212-4","name":"2½ in","od":73.03,"c":22.94,"N":4,"p":2,"k":3},{"id":"t-212-5","name":"2½ in","od":73.03,"c":22.94,"N":5,"p":2.5,"k":2},{"id":"t-212-6","name":"2½ in","od":73.03,"c":22.94,"N":6,"p":2,"k":2},{"id":"t-3-4","name":"3 in","od":88.9,"c":27.93,"N":4,"p":3.5,"k":2},{"id":"t-3-5","name":"3 in","od":88.9,"c":27.93,"N":5,"p":3,"k":2},{"id":"t-4-3","name":"4 in","od":114.3,"c":35.91,"N":3,"p":4,"k":3},{"id":"t-4-4","name":"4 in","od":114.3,"c":35.91,"N":4,"p":3,"k":3},{"id":"t-4-5","name":"4 in","od":114.3,"c":35.91,"N":5,"p":3.5,"k":2},{"id":"t-6-3","name":"6 in","od":168.28,"c":52.87,"N":3,"p":3,"k":6},{"id":"t-6-4","name":"6 in","od":168.28,"c":52.87,"N":4,"p":2,"k":7},{"id":"t-8-3","name":"8 in","od":219.08,"c":68.83,"N":3,"p":4,"k":6},{"id":"t-8-4","name":"8 in","od":219.08,"c":68.83,"N":4,"p":3,"k":6},{"id":"t-10-3","name":"10 in","od":273.05,"c":85.78,"N":3,"p":4,"k":7},{"id":"t-10-4","name":"10 in","od":273.05,"c":85.78,"N":4,"p":3,"k":7},{"id":"t-12-3","name":"12 in","od":323.85,"c":101.74,"N":3,"p":5,"k":7},{"id":"t-12-4","name":"12 in","od":323.85,"c":101.74,"N":4,"p":5,"k":5},{"id":"t-14-4","name":"14 in","od":355.6,"c":111.72,"N":4,"p":4,"k":7},{"id":"t-16-4","name":"16 in","od":406.4,"c":127.67,"N":4,"p":4,"k":8},{"id":"t-18-5","name":"18 in","od":457.2,"c":143.63,"N":5,"p":4,"k":7},{"id":"t-18-6","name":"18 in","od":457.2,"c":143.63,"N":6,"p":4,"k":6},{"id":"t-20-6","name":"20 in","od":508.0,"c":159.59,"N":6,"p":3,"k":9},{"id":"t-22-5","name":"22 in","od":558.8,"c":175.55,"N":5,"p":5,"k":7},{"id":"t-22-6","name":"22 in","od":558.8,"c":175.55,"N":6,"p":5,"k":6},{"id":"t-24-6","name":"24 in","od":609.6,"c":191.51,"N":6,"p":4,"k":8},{"id":"t-26-6","name":"26 in","od":660.4,"c":207.47,"N":6,"p":5,"k":7},{"id":"t-28-9","name":"28 in","od":711.2,"c":223.43,"N":9,"p":5,"k":5},{"id":"t-30-9","name":"30 in","od":762.0,"c":239.39,"N":9,"p":3,"k":9},{"id":"t-32-8","name":"32 in","od":812.8,"c":255.35,"N":8,"p":4,"k":8},{"id":"t-32-9","name":"32 in","od":812.8,"c":255.35,"N":9,"p":4,"k":7},{"id":"t-34-8","name":"34 in","od":863.6,"c":271.31,"N":8,"p":5,"k":7},{"id":"t-34-9","name":"34 in","od":863.6,"c":271.31,"N":9,"p":5,"k":6},{"id":"t-36-9","name":"36 in","od":914.4,"c":287.27,"N":9,"p":4,"k":8},{"id":"t-42-12","name":"42 in","od":1066.8,"c":335.15,"N":12,"p":4,"k":7},{"id":"t-48-12","name":"48 in","od":1219.2,"c":383.02,"N":12,"p":4,"k":8}]};
+const byId = {};
+D.s.forEach(t => { t.kind = 'abc'; byId[t.id] = t; });
+D.t.forEach(t => { t.kind = 'con'; byId[t.id] = t; });
+const ALL = [...D.s, ...D.t];
+const SIZES = [];
+ALL.forEach(t => { if (!SIZES.includes(t.name)) SIZES.push(t.name); });
+const f1 = x => x.toFixed(1);
+
+/* ---------- pipe: OD in inches, then [schedule, wall in, wall mm] from ASME B36.10M, with 5S and 10S from B36.19M ---------- */
+const PIPE = {
+  '¾ in': [1.050, [['5S',.065,1.65],['10S',.083,2.11],['10',.083,2.11],['30',.095,2.41],['STD',.113,2.87],['40',.113,2.87],['XS',.154,3.91],['80',.154,3.91],['160',.219,5.56],['XXS',.308,7.82]]],
+  '1 in': [1.315, [['5S',.065,1.65],['10S',.109,2.77],['10',.109,2.77],['30',.114,2.90],['STD',.133,3.38],['40',.133,3.38],['XS',.179,4.55],['80',.179,4.55],['160',.250,6.35],['XXS',.358,9.09]]],
+  '1¼ in': [1.660, [['5S',.065,1.65],['10S',.109,2.77],['10',.109,2.77],['30',.117,2.97],['STD',.140,3.56],['40',.140,3.56],['XS',.191,4.85],['80',.191,4.85],['160',.250,6.35],['XXS',.382,9.70]]],
+  '1½ in': [1.900, [['5S',.065,1.65],['10S',.109,2.77],['10',.109,2.77],['30',.125,3.18],['STD',.145,3.68],['40',.145,3.68],['XS',.200,5.08],['80',.200,5.08],['160',.281,7.14],['XXS',.400,10.15]]],
+  '2 in': [2.375, [['5S',.065,1.65],['10S',.109,2.77],['10',.109,2.77],['30',.125,3.18],['STD',.154,3.91],['40',.154,3.91],['XS',.218,5.54],['80',.218,5.54],['160',.344,8.74],['XXS',.436,11.07]]],
+  '2½ in': [2.875, [['5S',.083,2.11],['10S',.120,3.05],['10',.120,3.05],['30',.188,4.78],['STD',.203,5.16],['40',.203,5.16],['XS',.276,7.01],['80',.276,7.01],['160',.375,9.53],['XXS',.552,14.02]]],
+  '3 in': [3.500, [['5S',.083,2.11],['10S',.120,3.05],['10',.120,3.05],['30',.188,4.78],['STD',.216,5.49],['40',.216,5.49],['XS',.300,7.62],['80',.300,7.62],['160',.438,11.13],['XXS',.600,15.24]]],
+  '4 in': [4.500, [['5S',.083,2.11],['10S',.120,3.05],['10',.120,3.05],['30',.188,4.78],['STD',.237,6.02],['40',.237,6.02],['XS',.337,8.56],['80',.337,8.56],['120',.438,11.13],['160',.531,13.49],['XXS',.674,17.12]]],
+  '6 in': [6.625, [['5S',.109,2.77],['10S',.134,3.40],['10',.134,3.40],['STD',.280,7.11],['40',.280,7.11],['XS',.432,10.97],['80',.432,10.97],['120',.562,14.27],['160',.719,18.26],['XXS',.864,21.95]]],
+  '8 in': [8.625, [['5S',.109,2.77],['10S',.148,3.76],['10',.148,3.76],['20',.250,6.35],['30',.277,7.04],['STD',.322,8.18],['40',.322,8.18],['60',.406,10.31],['XS',.500,12.70],['80',.500,12.70],['100',.594,15.09],['120',.719,18.26],['140',.812,20.62],['160',.906,23.01],['XXS',.875,22.23]]],
+  '10 in': [10.750, [['5S',.134,3.40],['10S',.165,4.19],['10',.165,4.19],['20',.250,6.35],['30',.307,7.80],['STD',.365,9.27],['40',.365,9.27],['60',.500,12.70],['XS',.500,12.70],['80',.594,15.09],['100',.719,18.26],['120',.844,21.44],['140',1.000,25.40],['160',1.125,28.58],['XXS',1.000,25.40]]],
+  '12 in': [12.750, [['5S',.156,3.96],['10S',.180,4.57],['10',.180,4.57],['20',.250,6.35],['30',.330,8.38],['STD',.375,9.53],['40',.406,10.31],['60',.562,14.27],['XS',.500,12.70],['80',.688,17.48],['100',.844,21.44],['120',1.000,25.40],['140',1.125,28.58],['160',1.312,33.32],['XXS',1.000,25.40]]],
+  '14 in': [14, [['5S',.156,3.96],['10S',.188,4.78],['10',.250,6.35],['20',.312,7.92],['30',.375,9.53],['STD',.375,9.53],['40',.438,11.13],['60',.594,15.09],['XS',.500,12.70],['80',.750,19.05],['100',.938,23.83],['120',1.094,27.79],['140',1.250,31.75],['160',1.406,35.71]]],
+  '16 in': [16, [['5S',.165,4.19],['10S',.188,4.78],['10',.250,6.35],['20',.312,7.92],['30',.375,9.53],['STD',.375,9.53],['40',.500,12.70],['60',.656,16.66],['XS',.500,12.70],['80',.844,21.44],['100',1.031,26.19],['120',1.219,30.96],['140',1.438,36.53],['160',1.594,40.49]]],
+  '18 in': [18, [['5S',.165,4.19],['10S',.188,4.78],['10',.250,6.35],['20',.312,7.92],['30',.438,11.13],['STD',.375,9.53],['40',.562,14.27],['60',.750,19.05],['XS',.500,12.70],['80',.938,23.83],['100',1.156,29.36],['120',1.375,34.93],['140',1.562,39.67],['160',1.781,45.24]]],
+  '20 in': [20, [['5S',.188,4.78],['10S',.218,5.54],['10',.250,6.35],['20',.375,9.53],['30',.500,12.70],['STD',.375,9.53],['40',.594,15.09],['60',.812,20.62],['XS',.500,12.70],['80',1.031,26.19],['100',1.281,32.54],['120',1.500,38.10],['140',1.750,44.45],['160',1.969,50.01]]],
+  '22 in': [22, [['5S',.188,4.78],['10S',.218,5.54],['10',.250,6.35],['20',.375,9.53],['30',.500,12.70],['STD',.375,9.53],['60',.875,22.23],['XS',.500,12.70],['80',1.125,28.58],['100',1.375,34.93],['120',1.625,41.28],['140',1.875,47.63],['160',2.125,53.98]]],
+  '24 in': [24, [['5S',.218,5.54],['10S',.250,6.35],['10',.250,6.35],['20',.375,9.53],['30',.562,14.27],['STD',.375,9.53],['40',.688,17.48],['60',.969,24.61],['XS',.500,12.70],['80',1.219,30.96],['100',1.531,38.89],['120',1.812,46.02],['140',2.062,52.37],['160',2.344,59.54]]],
+  '26 in': [26, [['10',.312,7.92],['20',.500,12.70],['STD',.375,9.53],['XS',.500,12.70]]],
+  '28 in': [28, [['10',.312,7.92],['20',.500,12.70],['30',.625,15.88],['STD',.375,9.53],['XS',.500,12.70]]],
+  '30 in': [30, [['5S',.250,6.35],['10S',.312,7.92],['10',.312,7.92],['20',.500,12.70],['30',.625,15.88],['STD',.375,9.53],['XS',.500,12.70]]],
+  '32 in': [32, [['10',.312,7.92],['20',.500,12.70],['30',.625,15.88],['STD',.375,9.53],['40',.688,17.48],['XS',.500,12.70]]],
+  '34 in': [34, [['10',.312,7.92],['20',.500,12.70],['30',.625,15.88],['STD',.375,9.53],['40',.688,17.48],['XS',.500,12.70]]],
+  '36 in': [36, [['10',.312,7.92],['20',.500,12.70],['30',.625,15.88],['STD',.375,9.53],['40',.750,19.05],['XS',.500,12.70]]],
+  '42 in': [42, [['STD',.375,9.53],['XS',.500,12.70]]],
+  '48 in': [48, [['STD',.375,9.53],['XS',.500,12.70]]]
+};
+const ORDER = ['5S','10S','10','20','30','STD','40','60','XS','80','100','120','140','160','XXS'];
+const schLabel = s => /^\d/.test(s) ? 'Sch ' + s : s;
+const schsAt = name => PIPE[name][1].slice().sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
+const schTok = s => /^\d/.test(s) ? 's' + s.toLowerCase() : s.toLowerCase();
+const tokSch = k => { const s = k.replace(/^s(?=\d)/, '').toUpperCase(); return ORDER.includes(s) ? s : null; };
+
+/* ---------- wires: ASTM E747, inch / mm exactly as listed ---------- */
+const WIRE = [null,['0.0032','0.08'],['0.004','0.10'],['0.005','0.13'],['0.0063','0.16'],['0.008','0.20'],['0.010','0.25'],['0.013','0.33'],['0.016','0.41'],['0.020','0.51'],['0.025','0.64'],['0.032','0.81'],['0.040','1.02'],['0.050','1.27'],['0.063','1.60'],['0.080','2.03'],['0.100','2.54']];
+const setOf = n => n < 6 ? 'A' : n === 6 ? 'A or B' : n < 11 ? 'B' : n === 11 ? 'B or C' : n < 16 ? 'C' : n === 16 ? 'C or D' : 'D';
+const wDesc = n => `${WIRE[n][0]} in (${WIRE[n][1]} mm) – Set ${setOf(n)}`;
+const wFull = n => `Wire ${n} – ${wDesc(n)}`;
+
+/* ---------- code tables, upper limit of each band included ---------- */
+const T276 = [['6.4',5,4],['9.5',6,5],['12.7',7,6],['19.0',8,7],['25.4',9,8],['38.1',10,9],['50.8',11,10],['63.5',12,11],['101.6',13,12],['152.4',14,13]];
+const T17 = [['0.250',5],['0.375',6],['0.500',7],['0.750',8],['1.000',9],['2.000',10]];
+const ZG = [['8','0.20','W13',5],['11','0.25','W12',6],['14','0.32','W11',7],['18','0.40','W10',8],['25','0.40','W10',8],['38','0.50','W9',9],['44','0.63','W8',10]];
+const ZX = [['8','0.16','W14',4],['11','0.20','W13',5],['14','0.25','W12',6],['18','0.32','W11',7],['25','0.40','W10',8],['38','0.50','W9',9],['44','0.63','W8',10]];
+const ISO = [['W14','0.16',4],['W13','0.20',5],['W12','0.25',6],['W11','0.32',7],['W10','0.40',8],['W9','0.50',9],['W8','0.63',10]];
+const E = 1e-9;
+function band(tab, t, tol) {
+  const n = tab.length;
+  let i = tab.findIndex(b => t <= +b[0] + E);
+  const over = i < 0; if (over) i = n;
+  const lo = i ? tab[i - 1][0] : null, hi = over ? null : tab[i][0];
+  let near = null;
+  if (!over && +hi - t <= tol + E) near = { dir: 1, at: hi, row: i + 1 < n ? tab[i + 1] : null };
+  else if (i > 0 && t - +lo <= tol + E) near = { dir: -1, at: lo, row: tab[i - 1] };
+  return { i, row: over ? null : tab[i], over, lo, hi, near };
+}
+const bandTxt = (b, u) => b.over ? `over ${b.lo} ${u}` : b.i === 0 ? `up to ${b.hi} ${u}` : `over ${b.lo} to ${b.hi} ${u}`;
+const mm2 = x => x.toFixed(2);
+const inch = x => { const s = x.toFixed(5).replace(/0+$/, ''); return s.split('.')[1].length < 3 ? x.toFixed(3) : s; };
+const frac = x => { const k = Math.round(x * 32); if (Math.abs(k / 32 - x) > 1e-7 || k === 0) return ''; let a = k, b = 32; while (a % 2 === 0) { a /= 2; b /= 2; } return `${a}/${b} in`; };
+
+const CODES = {
+  b313: { name: 'ASME B31.3', short: 'B31.3',
+    ref: 'ASME B31.3-2022 para 344.5.1, which sends you to ASME V 2023 Article 2, Table T-276. Cap and root allowance from B31.3 Table 341.3.2, criterion L, metric steps.' },
+  b314: { name: 'ASME B31.4', short: 'B31.4',
+    ref: 'ASME B31.4 para 434.8.5, which sends radiography to API 1104 22nd edition (2021), clause 11.1.5 and Table 17. Worked in inches, like the table.' },
+  z662: { name: 'CSA Z662', short: 'Z662',
+    ref: 'CSA Z662:23 clause 7.13.6.1. Crown limit from Table 7.8. Wires from Table 7.11 for gamma, Table 7.10 for X-ray. Worked in mm.' }
+};
+const WHERE = {
+  b313: [['any', 'Source side preferred. At least 1 IQI on every film.'],
+    ['dwdv', 'Double-wall/double-view only on OD 89 mm (3.5 in) and smaller, with the IQI on the source side.'],
+    ['pano', 'A full-circle panoramic shot needs at least 3, about 120° apart.']],
+  b314: [['sw', 'Single-wall viewing: film side.'],
+    ['dwdv', 'Double-wall/double-view (OD 88.9 mm / 3.5 in and smaller): 1 IQI on the source side.'],
+    ['dwsv', 'Double-wall/single-view: 2 IQIs on each film longer than 130 mm (one within 25 mm of the end, one at the centre), 1 at the centre if 130 mm or shorter.'],
+    ['pano', 'Panoramic: at least 4, evenly spaced.']],
+  z662: [['dwsv', 'Double-wall/single-view: IQIs at both ends, within 25 mm of the coverage limits (one end only on OD 114.3 mm and smaller).'],
+    ['dwdv', 'Double-wall/double-view (elliptical, OD 88.9 mm and smaller): source side.'],
+    ['pano', 'Panoramic: at least 3, equally spaced.'],
+    ['any', 'Repairs: at least 1 IQI next to each repair.'],
+    ['any', 'Wires go across the weld and span the weld plus 3–6 mm each side.']]
+};
+
+/* ---------- state ---------- */
+const DEF = { id: 't-2-4', sch: 'STD', code: 'b313', src: 'gamma', side: 'source', multi: 0, cap: 0.0625, root: 0.0625, crown: null };
+const S = { ...DEF };
+let cur = byId[S.id], shot = 0;
+function clean(o) {
+  const r = {};
+  if (!o || typeof o !== 'object') return r;
+  if (byId[o.id]) r.id = o.id;
+  if (ORDER.includes(o.sch)) r.sch = o.sch;
+  if (CODES[o.code]) r.code = o.code;
+  if (o.src === 'gamma' || o.src === 'xray') r.src = o.src;
+  if (o.side === 'source' || o.side === 'film') r.side = o.side;
+  if ([0, 3, 4].includes(o.multi)) r.multi = o.multi;
+  ['cap', 'root'].forEach(k => { if (typeof o[k] === 'number' && o[k] >= 0 && o[k] <= 0.5) r[k] = o[k]; });
+  if (o.crown === null || (typeof o.crown === 'number' && o.crown >= 0 && o.crown <= 3.5)) r.crown = o.crown;
+  return r;
+}
+/* the link: plain #name of letters, digits and hyphens */
+function enc() {
+  const p = [S.id, schTok(S.sch), S.code];
+  if (S.src === 'xray') p.push('xray');
+  if (S.side === 'film') p.push('film');
+  if (S.multi && modeOf(cur)) p.push('m' + S.multi);
+  if (S.cap !== DEF.cap) p.push('cap' + Math.round(S.cap * 1e5));
+  if (S.root !== DEF.root) p.push('root' + Math.round(S.root * 1e5));
+  if (S.crown !== null) p.push('crown' + Math.round(S.crown * 10));
+  return p.join('-');
+}
+function dec(h) {
+  const k = String(h || '').toLowerCase().split('-');
+  const id = k[0] === 'abc' ? k.slice(0, 2).join('-') : k.slice(0, 3).join('-');
+  if (!byId[id]) return null;
+  const o = { id, multi: 0, src: 'gamma', side: 'source', cap: DEF.cap, root: DEF.root, crown: null };
+  k.slice(id.split('-').length).forEach(x => {
+    let m;
+    if (CODES[x]) o.code = x;
+    else if (x === 'xray' || x === 'gamma') o.src = x;
+    else if (x === 'film' || x === 'source') o.side = x;
+    else if ((m = x.match(/^m([34])$/))) o.multi = +m[1];
+    else if ((m = x.match(/^cap(\d+)$/))) o.cap = +m[1] / 1e5;
+    else if ((m = x.match(/^root(\d+)$/))) o.root = +m[1] / 1e5;
+    else if ((m = x.match(/^crown(\d+)$/))) o.crown = +m[1] / 10;
+    else if (tokSch(x)) o.sch = tokSch(x);
+  });
+  return clean(o);
+}
+function fixSch() { if (!PIPE[cur.name][1].some(r => r[0] === S.sch)) S.sch = 'STD'; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function writeHash() {
+  const h = enc();
+  if (location.hash.slice(1) === h) return;
+  try { location.replace('#' + h); } catch (e) { try { location.hash = h; } catch (e2) {} }
+}
+function update() { cur = byId[S.id]; fixSch(); save(); render(); writeHash(); }
+
+/* ---------- pipe and wire answers ---------- */
+function pipeNow() {
+  const [odIn] = PIPE[cur.name], row = PIPE[cur.name][1].find(r => r[0] === S.sch);
+  return { odIn, odMm: cur.od, win: row[1], wmm: row[2] };
+}
+const crownMax = wmm => wmm <= 10.0 ? 2.5 : 3.5;
+const crownNow = wmm => S.crown === null ? crownMax(wmm) : Math.min(S.crown, crownMax(wmm));
+function calc(code, P) {
+  if (code === 'b313') {
+    const w = P.wmm, add = w <= 6 ? 3 : w <= 13 ? 6 : w <= 25 ? 8 : 10, t = w + add;
+    const b = band(T276, t, 0.25), col = S.side === 'film' ? 2 : 1;
+    const r = { code, label: 'B31.3 ' + (S.side === 'film' ? 'film side' : 'source side'), wire: b.row ? b.row[col] : null, b, unit: 'mm',
+      steps: [`${mm2(w)} mm wall`, '+', `${add.toFixed(1)} mm cap and root allowed`, '=', `${mm2(t)} mm`, '→', bandTxt(b, 'mm')] };
+    r.other = b.row ? b.row[col === 1 ? 2 : 1] : null;
+    if (b.near) { const o = b.near.row ? b.near.row[col] : null; r.near = `${o ? 'wire ' + o : 'not covered by this code'} if the weld is any ${b.near.dir > 0 ? 'thicker' : 'thinner'}`; }
+    return r;
+  }
+  if (code === 'b314') {
+    const w = P.win, t = w + S.cap + S.root, b = band(T17, t, 0.010);
+    const r = { code, label: 'B31.4', wire: b.row ? b.row[1] : null, b, unit: 'in',
+      steps: [`${w.toFixed(3)} in wall`, '+', `${inch(S.cap)} in cap`, '+', `${inch(S.root)} in root`, '=', `${inch(t)} in (${f1(t * 25.4)} mm)`, '→', bandTxt(b, 'in')] };
+    if (b.near) {
+      const o = b.near.row ? b.near.row[1] : null;
+      r.near = b.near.dir > 0 ? `${o ? 'wire ' + o : 'not covered by this code'} with any more reinforcement`
+        : `wire ${o} with ${inch(+b.near.at - w)} in or less of cap and root together`;
+    }
+    return r;
+  }
+  const xr = S.src === 'xray', tab = xr ? ZX : ZG, w = P.wmm, cr = crownNow(w), t = w + cr, b = band(tab, t, 0.25);
+  const r = { code, label: 'Z662 ' + (xr ? 'X-ray' : 'gamma'), wire: b.row ? b.row[3] : null, b, unit: 'mm', crown: cr,
+    iso: b.row ? { w: b.row[2], d: b.row[1] } : null,
+    steps: [`${mm2(w)} mm wall`, '+', `${cr.toFixed(1)} mm crown`, '=', `${mm2(t)} mm`, '→', bandTxt(b, 'mm')] };
+  if (b.row) r.steps.push('→', `ISO ${b.row[2]}, ${b.row[1]} mm max`);
+  if (!xr && b.row && P.odIn <= 4.5) {
+    const k = ISO.findIndex(x => x[0] === b.row[2]), up = ISO[k + 1];
+    if (up) r.also = { w: up[0], d: up[1], n: up[2] };
+  }
+  if (b.near && (!b.near.row || b.near.row[3] !== r.wire)) {
+    const o = b.near.row, ot = o ? `wire ${o[3]} (ISO ${o[2]})` : 'not covered by this code';
+    if (b.near.dir > 0) r.near = `${ot} ${cr < crownMax(w) - E ? 'with any more crown' : 'if the weld is any thicker'}`;
+    else { const x = +b.near.at - w; r.near = `${ot} ${x >= 0 ? `if the crown is ${mm2(x)} mm or less` : 'if the weld is any thinner'}`; }
+  }
+  return r;
+}
+const tableName = r => r.code === 'b313' ? 'Table T-276' : r.code === 'b314' ? 'API 1104 Table 17' : (S.src === 'xray' ? 'Table 7.10' : 'Table 7.11');
+
+/* ---------- render: answer ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function renderIqi() {
+  const P = pipeNow(), r = calc(S.code, P), C = CODES[S.code];
+  $('q-pipe').innerHTML = `<b>${esc(cur.name)} · ${esc(schLabel(S.sch))}</b> OD ${P.odIn.toFixed(3)} in (${f1(P.odMm)} mm) · wall ${mm2(P.wmm)} mm (${P.win.toFixed(3)} in)`;
+  $('q-code').textContent = `${C.name} · ${r.code === 'b313' ? (S.side === 'film' ? 'film-side wire' : 'source-side wire') : r.code === 'z662' ? (S.src === 'xray' ? 'X-ray' : 'gamma') : 'essential wire'}`;
+  const nc = !r.wire;
+  $('q-iso').textContent = r.iso ? `ISO ${r.iso.w} – ${r.iso.d} mm max → ASTM` : '';
+  $('q-iso').hidden = !r.iso;
+  $('q-wire').textContent = nc ? 'Not covered by this code' : `Wire ${r.wire}`;
+  $('q-wire').classList.toggle('nc', nc);
+  $('q-spec').textContent = nc ? `Past the end of ${tableName(r)}.` : wDesc(r.wire);
+  const tags = [];
+  if (r.near) tags.push(`<p class="warn"><b>Near a band edge:</b> ${esc(r.near)}.</p>`);
+  if (r.also) tags.push(`<p><b>Also allowed</b> (OD 114.3 mm and under): ISO ${r.also.w}, ${r.also.d} mm max → ASTM ${esc(wFull(r.also.n))}</p>`);
+  if (r.code === 'b313' && r.other) tags.push(S.side === 'film'
+    ? `<p class="warn"><b>Lead “F”</b> beside the IQI. Source side: wire ${r.other}.</p>`
+    : `<p><b>Film side</b> (only if you can't reach the source side): wire ${r.other} + lead “F”.</p>`);
+  if (r.code === 'b313' && S.side === 'film' && cur.kind === 'abc') tags.push(`<p class="warn"><b>This is a double-wall/double-view shot.</b> B31.3 wants the IQI on the source side.</p>`);
+  if (r.code === 'z662' && r.wire >= 7 && r.wire <= 10) tags.push(`<p>ASTM wires 7–10 are about 0.01 mm over the ISO max. Z662 points to ASTM E747 for the equivalent.</p>`);
+  $('q-tags').innerHTML = tags.join('');
+  $('q-steps').innerHTML = r.steps.map(s => /^[+=→]$/.test(s) ? `<i>${s}</i>` : esc(s)).join(' ') +
+    ` <i>→</i> <b>${nc ? 'not covered' : (r.code === 'z662' ? 'ASTM wire ' : 'wire ') + r.wire}</b>`;
+  // adjusters
+  $('adj-b314').hidden = S.code !== 'b314';
+  $('adj-z662').hidden = S.code !== 'z662';
+  const act = document.activeElement;
+  if (act !== $('cap')) $('cap').value = inch(S.cap);
+  if (act !== $('root')) $('root').value = inch(S.root);
+  $('cap-x').textContent = `inches${frac(S.cap) ? ' · ' + frac(S.cap) : ''} · ${f1(S.cap * 25.4)} mm`;
+  $('root-x').textContent = `inches${frac(S.root) ? ' · ' + frac(S.root) : ''} · ${f1(S.root * 25.4)} mm`;
+  $('cr-reset').hidden = S.cap === DEF.cap && S.root === DEF.root;
+  const mx = crownMax(P.wmm), cr = crownNow(P.wmm);
+  if (act !== $('crown')) $('crown').value = cr.toFixed(1);
+  $('crown-x').textContent = `mm · max ${mx.toFixed(1)} mm for this wall`;
+  $('crown-n').textContent = `Defaults to the maximum: ${mx.toFixed(1)} mm on a wall ${mx < 3 ? 'of 10.0 mm or less' : 'over 10.0 mm'}. Lower it to the real crown. The root is not counted.`;
+  $('crown-max').hidden = S.crown === null || cr >= mx - E;
+  renderCodes(P, r);
+}
+function renderCodes(P, r) {
+  $('q-all').innerHTML = Object.keys(CODES).map(k => {
+    const x = k === S.code ? r : calc(k, P);
+    const w = x.wire ? `wire ${x.wire}` : 'not covered';
+    const d = x.wire ? (x.iso ? `ISO ${x.iso.w}, ${x.iso.d} mm max → ` : '') + wDesc(x.wire) : `past the end of ${tableName(x)}`;
+    const extra = [x.also ? `${x.also.n} also allowed` : '', x.near ? 'near a band edge' : ''].filter(Boolean).join(' · ');
+    return `<button type="button" data-code="${k}" aria-pressed="${k === S.code}"><span class="c">${esc(x.label)}</span><span class="w">${w}</span>` +
+      `<span class="d">${esc(d)}${extra ? ` · <em>${esc(extra)}</em>` : ''}</span></button>`;
+  }).join('');
+  const kind = cur.kind === 'abc' ? 'dwdv' : 'dwsv';
+  const items = WHERE[S.code].map(([k, txt]) => {
+    let t = txt;
+    if (k === kind && S.code === 'z662' && kind === 'dwsv' && P.odIn <= 4.5) t += ' This pipe is 114.3 mm or smaller: one end only.';
+    return { k, on: k === kind || k === 'any', tape: k === kind, t };
+  });
+  if (S.code === 'b313' && S.side === 'film') items.push({ on: true, t: 'Film side is only for when the source side can\'t be reached by hand. Then use the film-side wire and put a lead “F” beside the IQI.' });
+  items.sort((a, b) => (b.tape ? 2 : b.on ? 1 : 0) - (a.tape ? 2 : a.on ? 1 : 0));
+  $('q-where').innerHTML = items.map(i => `<li class="${i.on ? 'on' : ''}">${i.tape ? '<b>This tape</b>' : ''}${esc(i.t)}</li>`).join('');
+  $('q-ref').textContent = CODES[S.code].ref;
+  const n = [];
+  if (S.code === 'b313') n.push('B31.3\'s inch reinforcement steps don\'t match the metric ones exactly. For example NPS 4 Sch 40 is wire 7 in metric, wire 6 in inches. This app uses metric.', 'Thickness = nominal wall of the thinner part + allowable cap + allowable root. Never count backing rings.');
+  if (S.code === 'b314') n.push('<span class="chk">Check with your procedure</span>The cap and root default to 1/16 in each. The code gives no fixed amount: use the WPS or measured values.', 'Thickness = nominal wall of the thinner part + the cap and root actually there. Don\'t count backing rings. Same wire whichever side it goes on.');
+  if (S.code === 'z662') {
+    n.push('<span class="chk">Check with your procedure</span>Z662 doesn\'t say which thickness to use for double-wall shots. This app uses single wall.', 'Thickness = nominal wall + outside crown only.');
+    if (S.src === 'xray') n.push('X-ray wires are matched by diameter. The printed Table 7.10 in Z662:23 has its ISO wire-number column shifted down one row, so don\'t copy wire numbers from it.');
+    else n.push('On OD 114.3 mm (NPS 4) and smaller, Table 7.11 allows one size larger wire.');
+  }
+  $('q-notes').innerHTML = n.map(x => `<p>${x.includes('class="chk"') ? x : esc(x)}</p>`).join('');
+}
+
+/* ---------- controls ---------- */
+function renderBar() {
+  $('size').value = cur.name;
+  const tapes = ALL.filter(t => t.name === cur.name);
+  $('tape').innerHTML = tapes.map(t => `<option value="${t.id}">${t.kind === 'abc' ? 'A, B, C' : t.N + ' shots'}</option>`).join('');
+  $('tape').value = cur.id;
+  $('sch').innerHTML = schsAt(cur.name).map(([s, i, m]) => `<option value="${s}">${schLabel(s)} · ${mm2(m)} mm · ${i.toFixed(3)} in</option>`).join('');
+  $('sch').value = S.sch;
+  $('code').value = S.code;
+  document.querySelectorAll('[data-src]').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === S.src));
+  document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === S.side));
+}
+function setSize(name) {
+  const at = ALL.filter(t => t.name === name);
+  const pick = at.find(t => t.kind === cur.kind && t.N === cur.N) || at.find(t => t.kind === cur.kind) || at[0];
+  S.id = pick.id; shot = 0;
+}
+$('size').innerHTML = SIZES.map(n => `<option value="${n}">${n}</option>`).join('');
+$('size').addEventListener('change', e => { setSize(e.target.value); update(); });
+$('tape').addEventListener('change', e => { S.id = e.target.value; shot = 0; update(); });
+$('sch').addEventListener('change', e => { S.sch = e.target.value; update(); });
+$('code').addEventListener('change', e => { S.code = e.target.value; update(); });
+document.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => { S.src = b.dataset.src; update(); }));
+document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; update(); }));
+$('q-all').addEventListener('click', e => { const b = e.target.closest('[data-code]'); if (b) { S.code = b.dataset.code; update(); } });
+/* steppers: cap and root in 1/32 in, crown in 0.1 mm */
+function setAdj(k, v) {
+  if (!isFinite(v)) return;
+  if (k === 'crown') { const mx = crownMax(pipeNow().wmm); v = Math.round(Math.min(Math.max(v, 0), mx) * 10) / 10; S.crown = v >= mx - E ? null : v; }
+  else S[k] = Math.round(Math.min(Math.max(v, 0), 0.5) * 1e5) / 1e5;
+}
+document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.step, d = +b.dataset.d;
+  if (k === 'crown') setAdj(k, crownNow(pipeNow().wmm) + d * 0.1);
+  else { const q = 1 / 32, v = S[k] / q; setAdj(k, (d > 0 ? Math.floor(v + 1e-6) + 1 : Math.ceil(v - 1e-6) - 1) * q); }
+  update();
+}));
+['cap', 'root', 'crown'].forEach(k => {
+  $(k).addEventListener('input', e => { const v = parseFloat(e.target.value.replace(',', '.')); if (isFinite(v)) { setAdj(k, v); update(); } });
+  $(k).addEventListener('blur', () => render());
+});
+$('cr-reset').addEventListener('click', () => { S.cap = DEF.cap; S.root = DEF.root; update(); });
+$('crown-max').addEventListener('click', () => { S.crown = null; update(); });
+
+/* ---------- menu: each page opens full screen over the app ---------- */
+const PANES = { menu: 'Menu', build: 'Build list', codes: 'All codes and where it goes', how: 'Reading a tape', set: 'The whole set', basis: 'What the set is built on' };
+let back = null;
+function openPane(p) {
+  if ($('sheet').hidden) back = document.activeElement;
+  Object.keys(PANES).forEach(k => { $('p-' + k).hidden = k !== p; });
+  $('sheet-t').textContent = PANES[p];
+  $('sheet-back').hidden = p === 'menu';
+  $('sheet').hidden = false;
+  document.body.classList.add('lock');
+  $('sheet').scrollTop = 0;
+  $('sheet-x').focus();
+}
+function closePane() {
+  $('sheet').hidden = true;
+  document.body.classList.remove('lock');
+  if (back && back.focus) back.focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openPane(b.dataset.open); });
+$('sheet-x').addEventListener('click', closePane);
+$('sheet-back').addEventListener('click', () => openPane('menu'));
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closePane(); });
+
+/* ---------- offline copy ---------- */
+/* home-screen icon: the cat head on white, with room round it so the phone's rounded corners don't clip the claws */
+function homeIcon(size) {
+  const im = document.querySelector('.brand');
+  try {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), pad = Math.round(size * 0.09);
+    c.width = c.height = size;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(im, pad, pad, size - 2 * pad, size - 2 * pad);
+    return c.toDataURL('image/png');
+  } catch (e) { return im.src; }
+}
+function offlineHtml() {
+  const js = SRC.js.replace('/*BO' + 'OT*/null', JSON.stringify(S).replace(/</g, '\\u003c'));
+  const i180 = homeIcon(180), i192 = homeIcon(192);
+  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="RT Sniper">\n<meta name="application-name" content="RT Sniper">\n<title>Hellcat NDE - RT Sniper</title>\n' +
+    '<link rel="icon" sizes="192x192" href="' + i192 + '">\n<link rel="apple-touch-icon" sizes="180x180" href="' + i180 + '">\n' +
+    '<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">\n' +
+    '<style id="css">' + SRC.css + '</style>\n</head>\n<body>\n' + SRC.app + '\n<script id="js">' + js + '</' + 'script>\n</body>\n</html>\n';
+}
+let DL = null;
+(async () => {
+  try { DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { DL = null; }
+  if (DL) $('save').hidden = false;
+})();
+$('save').addEventListener('click', async () => {
+  if (!DL) return;
+  const say = t => { $('msg').textContent = t; };
+  try {
+    await DL.save({ filename: 'clock-tapes.html', data: offlineHtml() });
+    say('Saved clock-tapes.html. Open it in your phone\'s browser: it works with no signal and opens on what you have picked now.');
+  } catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') say('Not saved.');
+    else if (c === 'rate_limited') say('A save is already waiting. Try again in a moment.');
+    else { say('This view can\'t save files. Open the page in a browser to save the offline copy.'); if (c !== 'bad_request') $('save').hidden = true; }
+  }
+});
+
+/* ---------- tape geometry (unchanged) ---------- */
+const TT = t => t.N * t.k * t.p;                 /* tape reading at the wrap */
+const fac = t => t.c / TT(t);                    /* real cm per tape cm */
+const numsOf = t => Array.from({ length: t.N * t.k }, (_, j) => j * t.p);
+const onNum = (t, x) => Math.abs(x / t.p - Math.round(x / t.p)) < 1e-6;
+const isCov = (t, v) => onNum(t, v) && Math.round(v / t.p) % t.k === 0;
+const isCtr = (t, v) => t.k % 2 === 0 && onNum(t, v) && Math.round(v / t.p) % t.k === t.k / 2;
+const fmt = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
+function shotsOf(t) {
+  const T = TT(t), L = t.k * t.p;
+  return Array.from({ length: t.N }, (_, i) => {
+    const s = i * L, e = ((i + 1) * L) % T, ctr = s + L / 2, src = (ctr + T / 2) % T;
+    return { s, e, ctr, src };
+  });
+}
+function where(t, x) {
+  if (onNum(t, x)) return `on the ${fmt(x)}`;
+  const lo = Math.floor(x / t.p) * t.p, hi = (lo + t.p) % TT(t);
+  return `halfway between ${fmt(lo)} and ${fmt(hi)}`;
+}
+const isBig = t => t.kind === 'con' && t.od >= 457;   /* 18 in and up */
+function modesOf(t) {
+  if (!isBig(t)) return [];
+  return [3, 4].filter(n => [2, 3, 4].includes(t.N / n)).map(n => [n, t.N / n]);
+}
+function modeOf(t) {
+  const ms = modesOf(t);
+  return S.multi && ms.length ? (ms.find(x => x[0] === S.multi) || ms[0]) : null;
+}
+function exposuresOf(t) {
+  const T = TT(t), L = t.k * t.p;
+  const md = modeOf(t), sizes = md ? Array(md[0]).fill(md[1]) : Array(t.N).fill(1);
+  let i0 = 0;
+  return sizes.map(n => {
+    const s = i0 * L, e = ((i0 + n) * L) % T, ctr = s + n * L / 2, src = (ctr + T / 2) % T;
+    const marks = Array.from({ length: n + 1 }, (_, j) => ((i0 + j) * L) % T);
+    const x = { i0, n, s, e, ctr, src, marks }; i0 += n; return x;
+  });
+}
+const offPct = t => (TT(t) - t.c) / t.c * 100;
+
+/* ---------- pipe diagram ---------- */
+const CX = 180, CY = 180, R = 96;
+const pt = (th, r) => [CX + r * Math.sin(th), CY - r * Math.cos(th)];
+const P2 = a => a.map(v => v.toFixed(1)).join(' ');
+function arc(t1, t2, r) {
+  let d = t2 - t1; if (d <= 0) d += 2 * Math.PI;
+  return `M${P2(pt(t1, r))} A${r} ${r} 0 ${d > Math.PI ? 1 : 0} 1 ${P2(pt(t2, r))}`;
+}
+function pipeBase() {
+  return `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="2"/>` +
+         `<circle cx="${CX}" cy="${CY}" r="${R - 9}" fill="none" stroke="var(--ink)" stroke-width="1" opacity=".45"/>`;
+}
+function pillLabel(th, r, text) {
+  const [x, y] = pt(th, r), w = 9 + String(text).length * 7.6;
+  return `<rect x="${(x - w / 2).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="4" fill="var(--cov)"/>` +
+         `<text x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cov-ink)">${text}</text>`;
+}
+function ringContact(t) {
+  const T = TT(t), th = v => v / T * 2 * Math.PI, sh = shotsOf(t), s = exposuresOf(t)[shot];
+  let g = '';
+  const ths = th(s.s), the = s.e === 0 ? 2 * Math.PI : th(s.e), sp = pt(th(s.src), R);
+  g += `<path d="M${P2(sp)} L${P2(pt(ths, R))} ${arc(ths, the, R).replace(/^M[^A]+/, '')} Z" fill="var(--src)" opacity=".13"/>`;
+  g += `<path d="M${P2(pt(ths, R))} L${P2(sp)} L${P2(pt(the, R))}" fill="none" stroke="var(--src)" stroke-width="1" opacity=".6"/>`;
+  g += pipeBase();
+  sh.forEach((q, i) => {
+    const a = th(q.s), b = q.e === 0 ? 2 * Math.PI : th(q.e);
+    const on = i >= s.i0 && i < s.i0 + s.n;
+    g += `<path d="${arc(a + 0.012, b - 0.012, R + 9)}" fill="none" stroke="var(--film)" stroke-width="${on ? 8 : 3}" opacity="${on ? 1 : .35}"/>`;
+  });
+  numsOf(t).forEach(v => {
+    const a = th(v);
+    if (isCov(t, v)) g += `<path d="M${P2(pt(a, R - 3))} L${P2(pt(a, R + 18))}" stroke="var(--cov)" stroke-width="3"/>` + pillLabel(a, R + 34, fmt(v));
+    else {
+      g += `<path d="M${P2(pt(a, R + 15))} L${P2(pt(a, R + 21))}" stroke="var(--muted)" stroke-width="1.5"/>`;
+      if (isCtr(t, v)) { const [x, y] = pt(a, R + 32); g += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${fmt(v)}</text>`; }
+    }
+  });
+  g += `<circle cx="${sp[0].toFixed(1)}" cy="${sp[1].toFixed(1)}" r="7.5" fill="var(--src)" stroke="var(--panel)" stroke-width="2"/>`;
+  return `<svg viewBox="26 26 308 308" role="img" aria-label="Pipe cross-section for shot ${shot + 1}">${g}</svg>`;
+}
+function ringAbc(t) {
+  const L = ['A', 'B', 'C'], th = i => (i - 1) * Math.PI / 3, a = th(shot);
+  const sp = pt(a, 166), fc = pt(a + Math.PI, R + 14);
+  const tx = Math.cos(a + Math.PI), ty = Math.sin(a + Math.PI), hw = R + 26;
+  const f1p = [fc[0] + tx * hw, fc[1] + ty * hw], f2p = [fc[0] - tx * hw, fc[1] - ty * hw];
+  let g = `<path d="M${P2(sp)} L${P2(f1p)} L${P2(f2p)} Z" fill="var(--src)" opacity=".13"/>` +
+          `<path d="M${P2(sp)} L${P2(pt(a + Math.PI, R + 14))}" stroke="var(--src)" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/>` +
+          pipeBase() +
+          `<path d="M${P2(f1p)} L${P2(f2p)}" stroke="var(--film)" stroke-width="7" stroke-linecap="round"/>`;
+  L.forEach((l, i) => {
+    g += `<path d="M${P2(pt(th(i), R - 3))} L${P2(pt(th(i), R + 8))}" stroke="var(--cov)" stroke-width="3"/>` + pillLabel(th(i), R + 20, l);
+  });
+  g += `<circle cx="${sp[0].toFixed(1)}" cy="${sp[1].toFixed(1)}" r="7.5" fill="var(--src)" stroke="var(--panel)" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 360 360" role="img" aria-label="Pipe cross-section for shot ${L[shot]}">${g}</svg>`;
+}
+
+/* ---------- render: the tape ---------- */
+function stat(v, l) { return `<div><b>${v}</b>${l}</div>`; }
+function pickBtns(labels) {
+  return labels.map((l, i) => `<button type="button" data-shot="${i}" aria-pressed="${i === shot}" aria-label="Shot ${l}">${l}</button>`).join('');
+}
+function labelCells(tbl) {
+  const hs = [...tbl.querySelectorAll('thead th')].map(h => h.textContent);
+  tbl.querySelectorAll('tbody tr').forEach(r => [...r.cells].forEach((c, i) => c.dataset.l = hs[i] || ''));
+}
+function renderContact(t) {
+  const sh = shotsOf(t), f = fac(t), nums = numsOf(t), off = offPct(t);
+  $('d-title').textContent = modeOf(t) ? `${t.name} pipe, ${t.N} films in ${modeOf(t)[0]} shots` : `${t.name} pipe, ${t.N} shots`;
+  $('d-stats').innerHTML = stat(f1(t.c) + ' cm', 'around the pipe') +
+    stat(f1(t.c / t.N) + ' cm', 'on each film') + stat('every ' + fmt(t.p) + ' cm', 'on the tape') +
+    stat((t.p * f).toFixed(2) + ' cm', 'real spacing') + stat('× ' + f.toFixed(3), 'reading to real cm');
+  $('d-ring').innerHTML = ringContact(t);
+  const ex = exposuresOf(t), s = ex[shot], md = modeOf(t), grouped = !!md;
+  const pills = q => q.marks.map(v => `<span class="pill">${fmt(v)}</span>`).join(' → ');
+  $('d-mode').innerHTML = modesOf(t).length
+    ? `<span>Shoot it as</span><button type="button" data-multi="0" aria-pressed="${!md}">${t.N} shots, 1 film each</button>` +
+      modesOf(t).map(([n, m]) => `<button type="button" data-multi="${n}" aria-pressed="${!!md && md[0] === n}">${n} shots, ${m} films each</button>`).join('')
+    : '';
+  $('d-cap').innerHTML = grouped
+    ? `<b>Shot ${shot + 1}.</b> ${s.n} films from <span class="pill">${fmt(s.s)}</span> to <span class="pill">${fmt(s.e)}</span>. Middle of the set ${where(t, s.ctr)}. Source <span class="srcn">${where(t, s.src)}</span>.`
+    : `<b>Shot ${shot + 1}.</b> Film from <span class="pill">${fmt(s.s)}</span> to <span class="pill">${fmt(s.e)}</span>, centre ${where(t, s.ctr)}. Source <span class="srcn">${where(t, s.src)}</span>.`;
+  $('d-legend').innerHTML = `<span><span class="pill" style="font-size:12px">12</span> coverage marker</span><span><i></i>film</span><span><span class="dot"></span> source</span>`;
+  $('shotpick').innerHTML = pickBtns(ex.map((q, i) => i + 1));
+  $('shots').innerHTML = grouped
+    ? `<thead><tr><th>Films</th><th>Coverage markers on the films</th><th>Covers</th><th>Middle of the set</th><th>Source</th></tr></thead><tbody>` +
+      `<tr><td>${s.n}</td><td>${pills(s)}</td><td>${f1(s.n * t.c / t.N)} cm, ${Math.round(s.n * 360 / t.N)}°</td><td>${where(t, s.ctr)}</td><td class="srcn">${where(t, s.src)}</td></tr></tbody>`
+    : `<thead><tr><th>Film from</th><th>Film to</th><th>Film centre</th><th>Source</th></tr></thead><tbody>` +
+      `<tr><td><span class="pill">${fmt(s.s)}</span></td><td><span class="pill">${fmt(s.e)}</span></td><td>${where(t, s.ctr)}</td>` +
+      `<td class="srcn">${where(t, s.src)}</td></tr></tbody>`;
+  $('d-note').textContent = (grouped ? `${md[0]} equal shots do the whole weld, ${md[1]} films up each time. Every shot covers ${f1(md[1] * t.c / t.N)} cm of weld, ${Math.round(360 / md[0])}° of the pipe. The source sits straight across from the middle of each set of films. ` : '') + (Math.abs(off) < 0.05 ? 'This tape reads true cm.' :
+    `This tape reads ${Math.abs(off).toFixed(1)}% ${off > 0 ? 'long' : 'short'}: ${fmt(t.p)} cm on the tape is really ${(t.p * f).toFixed(2)} cm. For a real distance, multiply the tape reading by ${f.toFixed(3)}.`);
+  const ppc = 42 / (t.p * f);
+  let st = '';
+  sh.forEach((q, i) => { st += `<div class="fband${i % 2 ? ' alt' : ''}" style="left:${(q.s * f * ppc).toFixed(1)}px;width:${(t.c / t.N * ppc).toFixed(1)}px"></div>`; });
+  nums.forEach(v => { st += `<div class="mk ${isCov(t, v) ? 'cov' : ''}" style="left:${(v * f * ppc).toFixed(1)}px"><b>${fmt(v)}</b><i>${f1(v * f)}</i></div>`; });
+  st += `<div class="mk end" style="left:${(t.c * ppc).toFixed(1)}px"><b>0</b><i>${f1(t.c)}</i></div>`;
+  st += `<div class="pin" style="left:${(s.ctr * f * ppc).toFixed(1)}px">${grouped ? 'middle of set' : 'film centre'}</div><div class="pin src" style="left:${(s.src * f * ppc).toFixed(1)}px">source</div>`;
+  $('d-strip').style.width = (t.c * ppc).toFixed(0) + 'px';
+  $('d-strip').innerHTML = st;
+  $('d-stripnote').textContent = `Shown for shot ${shot + 1}. Big number is the lead number. Small number under it is the real distance from 0 in cm, which is where to stick it.`;
+  $('build').innerHTML = nums.map(v => {
+    const c = isCov(t, v), job = c ? 'Coverage marker' : isCtr(t, v) ? 'Film centre' : '';
+    return `<div class="brow ${c ? 'cov' : ''}"><b>${fmt(v)}</b><span>${f1(v * f)} cm</span><em>${job}</em></div>`;
+  }).join('') + `<div class="brow"><b>|</b><span>${f1(t.c)} cm</span><em>Wrap mark, lands back on 0</em></div>`;
+}
+function renderAbc(t) {
+  const L = ['A', 'B', 'C'], gap = t.c / 6, pos = [0, gap, 2 * gap];
+  $('d-title').textContent = `${t.name} pipe, superimposed A B C`;
+  $('d-stats').innerHTML = stat(f1(t.c) + ' cm', 'around the pipe') + stat(gap.toFixed(2) + ' cm', 'between letters (60°)');
+  $('d-mode').innerHTML = '';
+  $('d-ring').innerHTML = ringAbc(t);
+  $('d-cap').innerHTML = `<b>Shot ${L[shot]}.</b> Source out in line with <span class="pill">${L[shot]}</span>, square to the pipe and in the plane of the weld so both walls land on top of each other. Film flat behind the pipe, straight across.`;
+  $('d-legend').innerHTML = `<span><span class="pill" style="font-size:12px">A</span> shot letter</span><span><i></i>film</span><span><span class="dot"></span> source</span>`;
+  const i = shot;
+  $('shotpick').innerHTML = pickBtns(L);
+  $('shots').innerHTML = `<thead><tr><th>Source in line with</th><th>Angle from B</th><th>Film centred behind</th></tr></thead><tbody>` +
+    `<tr><td class="srcn">${L[i]}, at ${f1(pos[i])} cm</td><td>${['60° before', 'top centre', '60° after'][i]}</td><td>${f1(pos[i] + t.c / 2)} cm from A</td></tr></tbody>`;
+  $('d-note').textContent = `To code (ASME Section V, Article 2, double-wall viewing): pipe 3½ in OD and under, at least three exposures at 60° or 120° to each other, and a location marker and source-side IQI on every radiograph. Put B on top dead centre. A and C then sit 60° either side, all on the source side, ${gap.toFixed(2)} cm apart on this pipe. Your own procedure or the client spec can ask for more.`;
+  const ppc = Math.min(40, 560 / t.c);
+  let st = '';
+  L.forEach((l, i) => { st += `<div class="mk cov" style="left:${(pos[i] * ppc).toFixed(1)}px"><b>${l}</b><i>${f1(pos[i])}</i></div>`; });
+  st += `<div class="mk end" style="left:${(t.c * ppc).toFixed(1)}px"><b>A</b><i>${f1(t.c)}</i></div>`;
+  $('d-strip').style.width = (t.c * ppc).toFixed(0) + 'px';
+  $('d-strip').innerHTML = st;
+  $('d-stripnote').textContent = 'Letter on top, its distance from A in cm underneath. The rest of the tape is blank. The dashed A at the end is the wrap mark.';
+  $('build').innerHTML = L.map((l, i) => `<div class="brow cov"><b>${l}</b><span>${f1(pos[i])} cm</span><em>Shot letter</em></div>`).join('') +
+    `<div class="brow"><b>|</b><span>${f1(t.c)} cm</span><em>Wrap mark, lands back on A</em></div>`;
+}
+function render() {
+  if (shot >= (cur.kind === 'abc' ? 3 : exposuresOf(cur).length)) shot = 0;
+  renderBar();
+  renderIqi();
+  (cur.kind === 'abc' ? renderAbc : renderContact)(cur);
+  labelCells($('shots'));
+  $('b-tape').textContent = `${$('d-title').textContent}. Where to stick each lead number, measured from 0.`;
+  document.querySelectorAll('#set tbody tr').forEach(r => r.classList.toggle('on', r.dataset.id === cur.id));
+}
+$('shotpick').addEventListener('click', e => {
+  const b = e.target.closest('[data-shot]');
+  if (b) { shot = +b.dataset.shot; render(); const n = $('shotpick').querySelector(`[data-shot="${shot}"]`); if (n) n.focus(); }
+});
+$('d-mode').addEventListener('click', e => { const b = e.target.closest('[data-multi]'); if (b) { S.multi = +b.dataset.multi; shot = 0; update(); } });
+
+/* ---------- whole set ---------- */
+function buildSet() {
+  $('set-abc').innerHTML = `<thead><tr><th>Pipe</th><th>OD mm</th><th>Around cm</th><th>Letter gap cm</th><th>A at</th><th>B at</th><th>C at</th></tr></thead><tbody>` +
+    D.s.map(t => `<tr data-id="${t.id}"><td><b>${t.name}</b></td><td>${f1(t.od)}</td><td>${f1(t.c)}</td><td>${(t.c / 6).toFixed(2)}</td><td>0.0</td><td>${f1(t.c / 6)}</td><td>${f1(t.c / 3)}</td></tr>`).join('') + `</tbody>`;
+  $('set-con').innerHTML = `<thead><tr><th>Pipe</th><th>Shots</th><th>OD mm</th><th>Around cm</th><th>Each film cm</th><th>Numbers every</th><th>Real spacing</th><th>Tape reads</th><th>Coverage markers</th></tr></thead><tbody>` +
+    D.t.map(t => { const off = offPct(t); return `<tr data-id="${t.id}"><td><b>${t.name}</b></td><td>${t.N}</td><td>${f1(t.od)}</td><td>${f1(t.c)}</td><td>${f1(t.c / t.N)}</td><td>${fmt(t.p)} cm</td><td>${(t.p * fac(t)).toFixed(2)} cm</td>` +
+      `<td>${Math.abs(off) < 0.05 ? 'true' : Math.abs(off).toFixed(1) + '% ' + (off > 0 ? 'long' : 'short')}</td>` +
+      `<td class="wrapok">${numsOf(t).filter(v => isCov(t, v)).map(fmt).join(', ')}</td></tr>`; }).join('') + `</tbody>`;
+  document.querySelectorAll('#set tbody tr').forEach(r => r.addEventListener('click', () => {
+    S.id = r.dataset.id; shot = 0; update();
+    closePane();
+    $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+
+/* full build list for Markdown export */
+addEventListener('claude:export', e => {
+  const rows = [];
+  D.s.forEach(t => ['A', 'B', 'C'].forEach((l, i) => rows.push({ Tape: `${t.name} superimposed`, 'Lead marker': l, 'Stick at (cm)': f1(i * t.c / 6), Job: 'Shot letter', 'Wrap (cm)': f1(t.c) })));
+  D.t.forEach(t => numsOf(t).forEach(v => rows.push({ Tape: `${t.name}, ${t.N} shots`, 'Lead marker': fmt(v), 'Stick at (cm)': f1(v * fac(t)),
+    Job: isCov(t, v) ? 'Coverage marker' : isCtr(t, v) ? 'Film centre' : '', 'Wrap (cm)': f1(t.c) })));
+  e.detail.setRows('#build', rows);
+});
+
+/* ---------- start: link first, then last choices, then defaults ---------- */
+let stored = null;
+try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+const fromHash = dec(location.hash.slice(1));
+Object.assign(S, clean(BOOT), clean(stored), fromHash || {});
+cur = byId[S.id]; fixSch();
+buildSet(); render(); save(); writeHash();
+addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (h === enc()) return;
+  const o = dec(h);
+  if (o) { const id0 = S.id; Object.assign(S, DEF, o); if (S.id !== id0) shot = 0; update(); }
+});
+const hot = window.claude && window.claude.hot;
+try {
+  if (hot && hot.snapshot) hot.snapshot(() => ({ S: { ...S } }));
+  if (hot && hot.ready) hot.ready(d => { if (!fromHash && d && d.S) { Object.assign(S, clean(d.S)); update(); } });
+} catch (e) {}
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
