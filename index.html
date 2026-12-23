@@ -312,7 +312,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="733a773408">
+<meta name="rt-sniper-version" content="bb53c570f9">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -926,7 +926,7 @@ const tableName = r => r.code === 'b313' ? 'Table T-276' : r.code === 'b314' ? '
 /* ---------- render: answer ---------- */
 /* the shot time box's working: each row is the formula, then the numbers under it */
 // a formula that starts with what it works out ("SOD = ...", "Ug = ...") shows that name in the shot time's orange-red
-const fxName = f => { const m = /^([A-Za-z]+) = /.exec(f); return m ? `<b class="fk">${m[1]}</b>${esc(f.slice(m[1].length))}` : esc(f); };
+const fxName = f => { const m = /^([A-Za-z]+(?: max)?) = /.exec(f); return m ? `<b class="fk">${m[1]}</b>${esc(f.slice(m[1].length))}` : esc(f); };
 const fxRows = rows => rows.map(([f, n]) => `<div class="fxr"><p class="ff">${fxName(f)}</p><p class="fn">${esc(n)}</p></div>`).join('');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function renderIqi() {
@@ -1502,16 +1502,19 @@ const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 
    Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + cap.
    Tech 6 and 7: the sheet wants an SOD of at least 10 × OD, so SOD = 10 × OD and SFD = SOD + OFD.
    Tech 2 and 3 (SWSI): f = the source size. The SFD that gives a Ug of UG_AIM, SOD = f × OFD ÷ UG_AIM, SFD = SOD + OFD,
-   up to the next whole inch so the Ug comes out at or just under it. With no source size the SFD is typed */
+   up to the next whole inch so the Ug comes out at or just under it. With no source size the SFD is typed.
+   Tech 2 has the source inside the pipe: it can't pass the far wall. Against the far root, SFD max = OD − wall − root + cap.
+   If the aim (or the whole inch up) is past that, the SFD is the max: the nearest to the aim the pipe allows (far = true) */
 const UG_AIM = 0.20;   // mm
 function autoGeo(tech, odMm, wallMm, cap, root, c, f) {
   const both = TECHS[tech].both, ofd = both ? odMm + 2 * cap : root + wallMm + cap;
   if (tech === 't4' || tech === 't5') { const sod = c + cap + odMm - wallMm - root; return { sfd: sod + ofd, sod, ofd }; }
   if (tech === 't6' || tech === 't7') { const sod = 10 * odMm; return { sfd: sod + ofd, sod, ofd }; }
   if (tech === 't2' || tech === 't3') {
-    if (!(f > 0)) return { sfd: null, sod: null, ofd };
-    const aim = f * ofd / UG_AIM + ofd, sfd = Math.ceil(aim / 25.4 - 1e-9) * 25.4;
-    return { sfd, sod: sfd - ofd, ofd, aim };
+    const max = tech === 't2' ? odMm - wallMm - root + cap : Infinity;
+    if (!(f > 0)) return { sfd: null, sod: null, ofd, max };
+    const aim = f * ofd / UG_AIM + ofd, up = Math.ceil(aim / 25.4 - 1e-9) * 25.4, far = up > max, sfd = far ? max : up;
+    return { sfd, sod: sfd - ofd, ofd, aim, up, max, far };
   }
   return { sfd: tech === 't1' ? odMm / 2 + cap + root : tech === 'gap' ? GAP_SFD : null, sod: null, ofd };
 }
@@ -1867,11 +1870,18 @@ function renderShots() {
   const ofdRow = bothW ? [`OFD = OD + ${outF}`, `${o(geo.od)} + ${outN} = ${sm(geo.ofd)}`] : ['OFD = wall + reinforcement', `${wl} + ${o(geo.r)} = ${sm(geo.ofd)}`];
   const sheet = geo.tech === 't6' || geo.tech === 't7', big = geo.od > 88.9 + 1e-6;   // the procedure keeps Tech 6 and 7 to 3.5 in OD and under
   const swsi = geo.tech === 't2' || geo.tech === 't3';
-  if (swsi && !ui.sfd && ga.sfd) {   // the SFD for a Ug as near 0.20 mm as a whole inch allows
-    dist.push(ofdRow, [`SFD = F × OFD ÷ ${UG_AIM.toFixed(2)} + OFD, up to a whole inch`, `${len(geo.f, 'mm')} × ${o(geo.ofd)} ÷ ${UG_AIM.toFixed(2)} + ${o(geo.ofd)} = ${o(ga.aim)} → ${sm(ga.sfd)} (${len(ga.sfd, 'in')} in)`],
-      ['SOD = SFD − OFD', `${o(ga.sfd)} − ${o(geo.ofd)} = ${sm(ga.sod)}`]);
+  // Tech 2: the far wall, where the source can go no further (the far root against the source)
+  const farRow = geo.tech !== 't2' ? null : eq ? ['SFD max = OD − wall (source against the far wall)', `${o(geo.od)} − ${wl} = ${both(ga.max, sm(ga.max))}`]
+    : geo.root > 0 ? ['SFD max = OD − wall + cap − root (source against the far wall)', `${o(geo.od)} − ${wl} + ${o(geo.cap)} − ${o(geo.root)} = ${both(ga.max, sm(ga.max))}`]
+    : ['SFD max = OD − wall + reinforcement (source against the far wall)', `${o(geo.od)} − ${wl} + ${o(geo.cap)} = ${both(ga.max, sm(ga.max))}`];
+  if (swsi && !ui.sfd && ga.sfd) {   // the SFD for a Ug as near 0.20 mm as a whole inch, and the pipe, allow
+    const fx = `${len(geo.f, 'mm')} × ${o(geo.ofd)} ÷ ${UG_AIM.toFixed(2)} + ${o(geo.ofd)} = `;
+    if (!ga.far) dist.push(ofdRow, [`SFD = F × OFD ÷ ${UG_AIM.toFixed(2)} + OFD, up to a whole inch`, `${fx}${o(ga.aim)} → ${sm(ga.sfd)} (${len(ga.sfd, 'in')} in)`]);
+    else dist.push(ofdRow, [`SFD = F × OFD ÷ ${UG_AIM.toFixed(2)} + OFD`, `${fx}${sm(ga.aim)}` + (ga.aim > ga.max ? ' · past the far wall' : ` · ${len(ga.up, 'in')} in is past the far wall`)], farRow);
+    dist.push(['SOD = SFD − OFD', `${o(ga.sfd)} − ${o(geo.ofd)} = ${sm(ga.sod)}`]);
   } else if (swsi && !ui.sfd) {
     dist.push([`SFD for a Ug of ${UG_AIM.toFixed(2)} mm needs the source size`, 'Pick a camera, or type the SFD below'], ofdRow);
+    if (farRow) dist.push(farRow);
   } else if (sheet && !ui.sfd) {   // the sheet's minimum SOD of 10 × OD sets the SFD
     dist.push(['SOD = 10 × OD (the sheet\'s minimum)', `10 × ${o(geo.od)} = ${sm(ga.sod)}`], ofdRow,
       ['SFD = SOD + OFD', `${o(ga.sod)} + ${o(geo.ofd)} = ${both(ga.sfd, sm(ga.sfd))}`]);
@@ -1879,6 +1889,7 @@ function renderShots() {
   } else {
     if (ui.sfd) dist.push(['SFD typed', sv(ui.sfd)], ...(ga.sfd ? [['Auto SFD', both(ga.sfd, sm(ga.sfd))]] : []));
     else dist.push(auto || [`SFD: ${TECHS[geo.tech].short} has no set distance`, 'Type the SFD you set below']);
+    if (farRow && ui.sfd > ga.max + 0.5) dist.push([farRow[0], `${farRow[1]} · this SFD is past the far wall`]);
     if (sheet) dist.push(big ? ['Tech 6 and 7', 'For 3.5 in OD and under']
       : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}` + (sod && sod < 10 * geo.od - 0.05 ? ' · this SOD is short' : '')]);
     dist.push(ofdRow);

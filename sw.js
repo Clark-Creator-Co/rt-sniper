@@ -3,7 +3,7 @@
 // browser's and GitHub's caches), checks the page really is the new one,
 // and only then takes over. If anything is missing it keeps the old version
 // and tries again next time.
-const VER = '733a773408';
+const VER = 'bb53c570f9';
 const V = 'rt-sniper-' + VER;
 const FONTS = 'rt-sniper-fonts';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap';
