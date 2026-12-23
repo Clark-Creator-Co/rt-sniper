@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style id="css">
 /* A field tool. Controls stay pinned on top. The wire answer sits on a radiation-sign yellow field. Yellow = coverage marker, magenta = source, as on the tapes. */
-:root{--bg:#fff;--panel:#fff;--ground:#f1f3f0;--ink:#101315;--muted:#465058;--line:#c9d0cb;--band:#e8ebe7;--cov:#f0b400;--cov-ink:#101315;--brand:#d42a1c;--src:#a8106f;--film:#34414d;--hero:#eef1ee;--hero-ink:#101315;--hero-num:#101315;--hero-line:#c9d0cb;--chip:#fff;--strip:#15191c;--strip-ink:#f4f6f5;--strip-edge:#15191c;--display:"Barlow Semi Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139;--strip:#1e262d;--strip-ink:#f4f6f5;--strip-edge:#3a4650}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139;--strip:#1e262d;--strip-ink:#f4f6f5;--strip-edge:#3a4650}
+:root{--bg:#fff;--panel:#fff;--ground:#f1f3f0;--ink:#101315;--muted:#465058;--line:#c9d0cb;--band:#e8ebe7;--cov:#f0b400;--cov-ink:#101315;--brand:#d42a1c;--src:#a8106f;--film:#34414d;--hero:#eef1ee;--hero-ink:#101315;--hero-num:#101315;--hero-line:#c9d0cb;--chip:#fff;--display:"Barlow Semi Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1316;--panel:#171e23;--ground:#0b0e10;--ink:#eef2f4;--muted:#a7b2ba;--line:#34404a;--band:#222b33;--cov:#f5bd1f;--brand:#ff5b4a;--src:#ff62bb;--film:#aebbc6;--hero:#1c252c;--hero-ink:#eef2f4;--hero-num:#f5bd1f;--hero-line:#34404a;--chip:#263139}
 :root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
@@ -50,18 +50,15 @@ button{cursor:pointer}
 
 /* pinned controls */
 /* the job strip: pipe, shots, code and IQI side, set once for Tapes and Shots. Dark like film, white like the lead letters on it */
-#job{position:sticky;top:0;z-index:20;background:var(--bg);padding-block:4px 8px;border-bottom:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.06)}
-@media (max-height:520px){#job{position:static}}
-.jobb{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;border:1px solid var(--strip-edge);border-radius:10px;background:var(--strip);color:var(--strip-ink);padding:6px 12px;text-align:left}
-.jt{flex:1;display:flex;flex-direction:column;font:700 15px/1.3 var(--display);letter-spacing:.07em;text-transform:uppercase}
-.je{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:40px;font:700 12px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cov)}
-.je svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #bar{padding-block:10px 12px;border-bottom:1px solid var(--line)}
 #bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px}
 @media (max-width:860px){#bar .wrap{grid-template-columns:minmax(0,1fr)}}
 .r1,.r2{display:grid;gap:8px}
 .r1{grid-template-columns:minmax(0,.75fr) minmax(0,.85fr) minmax(0,1.3fr)}
 .r2{grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr)}
+#bar.shots .tonly{display:none}
+#bar.shots .r1{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+#bar.shots .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .f label,.f .lb{display:block;font:600 13px/1.25 var(--display);color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .f label b,.f .lb b{color:var(--src);font-weight:700}
 select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px solid var(--ink);border-radius:8px;background-color:var(--panel);padding:0 30px 0 10px;font:600 17px var(--display);text-overflow:ellipsis;
@@ -295,7 +292,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="fe709272e0">
+<meta name="rt-sniper-version" content="c00ff520cf">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -309,26 +306,29 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
   </header>
 </div>
 
-<div id="job">
-<div class="wrap"><button type="button" class="jobb" id="job-b" aria-expanded="true" aria-controls="bar"><span class="jt" id="job-t"></span><span class="je"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span id="job-e">Hide</span></span></button></div>
-</div>
-<div id="bar" role="region" aria-label="Pipe and code">
+<div id="bar" role="region" aria-label="Pipe and source">
   <div class="wrap">
     <div class="r1">
     <div class="f"><label for="size">Pipe size</label><select id="size"></select></div>
-    <div class="f"><label for="tape">Shots</label><select id="tape"></select></div>
+    <div class="f tonly"><label for="tape">Shots</label><select id="tape"></select></div>
     <div class="f"><label for="sch">Schedule</label><select id="sch"></select></div>
     </div>
     <div class="r2">
-    <div class="f"><label for="code">Code</label><select id="code">
+    <div class="f tonly"><label for="code">Code</label><select id="code">
       <option value="b313">B31.3</option>
       <option value="b314">B31.4</option>
       <option value="z662">Z662</option>
     </select></div>
-    <div class="f"><span class="lb" id="src-l">Source</span>
-      <div class="seg" role="group" aria-labelledby="src-l"><button type="button" data-src="gamma">Gamma</button><button type="button" data-src="xray">X-ray</button></div></div>
-    <div class="f"><span class="lb" id="side-l">IQI side</span>
-      <div class="seg" role="group" aria-labelledby="side-l"><button type="button" data-side="source">Source</button><button type="button" data-side="film">Film</button></div></div>
+    <div class="f"><label for="src">Source</label><select id="src">
+      <option value="ir192">Ir-192</option>
+      <option value="se75">Se-75</option>
+      <option value="co60">Co-60</option>
+      <option value="xray">X-ray</option>
+    </select></div>
+    <div class="f"><label for="side">IQI side</label><select id="side">
+      <option value="source">Source</option>
+      <option value="film">Film</option>
+    </select></div>
     </div>
   </div>
 </div>
@@ -395,7 +395,6 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <select id="s-cam" class="cover" aria-label="Camera"></select>
     </div>
     <div class="row2" id="s-nocam" hidden>
-      <div class="f"><label for="s-iso">Isotope</label><select id="s-iso"><option value="ir192">Ir-192</option><option value="se75">Se-75</option><option value="co60">Co-60</option></select></div>
       <div class="f"><label for="s-ci">Ci today</label><input class="in" id="s-ci" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="geo5">
@@ -745,7 +744,9 @@ const WHERE = {
 };
 
 /* ---------- state ---------- */
-const DEF = { id: 't-2-4', sch: 'STD', code: 'b313', src: 'gamma', side: 'film', multi: 0, cap: 0.0625, root: 0.0625, crown: null };
+/* Source: an isotope or X-ray. Only Z662 reads it for the wire (gamma table or X-ray table). An old "gamma" is read once, then takes the Shots camera's isotope */
+const SRCS = ['ir192', 'se75', 'co60', 'xray'];
+const DEF = { id: 't-2-4', sch: 'STD', code: 'b313', src: 'ir192', side: 'film', multi: 0, cap: 0.0625, root: 0.0625, crown: null };
 const S = { ...DEF };
 let cur = byId[S.id], shot = 0;
 function clean(o) {
@@ -754,7 +755,7 @@ function clean(o) {
   if (byId[o.id]) r.id = o.id;
   if (ORDER.includes(o.sch)) r.sch = o.sch;
   if (CODES[o.code]) r.code = o.code;
-  if (o.src === 'gamma' || o.src === 'xray') r.src = o.src;
+  if (SRCS.includes(o.src) || o.src === 'gamma') r.src = o.src;
   if (o.side === 'source' || o.side === 'film') r.side = o.side;
   if ([0, 3, 4].includes(o.multi)) r.multi = o.multi;
   ['cap', 'root'].forEach(k => { if (typeof o[k] === 'number' && o[k] >= 0 && o[k] <= 0.5) r[k] = o[k]; });
@@ -764,7 +765,7 @@ function clean(o) {
 /* the link: plain #name of letters, digits and hyphens */
 function enc() {
   const p = [S.id, schTok(S.sch), S.code];
-  if (S.src === 'xray') p.push('xray');
+  if (S.src !== DEF.src && SRCS.includes(S.src)) p.push(S.src);
   if (S.side !== DEF.side) p.push(S.side);
   if (S.multi && modeOf(cur)) p.push('m' + S.multi);
   if (S.cap !== DEF.cap) p.push('cap' + Math.round(S.cap * 1e5));
@@ -776,11 +777,11 @@ function dec(h) {
   const k = String(h || '').toLowerCase().split('-');
   const id = k[0] === 'abc' ? k.slice(0, 2).join('-') : k.slice(0, 3).join('-');
   if (!byId[id]) return null;
-  const o = { id, multi: 0, src: 'gamma', side: DEF.side, cap: DEF.cap, root: DEF.root, crown: null };
+  const o = { id, multi: 0, src: DEF.src, side: DEF.side, cap: DEF.cap, root: DEF.root, crown: null };
   k.slice(id.split('-').length).forEach(x => {
     let m;
     if (CODES[x]) o.code = x;
-    else if (x === 'xray' || x === 'gamma') o.src = x;
+    else if (SRCS.includes(x) || x === 'gamma') o.src = x;
     else if (x === 'film' || x === 'source') o.side = x;
     else if ((m = x.match(/^m([34])$/))) o.multi = +m[1];
     else if ((m = x.match(/^cap(\d+)$/))) o.cap = +m[1] / 1e5;
@@ -923,22 +924,15 @@ function renderBar() {
   $('sch').innerHTML = schsAt(cur.name).map(([s, i, m]) => `<option value="${s}">${schLabel(s)} · ${mm2(m)} mm · ${i.toFixed(3)} in</option>`).join('');
   $('sch').value = S.sch;
   $('code').value = S.code;
-  document.querySelectorAll('[data-src]').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === S.src));
-  document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === S.side));
-  const P = pipeNow(), opt = el => el.selectedOptions[0] ? el.selectedOptions[0].textContent : '';
-  $('job-t').innerHTML = `<span>${esc(cur.name)} · ${esc(schLabel(S.sch))} ${mm2(P.wmm)} mm · ${esc(opt($('tape')))}</span>` +
-    `<span>${esc(opt($('code')))} · ${S.src === 'xray' ? 'X-ray' : 'Gamma'} · IQI ${S.side} side</span>`;
+  $('src').value = S.src;
+  $('side').value = S.side;
 }
-/* the six settings show under the strip on Tapes and Shots; Hide folds them away and the app remembers.
-   DB and curTab are set further down, so this only runs once they are */
+/* the settings stay open at the top of Tapes and Shots. Shots and Code only change the tape and the wire, so Shots leaves them out.
+   curTab is set further down, so this only runs once it is */
 function showJob() {
-  const on = curTab === 'tapes' || curTab === 'shots', open = DB.ui.bar;
-  $('job').hidden = !on;
-  $('bar').hidden = !on || !open;
-  $('job-b').setAttribute('aria-expanded', open);
-  $('job-e').textContent = open ? 'Hide' : 'Show';
+  $('bar').hidden = curTab !== 'tapes' && curTab !== 'shots';
+  $('bar').classList.toggle('shots', curTab === 'shots');
 }
-$('job-b').addEventListener('click', () => { DB.ui.bar = !DB.ui.bar; saveData(); showJob(); });
 function setSize(name) {
   const at = ALL.filter(t => t.name === name);
   const pick = at.find(t => t.kind === cur.kind && t.N === cur.N) || at.find(t => t.kind === cur.kind) || at[0];
@@ -949,8 +943,8 @@ $('size').addEventListener('change', e => { setSize(e.target.value); update(); n
 $('tape').addEventListener('change', e => { S.id = e.target.value; shot = 0; update(); newPipe(); });
 $('sch').addEventListener('change', e => { S.sch = e.target.value; update(); newPipe(); });
 $('code').addEventListener('change', e => { S.code = e.target.value; update(); });
-document.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => { S.src = b.dataset.src; update(); }));
-document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; update(); }));
+$('src').addEventListener('change', e => { S.src = e.target.value; camForSrc(); update(); if (curTab === 'shots') renderShots(); });
+$('side').addEventListener('change', e => { S.side = e.target.value; update(); });
 $('q-all').addEventListener('click', e => { const b = e.target.closest('[data-code]'); if (b) { S.code = b.dataset.code; update(); } });
 /* steppers: cap and root in 1/32 in, crown in 0.1 mm */
 function setAdj(k, v) {
@@ -1286,7 +1280,7 @@ function freshData() {
     settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinf: { ...REINF_DEF }, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
     cameras: [],
     shots: [],
-    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, panoramic: false, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, bar: true, sub: 'time', lastBackup: null }
+    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, panoramic: false, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, sub: 'time', lastBackup: null }
   };
 }
 function cleanCam(c) {
@@ -1326,7 +1320,6 @@ function cleanData(o) {
     ['of', 'nf'].forEach(k => { if (FILM_DEF[u.scale[k]]) du.scale[k] = u.scale[k]; });
   }
   if (u.dens && typeof u.dens === 'object') ['old', 'got', 'want'].forEach(k => { if (isPos(u.dens[k])) du.dens[k] = u.dens[k]; });
-  if (u.bar === false) du.bar = false;
   if (SUBS.includes(u.sub)) du.sub = u.sub;
   if (isWhen(u.lastBackup)) du.lastBackup = u.lastBackup;
   return d;
@@ -1353,6 +1346,14 @@ function scaleSec({ oldSec, oldCi, newCi, oldSfd, newSfd, oldT, newT, hvl, oldFf
 const ugMm = (f, ofd, sfd) => f * ofd / (sfd - ofd);
 /* density correction, the field rule of thumb: the new time is the old time × density wanted ÷ density got */
 const densSec = (oldSec, got, want) => oldSec * want / got;
+/* the Shots camera that goes with a Source: the picked camera if its isotope matches, else the first saved camera of that isotope, else none.
+   No camera stays No camera, and X-ray keeps the pick for when a gamma source comes back */
+const camFor = (cams, id, src) => {
+  const c = cams.find(k => k.id === id);
+  if (src === 'xray' || !c || c.iso === src) return c ? id : null;
+  const m = cams.find(k => k.iso === src);
+  return m ? m.id : null;
+};
 /* where the source sits sets the SFD: on the pipe (contact) = OD, in the center (panoramic) = OD ÷ 2,
    set back (superimposed) = no fixed SFD. OFD runs from the film to the source side of what is read:
    the film-side wall and its reinforcement, or the whole pipe when both walls are read (superimposed). */
@@ -1502,7 +1503,8 @@ $('bk-yes').addEventListener('click', () => {
   DB.ui.tab = curTab;
   if (b.saved) DB.ui.lastBackup = b.saved;
   saveData();
-  if (b.tapes) { Object.assign(S, DEF, clean(b.tapes)); shot = 0; update(); }
+  if (b.tapes) { Object.assign(S, DEF, clean(b.tapes)); shot = 0; }
+  camForSrc(); update();
   $('bk-msg').textContent = `Restored ${plural(b.cams, 'camera', 'cameras')} and ${plural(b.notes, 'note', 'notes')}.`;
   renderBackup(); renderTab();
 });
@@ -1574,7 +1576,8 @@ $('cam-form').addEventListener('submit', e => {
     ci, assay, diag: diag ? toMm(diag, DB.settings.units.diag) : null });
   const i = DB.cameras.findIndex(c => c.id === rec.id);
   if (i < 0) DB.cameras.push(rec); else DB.cameras[i] = rec;
-  if (!DB.ui.camId) DB.ui.camId = rec.id;
+  if (!DB.ui.camId && rec.iso === S.src) DB.ui.camId = rec.id;   // a new camera is picked if Source is its isotope
+  if (DB.ui.camId === rec.id && S.src !== 'xray' && rec.iso !== S.src) { S.src = rec.iso; update(); }   // the picked camera's isotope was changed
   saveData(); closeCam();
 });
 /* delete asks first: the first tap arms it for 4 seconds */
@@ -1586,7 +1589,7 @@ $('cam-del').addEventListener('click', () => {
     return;
   }
   DB.cameras = DB.cameras.filter(c => c.id !== camEdit);
-  if (DB.ui.camId === camEdit) DB.ui.camId = DB.cameras.length ? DB.cameras[0].id : null;
+  if (DB.ui.camId === camEdit) DB.ui.camId = (DB.cameras.find(c => c.iso === S.src) || { id: null }).id;
   saveData(); closeCam();
 });
 
@@ -1595,9 +1598,17 @@ let camOpts = '', lastShot = null;
 const lenVal = (mm, u) => isPos(mm) ? len(mm, u) : '';
 const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el && el.value !== v) el.value = v; };
 const needs = l => 'Enter the ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]) + '.';
+/* Source and the camera always agree: changing Source moves the camera (camFor), and picking a camera sets Source.
+   An old "gamma" Source takes the picked camera's isotope, or the isotope No camera used */
+function camForSrc() {
+  const cam = DB.cameras.find(c => c.id === DB.ui.camId);
+  if (S.src === 'gamma') S.src = cam ? cam.iso : DB.ui.noCam.iso;
+  const id = camFor(DB.cameras, DB.ui.camId, S.src);
+  if (id !== DB.ui.camId) { DB.ui.camId = id; delete DB.ui.scale.nci; saveData(); }
+}
 function srcNow() {
-  const cam = DB.cameras.find(c => c.id === DB.ui.camId) || null;
-  const iso = cam ? cam.iso : DB.ui.noCam.iso, p = DB.settings.iso[iso];
+  if (S.src === 'xray') return { cam: null, iso: null, xray: true, ci: null, hvl: null };
+  const iso = ISOS[S.src] ? S.src : 'ir192', cam = DB.cameras.find(c => c.id === DB.ui.camId && c.iso === iso) || null, p = DB.settings.iso[iso];
   return { cam, iso, g: p.g, hvl: p.hvl, half: p.half, ci: cam ? ciToday(cam) : DB.ui.noCam.ci };
 }
 function thickNow() {
@@ -1632,11 +1643,11 @@ function renderShots() {
   const opts = DB.cameras.map(c => `<option value="${esc(c.id)}">${esc(camName(c))}</option>`).join('') + '<option value="">No camera</option>';
   if (opts !== camOpts) { $('s-cam').innerHTML = opts; camOpts = opts; }
   $('s-cam').value = src.cam ? src.cam.id : '';
-  $('s-nocam').hidden = !!src.cam;
-  $('s-iso').value = ui.noCam.iso;
+  $('s-nocam').hidden = !!src.cam || !!src.xray;
   setVal('s-ci', ui.noCam.ci ? nf(ui.noCam.ci, 2) : '');
-  $('s-camname').textContent = src.cam ? camName(src.cam) : 'No camera';
-  $('s-camline').textContent = src.ci > 0 ? `${ISOS[src.iso]} · ${ciTxt(src.ci)} today` : `${ISOS[src.iso]} · enter today's Ci`;
+  $('s-camname').textContent = src.cam ? camName(src.cam) : src.xray ? 'X-ray' : 'No camera';
+  $('s-camline').textContent = src.xray ? 'Pick a camera or a gamma source'
+    : src.ci > 0 ? `${ISOS[src.iso]} · ${ciTxt(src.ci)} today` : `${ISOS[src.iso]} · enter today's Ci`;
   const film = ui.film, ff = DB.settings.films[film], th = thickNow(), a = th.auto, geo = geoNow();
   if (!$('s-film').options.length) $('s-film').innerHTML = Object.keys(FILM_DEF).map(k => `<option value="${k}">${k}</option>`).join('');
   $('s-film').value = film;
@@ -1658,8 +1669,8 @@ function renderShots() {
   const tTxt = th.how === 'typed' ? `thickness typed, auto is ${len(a.mm, u.thick)} ${u.thick}`
     : `thickness = ${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)}`;
   $('s-geo').textContent = `${sTxt} · ${tTxt}`;
-  const miss = [];
-  if (!(src.ci > 0)) miss.push('Ci');
+  const miss = src.xray ? ['xray'] : [];
+  if (!src.xray && !(src.ci > 0)) miss.push('Ci');
   if (!(geo.sfd > 0)) miss.push('SFD');
   if (!(th.mm > 0)) miss.push('thickness');
   const sec = miss.length ? NaN : shotSec({ ff, sfdMm: geo.sfd, tMm: th.mm, ci: src.ci, g: src.g, hvl: src.hvl });
@@ -1667,7 +1678,7 @@ function renderShots() {
   lastShot = miss.length ? null : { sec, src, film, ff, th, sfdMm: geo.sfd };
   $('s-save').disabled = !lastShot;
   $('s-msg').textContent = '';   // a "Saved" message only stays until something changes
-  $('s-work').textContent = miss.length ? needs(miss)
+  $('s-work').textContent = src.xray ? 'Shot time is worked for gamma. Pick Ir-192, Se-75 or Co-60 in Source.' : miss.length ? needs(miss)
     : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(geo.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
   renderCards(src);
 }
@@ -1699,7 +1710,7 @@ function renderUg(src) {
   $('g-ofd-l').textContent = `OFD ${u.ofd}`; $('g-ofd').textContent = v(ofd, u.ofd);
   $('g-sod-l').textContent = `SOD ${u.ofd}`; $('g-sod').textContent = v(sod, u.ofd);
   $('g-ug').textContent = isNum(ug) ? ug.toFixed(2) : '—';
-  $('g-work').textContent = !f ? (src.cam ? 'Add the capsule diagonal on the Cameras tab to get Ug.' : 'Pick a camera to get Ug.')
+  $('g-work').textContent = src.xray ? 'No Ug for X-ray: F is the focal spot.' : !f ? (src.cam ? 'Add the capsule diagonal on the Cameras tab to get Ug.' : 'Pick a camera to get Ug.')
     : !sfd ? 'Type the SFD below to get Ug.' : !sod ? 'The SFD must be more than the OFD.' : '';
 }
 $('s-sauto').addEventListener('click', () => { DB.ui.sfd = null; saveData(); renderShots(); });
@@ -1754,8 +1765,12 @@ $('v-shots').addEventListener('input', e => {
 $('v-shots').addEventListener('change', e => {
   const el = e.target, ui = DB.ui;
   switch (el.id) {
-    case 's-cam': ui.camId = el.value || null; delete ui.scale.nci; break;   // Scale starts again from the new camera's Ci
-    case 's-iso': ui.noCam.iso = el.value; break;
+    case 's-cam': {   // Scale starts again from the new camera's Ci, and Source takes the camera's isotope
+      ui.camId = el.value || null; delete ui.scale.nci;
+      const c = DB.cameras.find(k => k.id === ui.camId);
+      if (c && c.iso !== S.src) { S.src = c.iso; update(); }
+      break;
+    }
     case 's-film': ui.film = el.value; break;
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
     default: renderShots(); return;   // a text field was left: show its tidy value
@@ -1875,6 +1890,7 @@ try {
 } catch (e) {}
 const fromHash = dec(location.hash.slice(1));
 Object.assign(S, clean(BOOT), clean(stored), fromHash || {});
+camForSrc();
 cur = byId[S.id]; fixSch();
 buildSet(); render(); save(); writeHash();
 setTab(DB.ui.tab, true);
@@ -1882,12 +1898,12 @@ addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
   if (h === enc()) return;
   const o = dec(h);
-  if (o) { const id0 = S.id; Object.assign(S, DEF, o); if (S.id !== id0) shot = 0; update(); }
+  if (o) { const id0 = S.id; Object.assign(S, DEF, o); if (S.id !== id0) shot = 0; camForSrc(); update(); }
 });
 const hot = window.claude && window.claude.hot;
 try {
   if (hot && hot.snapshot) hot.snapshot(() => ({ S: { ...S } }));
-  if (hot && hot.ready) hot.ready(d => { if (!fromHash && d && d.S) { Object.assign(S, clean(d.S)); update(); } });
+  if (hot && hot.ready) hot.ready(d => { if (!fromHash && d && d.S) { Object.assign(S, clean(d.S)); camForSrc(); update(); } });
 } catch (e) {}
 }
 </script>
