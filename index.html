@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hellcat NDE - RT Sniper</title>
+<title>Hellcat RT Sniper</title>
 <meta name="claude:search" content="A field app for radiography on pipe from 3/4 inch to 48 inch: pick a size, schedule, clock tape and code to get the wire IQI and see where every lead number and the source go. Covers ASME B31.3, ASME B31.4 (API 1104) and CSA Z662 with gamma or X-ray, shows the thickness working, and draws a pipe cross-section, a shot table, the tape laid flat and a build list. Also called number belts, location marker tapes or an IQI wire selector.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -305,7 +305,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="d6fd11f0dd">
+<meta name="rt-sniper-version" content="7356532e6f">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -1044,7 +1044,7 @@ function offlineHtml() {
   const js = SRC.js.replace('/*BO' + 'OT*/null', JSON.stringify(S).replace(/</g, '\\u003c'));
   const i180 = homeIcon(180), i192 = homeIcon(192);
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="RT Sniper">\n<meta name="application-name" content="RT Sniper">\n<title>Hellcat NDE - RT Sniper</title>\n' +
+    '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="RT Sniper">\n<meta name="application-name" content="RT Sniper">\n<title>Hellcat RT Sniper</title>\n' +
     '<link rel="icon" sizes="192x192" href="' + i192 + '">\n<link rel="apple-touch-icon" sizes="180x180" href="' + i180 + '">\n' +
     '<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">\n' +
     '<style id="css">' + SRC.css + '</style>\n</head>\n<body>\n' + SRC.app + '\n<script id="js">' + js + '</' + 'script>\n</body>\n</html>\n';
