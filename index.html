@@ -347,7 +347,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="bb864828cd">
+<meta name="rt-sniper-version" content="6c68619fc0">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -643,7 +643,6 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 
 <section class="pane" id="p-calc">
   <div class="wrap form calc">
-    <div class="seg" role="group" aria-label="What to work out"><button type="button" data-cmode="dist">Barrier distance</button><button type="button" data-cmode="room">Lead for my room</button></div>
     <div class="row2">
       <div class="f"><label for="bc-iso">Source</label><select id="bc-iso"><option value="se75">Se-75</option><option value="ir192">Ir-192</option><option value="co60">Co-60</option></select></div>
       <div class="f"><label for="bc-ci">Curies</label><input class="in" id="bc-ci" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
@@ -653,7 +652,6 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="stepr" role="group" aria-labelledby="bc-lead-l"><button type="button" data-lead="-1" aria-label="One sheet less">−</button><output id="bc-lead" aria-live="polite"></output><button type="button" data-lead="1" aria-label="One sheet more">+</button></div>
       <p class="cline" id="bc-leadmm"></p>
     </div>
-    <div class="f" id="bc-room-f"><label for="bc-room">Room for the barrier (m)</label><input class="in" id="bc-room" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
     <div class="row2">
       <div class="f"><label for="bc-steel">Steel in the beam (mm)</label><input class="in" id="bc-steel" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0"></div>
       <div class="f"><span class="lb" id="bc-coll-l">Collimator</span><div class="seg" role="group" aria-labelledby="bc-coll-l"><button type="button" data-ccoll="1">On</button><button type="button" data-ccoll="0">Off</button></div></div>
@@ -694,7 +692,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
         <p>Save shot puts it in Notes with the camera, curies, film, pipe, schedule and time. Open the note later to add the density you read, the chem temp and the dev time.</p>
         <button type="button" class="gob" data-go="notes">Go to Notes</button></li>
       <li><h3>Barriers and SCAR</h3>
-        <p>The barrier and SCAR calculator gives the distance to your barrier, or how many lead sheets you need for the room you have.</p>
+        <p>The barrier and SCAR calculator gives the distance to your barrier for the curies, lead sheets and steel you put in.</p>
         <button type="button" class="gob" data-open="calc">Open the calculator</button></li>
       <li><h3>Back up</h3>
         <p>Backup saves your cameras, notes and settings to one file. Make one before you clear the phone or the browser.</p>
@@ -1502,7 +1500,7 @@ function freshData() {
     cameras: [],
     shots: [],
     ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, chem: {}, sub: 'time', work: 'iqi', lastBackup: null,
-      calc: { iso: null, ci: null, layers: 0, steel: 0, room: null, mode: 'dist', collOn: false, broad: true } }   // the barrier calculator's last numbers (iso, ci null: the Shots camera)
+      calc: { iso: null, ci: null, layers: 0, steel: 0, collOn: false, broad: true } }   // the barrier calculator's last numbers (iso, ci null: the Shots camera)
   };
 }
 function cleanCam(c) {
@@ -1554,10 +1552,9 @@ function cleanData(o) {
   if (u.calc && typeof u.calc === 'object') {
     const b = u.calc, db = du.calc;
     if (ISOS[b.iso]) db.iso = b.iso;
-    db.ci = posOr(b.ci); db.room = posOr(b.room);
+    db.ci = posOr(b.ci);
     if (Number.isInteger(b.layers) && b.layers >= 0 && b.layers <= 50) db.layers = b.layers;
     if (isNum(b.steel) && b.steel >= 0 && b.steel <= 500) db.steel = b.steel;
-    if (b.mode === 'dist' || b.mode === 'room') db.mode = b.mode;
     db.collOn = b.collOn === true;   // renamed from coll, which started On when it gave no credit
     db.broad = b.broad !== false;
   }
@@ -1591,12 +1588,6 @@ const collHvl = (wMm, wHvl) => wMm > 0 && wHvl > 0 ? wMm / wHvl : 0;   // the co
 function barrier({ g, ci, pbHvl, feHvl, pbMm, feMm, collHvl, limit }) {
   const d1 = g * ci, hvls = pbMm / pbHvl + feMm / feHvl + collHvl, s1 = d1 * Math.pow(0.5, hvls), lim = limit / R_MSV;
   return { d1, hvls, s1, lim, dist: Math.sqrt(s1 / lim), bare: Math.sqrt(d1 / lim) };
-}
-/* the lead it takes for a barrier at room metres: the HVLs from the dose rate there down to the limit, less steel and collimator, in whole sheets */
-function layersFor({ g, ci, pbHvl, feHvl, feMm, collHvl, limit, room, layerMm }) {
-  const lim = limit / R_MSV, at = g * ci / (room * room), need = Math.max(0, Math.log2(at / lim)), other = feMm / feHvl + collHvl;
-  const pbMm = Math.max(0, need - other) * pbHvl;
-  return { at, lim, need, other, pbMm, layers: Math.max(0, Math.ceil(pbMm / layerMm - 1e-9)) };
 }
 /* density correction, the field rule of thumb: the new time is the old time × density wanted ÷ density got */
 const densSec = (oldSec, got, want) => oldSec * want / got;
@@ -1806,12 +1797,9 @@ const mTxt = m => `${sig(m)} m (${Math.round(m * 3.2808)} ft)`;
 function renderCalc(full) {
   const k = DB.ui.calc, st = DB.settings, src = calcSrc(), p = st.iso[src.iso], lay = st.barrier.layer, lim = st.barrier.uSv / 1000;
   const wMm = st.barrier.collW, coll = k.collOn ? collHvl(wMm, p.w) : 0, pb = k.broad ? p.leadb : p.lead, per = Math.pow(2, lay / pb), hvlName = k.broad ? 'HVL in lead, broad beam' : 'HVL in lead';
-  document.querySelectorAll('[data-cmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cmode === k.mode));
   document.querySelectorAll('[data-ccoll]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.ccoll === '1') === k.collOn));
   document.querySelectorAll('[data-cbeam]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.cbeam === '1') === k.broad));
-  $('bc-lead-f').hidden = k.mode !== 'dist';
-  $('bc-room-f').hidden = k.mode !== 'room';
-  if (full) { $('bc-iso').value = src.iso; setVal('bc-ci', src.ci ? nf(src.ci, 1) : ''); setVal('bc-steel', k.steel ? nf(k.steel, 1) : ''); setVal('bc-room', k.room ? nf(k.room, 1) : ''); }
+  if (full) { $('bc-iso').value = src.iso; setVal('bc-ci', src.ci ? nf(src.ci, 1) : ''); setVal('bc-steel', k.steel ? nf(k.steel, 1) : ''); }
   $('bc-cinote').innerHTML = src.typed ? (src.camCi ? `Typed. <button type="button" class="linkb" data-cuse="1">Use ${esc(camName(src.cam))}: ${nf(src.camCi, 1)} Ci today</button>` : 'Typed.')
     : src.cam ? `${esc(camName(src.cam))}, today.` : `No ${ISOS[src.iso]} camera saved: type the curies.`;
   $('bc-lead').textContent = k.layers;
@@ -1821,37 +1809,23 @@ function renderCalc(full) {
   $('bc-beamnote').textContent = k.broad ? 'Draped blankets let scatter back in. Use this one.' : 'The best case. Real draped blankets won\'t get there.';
   $('bc-lim').innerHTML = `Set the rope with your survey meter. Barrier ${nf(st.barrier.uSv, 2)} µSv/h (${nf(st.barrier.uSv / 10, 3)} mR/h). ${ISOS[src.iso]}: output for barriers ${nf(p.bg, 3)} R/h per Ci at 1 m, ${hvlName} ${nf(pb, 3)} mm. All in <button type="button" class="linkb" data-open="prefs">Settings</button>.`;
   const rows = [], out = (lbl, big, sub) => { $('bc-lbl').textContent = lbl; $('bc-big').textContent = big; $('bc-sub').textContent = sub; $('bc-work').innerHTML = fxRows(rows); };
-  if (!(src.ci > 0)) return out(k.mode === 'room' ? 'Lead' : 'Barrier', '—', 'Put in the curies');
+  if (!(src.ci > 0)) return out('Barrier', '—', 'Put in the curies');
   const d1 = p.bg * src.ci, base = { g: p.bg, ci: src.ci, pbHvl: pb, feHvl: p.hvl, feMm: k.steel, collHvl: coll, limit: lim }, uLim = nf(st.barrier.uSv, 2);
   rows.push(['Dose = output × Ci, at 1 m', `${nf(p.bg, 3)} R/h × ${nf(src.ci, 1)} = ${rhTxt(d1)} = ${usvTxt(USV(d1))} µSv/h`]);
-  if (k.mode === 'dist') {
-    const r = barrier({ ...base, pbMm: k.layers * lay }), f = [], n = [];
-    if (k.layers || !(k.steel > 0 || coll)) { f.push(`lead ÷ ${hvlName}`); n.push(`${nf(k.layers * lay, 2)} ÷ ${nf(pb, 3)}`); }
-    if (k.steel > 0) { f.push('steel ÷ HVL in steel'); n.push(`${nf(k.steel, 1)} ÷ ${nf(p.hvl, 2)}`); }
-    if (coll) { f.push('tungsten ÷ HVL in tungsten'); n.push(`${nf(wMm, 2)} ÷ ${nf(p.w, 2)}`); }
-    rows.push([`HVLs = ${f.join(' + ')}`, `${n.join(' + ')} = ${nf(r.hvls, 2)}`],
-      ['Shielded = dose ÷ 2^HVLs', `${usvTxt(USV(d1))} ÷ ${usvTxt(Math.pow(2, r.hvls))} = ${usvTxt(USV(r.s1))} µSv/h at 1 m`],
-      ['Barrier = √(shielded ÷ barrier dose rate)', `√(${usvTxt(USV(r.s1))} ÷ ${uLim}) = ${mTxt(r.dist)}`]);
-    const beam = coll ? barrier({ ...base, pbMm: k.layers * lay, collHvl: 0 }) : null;
-    return out(coll ? 'Barrier, back and sides' : 'Barrier', r.dist < 0.1 ? 'Under 0.1 m' : `${sig(r.dist)} m`, (r.dist < 1 ? 'Under 1 m: arithmetic only, survey it' : `${Math.round(r.dist * 3.2808)} ft`) + (beam ? ` · in the beam ${sig(beam.dist)} m` : r.hvls > 0 ? ` · no shielding ${sig(r.bare)} m` : ''));
-  }
-  if (!(k.room > 0)) return out('Lead', '—', 'Put in the room you have for the barrier');
-  const r = layersFor({ ...base, room: k.room, layerMm: lay }), w = barrier({ ...base, pbMm: r.layers * lay });
-  rows.push([`Dose at ${nf(k.room, 1)} m = dose ÷ distance²`, `${usvTxt(USV(d1))} ÷ ${nf(k.room, 1)}² = ${usvTxt(USV(r.at))} µSv/h`],
-    ['HVLs needed = log₂(dose there ÷ barrier dose rate)', r.need > 0 ? `log₂(${usvTxt(USV(r.at))} ÷ ${uLim}) = ${nf(r.need, 2)}` : 'None: it is under the barrier dose rate there']);
-  if (r.need > 0) {
-    rows.push(r.other > 0 ? [`Lead = (HVLs needed − steel and collimator) × ${hvlName}`, `(${nf(r.need, 2)} − ${nf(r.other, 2)}) × ${nf(pb, 3)} = ${nf(r.pbMm, 1)} mm`]
-      : [`Lead = HVLs needed × ${hvlName}`, `${nf(r.need, 2)} × ${nf(pb, 3)} = ${nf(r.pbMm, 1)} mm`]);
-    rows.push([`Sheets = lead ÷ ${nf(lay, 2)} mm, up to a whole sheet`, `${nf(r.pbMm, 1)} ÷ ${nf(lay, 2)} = ${nf(r.pbMm / lay, 2)} → ${r.layers}`],
-      [`Barrier with ${r.layers} ${r.layers === 1 ? 'sheet' : 'sheets'}`, mTxt(w.dist)]);
-  }
-  return out(coll ? 'Lead, back and sides' : 'Lead', `${r.layers} ${r.layers === 1 ? 'sheet' : 'sheets'}`, r.layers ? `${nf(r.layers * lay, 2)} mm of lead · barrier at ${sig(w.dist)} m` : `No lead needed · barrier at ${sig(w.dist)} m`);
+  const r = barrier({ ...base, pbMm: k.layers * lay }), f = [], n = [];
+  if (k.layers || !(k.steel > 0 || coll)) { f.push(`lead ÷ ${hvlName}`); n.push(`${nf(k.layers * lay, 2)} ÷ ${nf(pb, 3)}`); }
+  if (k.steel > 0) { f.push('steel ÷ HVL in steel'); n.push(`${nf(k.steel, 1)} ÷ ${nf(p.hvl, 2)}`); }
+  if (coll) { f.push('tungsten ÷ HVL in tungsten'); n.push(`${nf(wMm, 2)} ÷ ${nf(p.w, 2)}`); }
+  rows.push([`HVLs = ${f.join(' + ')}`, `${n.join(' + ')} = ${nf(r.hvls, 2)}`],
+    ['Shielded = dose ÷ 2^HVLs', `${usvTxt(USV(d1))} ÷ ${usvTxt(Math.pow(2, r.hvls))} = ${usvTxt(USV(r.s1))} µSv/h at 1 m`],
+    ['Barrier = √(shielded ÷ barrier dose rate)', `√(${usvTxt(USV(r.s1))} ÷ ${uLim}) = ${mTxt(r.dist)}`]);
+  const beam = coll ? barrier({ ...base, pbMm: k.layers * lay, collHvl: 0 }) : null;
+  return out(coll ? 'Barrier, back and sides' : 'Barrier', r.dist < 0.1 ? 'Under 0.1 m' : `${sig(r.dist)} m`, (r.dist < 1 ? 'Under 1 m: arithmetic only, survey it' : `${Math.round(r.dist * 3.2808)} ft`) + (beam ? ` · in the beam ${sig(beam.dist)} m` : r.hvls > 0 ? ` · no shielding ${sig(r.bare)} m` : ''));
 }
 $('p-calc').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const k = DB.ui.calc, d = b.dataset;
-  if (d.cmode) k.mode = d.cmode;
-  else if (d.ccoll) k.collOn = d.ccoll === '1';
+  if (d.ccoll) k.collOn = d.ccoll === '1';
   else if (d.cbeam) k.broad = d.cbeam === '1';
   else if (d.lead) k.layers = Math.max(0, Math.min(50, k.layers + +d.lead));
   else if (d.cuse) k.ci = null;
@@ -1862,14 +1836,13 @@ $('p-calc').addEventListener('input', e => {
   const el = e.target, k = DB.ui.calc, v = num(el.value);
   if (el.id === 'bc-ci') k.ci = v > 0 ? v : null;
   else if (el.id === 'bc-steel') k.steel = v > 0 && v <= 500 ? v : 0;
-  else if (el.id === 'bc-room') k.room = v > 0 ? v : null;
   else return;
   saveData(); renderCalc();
 });
 $('p-calc').addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'bc-iso') { DB.ui.calc.iso = e.target.value; DB.ui.calc.ci = null; saveData(); renderCalc(true); }
-  else if (id === 'bc-ci' || id === 'bc-steel' || id === 'bc-room') renderCalc(true);   // show the value kept
+  else if (id === 'bc-ci' || id === 'bc-steel') renderCalc(true);   // show the value kept
 });
 
 /* ---------- backup: one file, no account ---------- */
