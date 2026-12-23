@@ -347,7 +347,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="473af74da3">
+<meta name="rt-sniper-version" content="3d8bc74b3e">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -814,7 +814,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <p class="cline">For the barrier and SCAR calculator in the menu. The CNSC wants barriers where the dose rate is over 0.1 mSv/h. The lead and collimator HVLs are under Isotopes.</p>
     <div class="plist" id="pr-bar"></div>
     <h3>Isotopes</h3>
-    <p class="adj-n"><span class="chk">Check with your procedure</span> Textbook values. Se-75 in lead is published at 1 to 2 mm: 2 is the safe side. Put in your tungsten collimator's HVLs for each isotope off its spec sheet.</p>
+    <p class="adj-n"><span class="chk">Check with your procedure</span> Textbook values. Put in your tungsten collimator's HVLs for each isotope off its spec sheet.</p>
     <div class="plist" id="pr-iso"></div>
   </div>
 </section>
@@ -1442,9 +1442,9 @@ const len = (mm, u, more = 0) => nf(fromMm(mm, u), { in: 3, cm: 2, mm: 1 }[u] + 
 const num = t => { const v = parseFloat(String(t ?? '').replace(',', '.')); return isFinite(v) ? v : null; };
 const ISOS = { ir192: 'Ir-192', se75: 'Se-75', co60: 'Co-60' };
 /* textbook starting values, all editable in Settings: output in R·m² per Ci·h, HVL in steel in mm, half-life in days,
-   pb: HVL in lead in mm (published values for Se-75 run 1 to 2 mm: 2 is the safe side, the bigger barrier),
+   pb: HVL in lead in mm (Se-75 1 mm, the value the crew works to),
    cw: the tungsten collimator's HVLs for this isotope, off its spec sheet (0 until it is put in) */
-const ISO_DEF = { ir192: { g: 0.48, hvl: 12.7, half: 73.83, pb: 4.8, cw: 0 }, se75: { g: 0.203, hvl: 8, half: 119.78, pb: 2, cw: 0 }, co60: { g: 1.30, hvl: 21, half: 1925.3, pb: 12.5, cw: 0 } };
+const ISO_DEF = { ir192: { g: 0.48, hvl: 12.7, half: 73.83, pb: 4.8, cw: 0 }, se75: { g: 0.203, hvl: 8, half: 119.78, pb: 1, cw: 0 }, co60: { g: 1.30, hvl: 21, half: 1925.3, pb: 12.5, cw: 0 } };
 const BAR_DEF = { mSv: 0.1, layer: 3 };   // barrier dose rate in mSv/h (CNSC: barriers where it is over 0.1 mSv/h); lead sheet per layer in mm
 const FILM_DEF = { CR: 1.2, D3: 6.5, D4: 4.5, D5: 2.5, D7: 2.0 };   // roentgens the film needs
 const COLL_DEF = 10;                                                 // mm, collimator offset from the technique sheet
