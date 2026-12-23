@@ -157,11 +157,8 @@ body.lock{overflow:hidden}
 #d-cap:empty{display:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px 10px;margin-top:8px}
 .stats div{font-size:12.5px;line-height:1.25;color:var(--muted)} .stats b{display:block;color:var(--ink);font:700 19px/1.2 var(--display)}
-.mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.mode{margin-top:14px;max-width:420px}   /* Shoot it as: a drop-down like the others */
 .mode:empty{display:none}
-.mode span{font:700 17px var(--display);margin-right:4px;width:100%}
-.mode button{min-height:48px;border:2px solid var(--ink);background:var(--panel);border-radius:8px;padding:0 14px;font:700 17px var(--display)}
-.mode button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .ring svg{width:100%;height:auto;display:block;max-width:290px;margin:0 auto}
 .ring p{margin:8px 0 0;font-size:15.5px;text-align:center}
@@ -315,7 +312,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="2a25ab6f8a">
+<meta name="rt-sniper-version" content="aba2e3bde7">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -362,7 +359,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <div>
       <h2 id="d-title"></h2>
       <div class="stats" id="d-stats"></div>
-      <div class="mode" id="d-mode"></div>
+      <div class="mode f" id="d-mode"></div>
     </div>
     <div class="shotpick" id="shotpick" role="group" aria-label="Pick a shot"></div>
     <div class="ring">
@@ -1192,8 +1189,8 @@ function renderContact(t) {
   const ex = exposuresOf(t), s = ex[shot], md = modeOf(t), grouped = !!md;
   const pills = q => q.marks.map(v => `<span class="pill">${fmt(v)}</span>`).join(' → ');
   $('d-mode').innerHTML = modesOf(t).length
-    ? `<span>Shoot it as</span><button type="button" data-multi="0" aria-pressed="${!md}">${t.N} shots, 1 film each</button>` +
-      modesOf(t).map(([n, m]) => `<button type="button" data-multi="${n}" aria-pressed="${!!md && md[0] === n}">${n} shots, ${m} films each</button>`).join('')
+    ? `<label for="d-multi">Shoot it as</label><select id="d-multi"><option value="0"${md ? '' : ' selected'}>${t.N} shots, 1 film each</option>` +
+      modesOf(t).map(([n, m]) => `<option value="${n}"${md && md[0] === n ? ' selected' : ''}>${n} shots, ${m} films each</option>`).join('') + '</select>'
     : '';
   $('d-cap').innerHTML = '';   // the shot table says it
   $('d-legend').innerHTML = `<span><span class="pill" style="font-size:12px">12</span> coverage marker</span><span><i></i>film</span><span><span class="dot"></span> source</span>`;
@@ -1260,7 +1257,7 @@ function render() {
   const b = e.target.closest('[data-shot]');
   if (b) { shot = +b.dataset.shot; render(); const n = $(id).querySelector(`[data-shot="${shot}"]`); if (n) n.focus(); }
 }));
-$('d-mode').addEventListener('click', e => { const b = e.target.closest('[data-multi]'); if (b) { S.multi = +b.dataset.multi; shot = 0; update(); } });
+$('d-mode').addEventListener('change', e => { if (e.target.id === 'd-multi') { S.multi = +e.target.value; shot = 0; update(); $('d-multi')?.focus(); } });
 
 /* ---------- whole set ---------- */
 function buildSet() {
