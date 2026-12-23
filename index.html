@@ -278,8 +278,12 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 .stabs button{flex:1 1 0;min-height:48px;border:0;background:none;color:var(--muted);font:700 18px var(--display);padding:0 4px;white-space:nowrap}
 .stabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--brand)}
 .stp{display:flex;flex-direction:column;gap:14px}
-.ugrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
-.ugv{font:700 24px/1.2 var(--display)}
+.geo5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.geo5 div{display:flex;flex-direction:column;gap:1px}
+.geo5 span{font:600 12.5px/1.2 var(--display);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geo5 b{font:700 18px/1.2 var(--display);white-space:nowrap}
+.geo5 .ug{border-left:3px solid var(--cov);padding-left:6px}
+#g-work:empty{display:none}
 .card .linkb,.form .linkb{align-self:flex-start;margin-top:0}
 .warnline{border-left:4px solid var(--src);padding:4px 9px;background:var(--chip);border-radius:6px;font-size:15px}
 </style>
@@ -291,7 +295,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="7d67f6a650">
+<meta name="rt-sniper-version" content="b1162ffe3e">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -394,15 +398,14 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="f"><label for="s-iso">Isotope</label><select id="s-iso"><option value="ir192">Ir-192</option><option value="se75">Se-75</option><option value="co60">Co-60</option></select></div>
       <div class="f"><label for="s-ci">Ci today</label><input class="in" id="s-ci" inputmode="decimal" autocomplete="off"></div>
     </div>
-    <hr class="msep">
-    <div class="ugrow">
-      <div class="f"><label for="g-f" id="g-f-l">F</label><input class="in" id="g-f" inputmode="decimal" autocomplete="off"></div>
-      <div class="f"><label for="g-ofd" id="g-ofd-l">OFD</label><input class="in" id="g-ofd" inputmode="decimal" autocomplete="off"></div>
-      <div class="f"><span class="lb">Source to object (SOD)</span><p class="ugv" id="g-sod"></p></div>
-      <div class="f"><span class="lb">Ug</span><p class="ugv" id="g-ug"></p></div>
+    <div class="geo5">
+      <div><span id="g-f-l">F</span><b id="g-f"></b></div>
+      <div><span id="g-r-l">Reinf</span><b id="g-r"></b></div>
+      <div><span id="g-ofd-l">OFD</span><b id="g-ofd"></b></div>
+      <div><span id="g-sod-l">SOD</span><b id="g-sod"></b></div>
+      <div class="ug"><span>Ug mm</span><b id="g-ug"></b></div>
     </div>
     <p class="cline" id="g-work"></p>
-    <button type="button" class="linkb" id="g-oauto" hidden>Use auto OFD</button>
   </section>
   <section class="card" id="c-time" aria-label="Shot time">
     <div class="out"><p class="lbl">Shot time</p><p class="big" id="s-time"></p><p class="cline" id="s-work"></p></div>
@@ -1283,7 +1286,7 @@ function freshData() {
     settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinf: { ...REINF_DEF }, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
     cameras: [],
     shots: [],
-    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, panoramic: false, thick: null, ofd: null, f: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, bar: true, sub: 'time', lastBackup: null }
+    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, panoramic: false, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, bar: true, sub: 'time', lastBackup: null }
   };
 }
 function cleanCam(c) {
@@ -1314,7 +1317,7 @@ function cleanData(o) {
   if (TABS.includes(u.tab)) du.tab = u.tab;
   if (typeof u.camId === 'string' && d.cameras.some(c => c.id === u.camId)) du.camId = u.camId;
   if (FILM_DEF[u.film]) du.film = u.film;
-  ['sfd', 'thick', 'ofd', 'f'].forEach(k => { du[k] = posOr(u[k]); });
+  ['sfd', 'thick'].forEach(k => { du[k] = posOr(u[k]); });
   du.panoramic = u.panoramic === true;
   if (u.noCam && ISOS[u.noCam.iso]) du.noCam.iso = u.noCam.iso;
   if (u.noCam) du.noCam.ci = posOr(u.noCam.ci);
@@ -1605,7 +1608,7 @@ function thickNow() {
 function geoNow() {
   const P = pipeNow(), ui = DB.ui, how = ui.panoramic ? 'panoramic' : cur.kind === 'abc' ? 'superimposed' : 'contact';
   const auto = autoGeo(how, P.odMm, autoThick(P.wmm, P.odIn, true, DB.settings.reinf).mm);
-  return { how, auto, sfd: ui.sfd || auto.sfd, ofd: ui.ofd || auto.ofd };
+  return { how, auto, sfd: ui.sfd || auto.sfd, ofd: auto.ofd };
 }
 /* Shots has three tabs of its own: Shot time (with Ug and Decay), Density and Scale */
 function showSub() {
@@ -1687,32 +1690,18 @@ function renderDens() {
     : `${fmtTime(old)}${k.old ? '' : ' (Shot time tab)'} × ${nf(k.want, 2)} ÷ ${nf(k.got, 2)} · ${pct ? Math.abs(pct) + (pct > 0 ? '% more time' : '% less time') : 'same time'}`;
 }
 $('dn-oauto').addEventListener('click', () => { DB.ui.dens.old = null; saveData(); renderShots(); });
+/* the camera card's numbers: F from the camera, reinforcement and OFD from the pipe and set-up, SOD = SFD − OFD, Ug = F × OFD ÷ SOD */
 function renderUg(src) {
-  const u = DB.settings.units, ui = DB.ui, f = ui.f || (src.cam && src.cam.diag) || null, geo = geoNow(), sfd = geo.sfd, ofd = geo.ofd;
-  $('g-f-l').textContent = `F (${u.diag})`;
-  setVal('g-f', lenVal(f, u.diag));
-  $('g-ofd-l').textContent = `OFD (${u.ofd})`;
-  setVal('g-ofd', lenVal(ofd, u.ofd));
-  const oTxt = ui.ofd ? `OFD typed, auto is ${len(geo.auto.ofd, u.ofd)} ${u.ofd}`
-    : `OFD = ${geo.how === 'superimposed' ? 'OD, both walls read' : 'film-side wall + reinforcement'}`;
-  $('g-oauto').hidden = !ui.ofd;
-  const miss = [];
-  if (!f) miss.push(src.cam ? 'F (or the capsule diagonal on the Cameras tab)' : 'F');
-  if (!ofd) miss.push('OFD');
-  if (!sfd) miss.push('SFD');
-  let ug = NaN, why;
-  if (miss.length) why = needs(miss);
-  else if (ofd >= sfd) why = 'OFD must be smaller than SFD.';
-  else {
-    ug = ugMm(f, ofd, sfd);
-    why = `Ug = F × OFD ÷ SOD = ${len(f, 'mm', 1)} × ${len(ofd, 'mm', 1)} ÷ ${len(sfd - ofd, 'mm', 1)} mm (${(ug / 25.4).toFixed(3)} in)`;
-  }
-  $('g-ug').textContent = isNum(ug) ? ug.toFixed(2) + ' mm' : '—';
-  /* SOD, source to object = SFD − OFD: the D in Ug = F × d ÷ D */
-  $('g-sod').textContent = sfd && ofd && sfd > ofd ? `${len(sfd - ofd, u.sfd)} ${u.sfd}` : '—';
-  $('g-work').textContent = `${why} · ${oTxt}`;
+  const u = DB.settings.units, f = (src.cam && src.cam.diag) || null, geo = geoNow(), sfd = geo.sfd, ofd = geo.ofd, a = thickNow().auto;
+  const sod = sfd && ofd && sfd > ofd ? sfd - ofd : null, ug = f && sod ? ugMm(f, ofd, sfd) : NaN, v = (mm, unit) => isPos(mm) ? len(mm, unit) : '—';
+  $('g-f-l').textContent = `F ${u.diag}`; $('g-f').textContent = v(f, u.diag);
+  $('g-r-l').textContent = `Reinf ${u.thick}`; $('g-r').textContent = len(a.reinf, u.thick);
+  $('g-ofd-l').textContent = `OFD ${u.ofd}`; $('g-ofd').textContent = v(ofd, u.ofd);
+  $('g-sod-l').textContent = `SOD ${u.ofd}`; $('g-sod').textContent = v(sod, u.ofd);
+  $('g-ug').textContent = isNum(ug) ? ug.toFixed(2) : '—';
+  $('g-work').textContent = !f ? (src.cam ? 'Add the capsule diagonal on the Cameras tab to get Ug.' : 'Pick a camera to get Ug.')
+    : !sfd ? 'Type the SFD below to get Ug.' : !sod ? 'The SFD must be more than the OFD.' : '';
 }
-$('g-oauto').addEventListener('click', () => { DB.ui.ofd = null; saveData(); renderShots(); });
 $('s-sauto').addEventListener('click', () => { DB.ui.sfd = null; saveData(); renderShots(); });
 function renderScale(src) {
   const u = DB.settings.units, k = DB.ui.scale, films = DB.settings.films;
@@ -1756,8 +1745,6 @@ $('v-shots').addEventListener('input', e => {
     case 'k-nci': ui.scale.nci = pos; break;
     case 'k-osfd': case 'k-nsfd': ui.scale[el.id.slice(2)] = pos ? toMm(pos, u.sfd) : null; break;
     case 'k-ot': case 'k-nt': ui.scale[el.id.slice(2)] = pos ? toMm(pos, u.thick) : null; break;
-    case 'g-f': ui.f = pos ? toMm(pos, u.diag) : null; break;
-    case 'g-ofd': ui.ofd = pos ? toMm(pos, u.ofd) : null; break;
     case 'dn-old': ui.dens.old = parseTime(el.value) || null; break;
     case 'dn-got': case 'dn-want': ui.dens[el.id.slice(3)] = pos; break;
     default: return;
@@ -1767,7 +1754,7 @@ $('v-shots').addEventListener('input', e => {
 $('v-shots').addEventListener('change', e => {
   const el = e.target, ui = DB.ui;
   switch (el.id) {
-    case 's-cam': ui.camId = el.value || null; delete ui.scale.nci; ui.f = null; break;   // Scale and Ug start again from the new camera
+    case 's-cam': ui.camId = el.value || null; delete ui.scale.nci; break;   // Scale starts again from the new camera's Ci
     case 's-iso': ui.noCam.iso = el.value; break;
     case 's-film': ui.film = el.value; break;
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
@@ -1780,10 +1767,10 @@ $('s-tauto').addEventListener('click', () => { DB.ui.thick = null; saveData(); r
 document.querySelectorAll('[data-pano]').forEach(b => b.addEventListener('click', () => {
   const p = b.dataset.pano === '1';
   if (DB.ui.panoramic === p) return;
-  DB.ui.panoramic = p; DB.ui.thick = DB.ui.sfd = DB.ui.ofd = null;
+  DB.ui.panoramic = p; DB.ui.thick = DB.ui.sfd = null;
   saveData(); renderShots();
 }));
-function newPipe() { DB.ui.thick = DB.ui.sfd = DB.ui.ofd = null; saveData(); if (curTab === 'shots') renderShots(); }
+function newPipe() { DB.ui.thick = DB.ui.sfd = null; saveData(); if (curTab === 'shots') renderShots(); }
 $('s-save').addEventListener('click', () => {
   if (!lastShot) return;
   const x = lastShot, rec = makeShot(newId(), new Date().toISOString(), x.src, x.film, x.ff, x.th, x.sfdMm, x.sec);
