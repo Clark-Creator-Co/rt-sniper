@@ -297,7 +297,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="e6d1db44ba">
+<meta name="rt-sniper-version" content="27e12b30d6">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -452,7 +452,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="f"><label for="ch-dev">Dev time</label><input class="in" id="ch-dev" autocomplete="off" placeholder="m:ss"></div>
       <div class="f"><label for="ch-then">Temp °F</label><input class="in" id="ch-then" inputmode="decimal" autocomplete="off"></div>
     </div>
-    <p class="cline">Chart: CAN-RT-14P001 development guide, 62 to 84°F. Rule of thumb: density goes with dev time. To fix a bad exposure, use Corrected time above, not dev time.</p>
+    <p class="cline">Chart: CAN-RT-14P001 development guide, 62 to 84°F. Never under 3:00. Rule of thumb: density goes with dev time. To fix a bad exposure, use Corrected time above, not dev time.</p>
   </section>
   </div>
   <div class="stp" id="sp-scale" role="tabpanel" aria-labelledby="st-scale" hidden>
@@ -1391,6 +1391,8 @@ function devChart(f) {
   }
   return null;
 }
+const MIN_DEV = 180;   // seconds: never develop under 3:00
+const devTime = sec => Math.max(MIN_DEV, Math.round(sec / 5) * 5);   // to the nearest 5 s, and never under 3:00
 const agitateSec = f => f > 80 ? 15 : f >= 72 ? 30 : 60;   // the chart: over 80°F every 15 s, 72 to 80°F every 30 s, under 72°F every 60 s
 /* the test shot's dev time as a share of the chart time then, scaled by density wanted ÷ density got (a rule of thumb),
    applied to the chart time now. far: under half or over double the chart time, which points at the exposure */
@@ -1811,14 +1813,18 @@ function renderChem() {
   if (!k.want) miss.push('density you want');
   const r = miss.length ? null : devSuggest(k.dev, then, k.got, k.want, k.now);
   if (!r) {   // the chart time alone, until the test shot is in
-    $('ch-lbl').textContent = 'Chart dev time'; $('ch-time').textContent = fmtTime(chart);
-    $('ch-work').textContent = `${deg(k.now)} · ${agit}. ` + (miss.length ? needs(miss) : off(then));
+    const low = chart < MIN_DEV;   // 76°F and up: the chart is under 3:00
+    $('ch-lbl').textContent = low ? 'Dev time' : 'Chart dev time'; $('ch-time').textContent = fmtTime(Math.max(MIN_DEV, chart));
+    $('ch-work').textContent = `${deg(k.now)} · ${low ? `chart ${fmtTime(chart)}, 3:00 is the least · ` : ''}${agit}. ` + (miss.length ? needs(miss) : off(then));
     return;
   }
   const pc = v => Math.round(v * 100) + '%';
-  $('ch-lbl').textContent = 'New dev time'; $('ch-time').textContent = fmtTime(Math.round(r.sec / 5) * 5);
+  const worked = Math.round(r.sec / 5) * 5, short = worked < MIN_DEV;
+  $('ch-lbl').textContent = 'New dev time'; $('ch-time').textContent = fmtTime(devTime(r.sec));
+  // under 3:00: dev 3:00, and by the same rule the film comes out darker, so the exposure comes down to match
+  const shortTxt = `. Worked out ${fmtTime(worked)}, but 3:00 is the least: expect about ${(k.want * MIN_DEV / r.sec).toFixed(1)}, so cut the exposure about ${Math.round((1 - r.sec / MIN_DEV) * 100)}% (Corrected time above).`;
   $('ch-work').textContent = `Test ${fmtTime(k.dev)} at ${deg(then)} = ${pc(r.testPct)} of chart · × ${nf(k.want, 2)} ÷ ${nf(k.got, 2)} = ${pc(r.newPct)} of ${fmtTime(chart)} at ${deg(k.now)} · ${agit}` +
-    (r.far ? (r.newPct > 2 ? '. Over double the chart time: check the exposure.' : '. Under half the chart time: check the exposure.') : '');
+    (short ? shortTxt : r.far ? (r.newPct > 2 ? '. Over double the chart time: check the exposure.' : '. Under half the chart time: check the exposure.') : '');
 }
 /* the camera card's numbers: F from the camera, reinforcement and OFD from the pipe and set-up, SOD = SFD − OFD, Ug = F × OFD ÷ SOD */
 function renderUg(src) {
