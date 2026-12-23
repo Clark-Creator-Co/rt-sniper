@@ -307,7 +307,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="89f9a22bb7">
+<meta name="rt-sniper-version" content="1118d3a26e">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -1446,10 +1446,10 @@ const techOf = (tech, kind) => TECHS[tech] ? tech : kind === 'abc' ? 't7' : 't4'
 const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 't7') : (tech === 't6' || tech === 't7' ? 't4' : tech);
 /* SFD and OFD as on the technique sheet. r = reinforcement (cap + root), c = collimator offset.
    Contact: the source sits in the collimator on the weld cap, SOD = c + cap + OD − wall − root and OFD = root + wall + cap, so SFD = OD + c + r.
-   Panoramic: the source is centred, SOD = ID ÷ 2 − root, so SFD = OD ÷ 2 + cap.
+   Panoramic: the source is centred and the SFD takes the full reinforcement, as the thickness does (the user's call), so SFD = OD ÷ 2 + r.
    Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + root. Tech 5 (source off cap) sets up the same as Tech 4. Tech 2, 3, 6 and 7 have no set SFD: it is typed */
 const autoGeo = (tech, odMm, wallMm, r, c) => ({
-  sfd: tech === 't4' || tech === 't5' ? odMm + c + r : tech === 't1' ? odMm / 2 + r / 2 : tech === 'gap' ? GAP_SFD : null,
+  sfd: tech === 't4' || tech === 't5' ? odMm + c + r : tech === 't1' ? odMm / 2 + r : tech === 'gap' ? GAP_SFD : null,
   ofd: TECHS[tech].both ? odMm + r : wallMm + r
 });
 function fmtTime(sec) {
@@ -1788,7 +1788,7 @@ function renderShots() {
   const sm = v => `${len(v, u.ofd)} ${u.ofd}`, sv = v => `${len(v, u.sfd)} ${u.sfd}`, tv = v => `${len(v, u.thick)} ${u.thick}`;
   const od = `${sm(geo.od)} OD`;   // the pipe's own OD, in the same unit as what is added to it
   const how = { t4: ui.coll ? `= ${od} + ${sm(DB.settings.coll)} collimator + ${sm(geo.r)} ${a.what}` : `= ${od} + ${sm(geo.r)} ${a.what}, no collimator`,
-    t1: `= ${od} ÷ 2 + ${sm(geo.r / 2)} cap`, gap: 'for a gap shot' }[geo.tech === 't5' ? 't4' : geo.tech];
+    t1: `= ${od} ÷ 2 + ${sm(geo.r)} ${a.what}`, gap: 'for a gap shot' }[geo.tech === 't5' ? 't4' : geo.tech];
   // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
   const dw = geo.tech !== 't6' && geo.tech !== 't7' ? '' : geo.od > 88.9 + 1e-6 ? 'Tech 6 and 7 are for 3.5 in OD and under'
     : `the sheet wants an SOD of at least 10 × ${od} = ${sv(10 * geo.od)}`;
