@@ -278,13 +278,9 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 .stabs button{flex:1 1 0;min-height:48px;border:0;background:none;color:var(--muted);font:700 18px var(--display);padding:0 4px;white-space:nowrap}
 .stabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--brand)}
 .stp{display:flex;flex-direction:column;gap:14px}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:8px 30px 8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);text-align:left}
-.tile::after{content:"";position:absolute;right:13px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg)}
-.tile[aria-expanded="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.tile[aria-expanded="true"]::after{margin-top:-2px;transform:rotate(-135deg)}
-.tn{font:700 13px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.tv{font:700 19px/1.15 var(--display)}
+.ugrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.ugv{font:700 24px/1.2 var(--display)}
+.card .linkb,.form .linkb{align-self:flex-start;margin-top:0}
 .warnline{border-left:4px solid var(--src);padding:4px 9px;background:var(--chip);border-radius:6px;font-size:15px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -295,7 +291,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="d82372a7f1">
+<meta name="rt-sniper-version" content="7d67f6a650">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -388,7 +384,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <div id="v-shots" class="view" hidden><div class="wrap vpad">
   <div class="stabs" role="tablist" aria-label="Shot tools"><button type="button" role="tab" id="st-time" data-sub="time" aria-controls="sp-time">Shot time</button><button type="button" role="tab" id="st-dens" data-sub="dens" aria-controls="sp-dens">Density</button><button type="button" role="tab" id="st-scale" data-sub="scale" aria-controls="sp-scale">Scale</button></div>
   <div class="stp" id="sp-time" role="tabpanel" aria-labelledby="st-time">
-  <div class="card">
+  <section class="card" id="c-cam" aria-label="Camera and Ug">
     <div class="camrow">
       <div class="cr-t"><span class="cr-n" id="s-camname"></span><span class="cline" id="s-camline"></span></div>
       <span class="chev" aria-hidden="true"></span>
@@ -398,7 +394,16 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="f"><label for="s-iso">Isotope</label><select id="s-iso"><option value="ir192">Ir-192</option><option value="se75">Se-75</option><option value="co60">Co-60</option></select></div>
       <div class="f"><label for="s-ci">Ci today</label><input class="in" id="s-ci" inputmode="decimal" autocomplete="off"></div>
     </div>
-  </div>
+    <hr class="msep">
+    <div class="ugrow">
+      <div class="f"><label for="g-f" id="g-f-l">F</label><input class="in" id="g-f" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="g-ofd" id="g-ofd-l">OFD</label><input class="in" id="g-ofd" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><span class="lb">Source to object (SOD)</span><p class="ugv" id="g-sod"></p></div>
+      <div class="f"><span class="lb">Ug</span><p class="ugv" id="g-ug"></p></div>
+    </div>
+    <p class="cline" id="g-work"></p>
+    <button type="button" class="linkb" id="g-oauto" hidden>Use auto OFD</button>
+  </section>
   <section class="card" id="c-time" aria-label="Shot time">
     <div class="out"><p class="lbl">Shot time</p><p class="big" id="s-time"></p><p class="cline" id="s-work"></p></div>
     <div class="seg" role="group" aria-label="Set-up"><button type="button" data-pano="0" id="s-how0">Contact</button><button type="button" data-pano="1">Panoramic</button></div>
@@ -413,31 +418,6 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <p class="cline" id="s-geo"></p>
     <button type="button" class="tool wide main" id="s-save">Save shot</button>
     <p class="msg" id="s-msg" role="status"></p>
-  </section>
-  <div class="duo">
-    <button type="button" class="tile" data-tool="c-ug" aria-expanded="false" aria-controls="c-ug"><span class="tn">Ug</span><span class="tv" id="g-ug"></span></button>
-    <button type="button" class="tile" data-tool="c-decay" aria-expanded="false" aria-controls="c-decay"><span class="tn">Decay</span><span class="tv" id="y-today"></span></button>
-  </div>
-  <section class="card" id="c-ug" aria-label="Ug" hidden>
-      <div class="row3">
-        <div class="f"><label for="g-f" id="g-f-l">F</label><input class="in" id="g-f" inputmode="decimal" autocomplete="off"></div>
-        <div class="f"><label for="g-ofd" id="g-ofd-l">OFD</label><input class="in" id="g-ofd" inputmode="decimal" autocomplete="off"></div>
-        <div class="f"><label for="g-sfd" id="g-sfd-l">SFD</label><input class="in" id="g-sfd" inputmode="decimal" autocomplete="off"></div>
-      </div>
-      <p class="cline" id="g-owork"></p>
-      <button type="button" class="linkb" id="g-oauto" hidden>Use auto OFD</button>
-      <p class="cline" id="g-work"></p>
-  </section>
-  <section class="card" id="c-decay" aria-label="Decay" hidden>
-      <p class="cline" id="y-none" hidden>Pick a camera to see decay.</p>
-      <div class="form" id="y-body">
-        <div class="row2">
-          <div class="f"><label for="y-date">Ci on</label><input class="in" id="y-date" type="date"></div>
-          <p class="yci" id="y-ci"></p>
-        </div>
-        <button type="button" class="linkb" id="y-tb" aria-expanded="false" aria-controls="y-tbl">Show table</button>
-        <div class="tw" id="y-tbl" hidden></div>
-      </div>
   </section>
   </div>
   <div class="stp" id="sp-dens" role="tabpanel" aria-labelledby="st-dens" hidden>
@@ -491,6 +471,12 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="f"><label for="c-diag" id="c-diag-l">Capsule diagonal</label><input class="in" id="c-diag" inputmode="decimal" autocomplete="off"></div>
       <p class="yci" id="c-today"></p>
     </div>
+    <div class="row2">
+      <div class="f"><label for="y-date">Ci on</label><input class="in" id="y-date" type="date"></div>
+      <p class="yci" id="y-ci"></p>
+    </div>
+    <button type="button" class="linkb" id="y-tb" aria-expanded="false" aria-controls="y-tbl">Show decay table</button>
+    <div class="tw" id="y-tbl" hidden></div>
     <p class="msg" id="cam-msg" role="status"></p>
     <div class="btns"><button type="submit" class="tool">Save</button><button type="button" class="tool" id="cam-cancel">Cancel</button><button type="button" class="tool danger" id="cam-del" hidden>Delete</button></div>
   </form>
@@ -1534,10 +1520,19 @@ function renderCams() {
     `<span class="cd">${ISOS[c.iso]} today${c.capsule ? ' · capsule ' + esc(c.capsule) : ''} · ${nf(c.ci, 2)} Ci on <span class="nw">${esc(c.assay)}</span></span></button>`).join('')
     : '<p class="empty">No cameras yet</p>';
 }
+/* today's Ci, Ci on any date and a 90-day table, worked from what is in the form, so they show before the camera is saved */
+let ytable = false;
 function camToday() {
-  const ci = num($('c-ci').value), d = $('c-assay').value, iso = $('c-iso').value;
-  $('c-today').textContent = ci > 0 && isYmd(d) ? `Today ${ciTxt(ciOn(ci, d, todayYmd(), DB.settings.iso[iso].half))}` : '';
+  const ci = num($('c-ci').value), d = $('c-assay').value, half = DB.settings.iso[$('c-iso').value].half, ok = ci > 0 && isYmd(d), yd = $('y-date').value;
+  $('c-today').textContent = ok ? `Today ${ciTxt(ciOn(ci, d, todayYmd(), half))}` : '';
+  $('y-ci').textContent = ok && isYmd(yd) ? ciTxt(ciOn(ci, d, yd, half)) : '—';
+  $('y-tb').textContent = ytable ? 'Hide decay table' : 'Show decay table';
+  $('y-tb').setAttribute('aria-expanded', ytable);
+  $('y-tbl').hidden = !(ytable && ok);
+  if (ytable && ok) $('y-tbl').innerHTML = '<table><thead><tr><th>Date</th><th>Days from today</th><th>Ci</th></tr></thead><tbody>' +
+    decayRows(ci, d, todayYmd(), half).map(r => `<tr><td>${r.ymd}</td><td>${r.days}</td><td>${r.ci.toFixed(1)}</td></tr>`).join('') + '</tbody></table>';
 }
+$('y-tb').addEventListener('click', () => { ytable = !ytable; camToday(); });
 function openCam(id) {
   const c = DB.cameras.find(x => x.id === id) || null, du = DB.settings.units.diag;
   camEdit = c ? c.id : 'new';
@@ -1554,6 +1549,7 @@ function openCam(id) {
   $('cam-del').hidden = !c;
   $('cam-del').textContent = 'Delete';
   $('cam-msg').textContent = '';
+  $('y-date').value = todayYmd(); ytable = false;
   renderCams(); camToday(); scrollTo(0, 0);
 }
 function closeCam() { camEdit = null; camDel = null; renderCams(); }
@@ -1627,16 +1623,6 @@ document.querySelector('.stabs').addEventListener('keydown', e => {
   const k = SUBS[(SUBS.indexOf(DB.ui.sub) + (e.key === 'ArrowRight' ? 1 : SUBS.length - 1)) % SUBS.length];
   setSub(k); $('st-' + k).focus();
 });
-/* Ug and Decay sit side by side; a tap opens that one's card under the pair, a second tap closes it */
-let openTool = null;
-function showTools() {
-  ['c-ug', 'c-decay'].forEach(id => { $(id).hidden = openTool !== id; });
-  document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-expanded', b.dataset.tool === openTool));
-}
-document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
-  openTool = openTool === b.dataset.tool ? null : b.dataset.tool;
-  showTools();
-}));
 function renderShots() {
   showSub();
   const u = DB.settings.units, ui = DB.ui, src = srcNow();
@@ -1682,7 +1668,7 @@ function renderShots() {
     : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(geo.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
   renderCards(src);
 }
-function renderCards(src) { renderScale(src); renderDecay(src); renderUg(src); renderDens(); showTools(); }
+function renderCards(src) { renderScale(src); renderUg(src); renderDens(); }
 /* the time you shot fills in from the Shot time tab until it is typed over */
 function renderDens() {
   const k = DB.ui.dens, auto = lastShot ? lastShot.sec : null, old = k.old || auto;
@@ -1701,37 +1687,17 @@ function renderDens() {
     : `${fmtTime(old)}${k.old ? '' : ' (Shot time tab)'} × ${nf(k.want, 2)} ÷ ${nf(k.got, 2)} · ${pct ? Math.abs(pct) + (pct > 0 ? '% more time' : '% less time') : 'same time'}`;
 }
 $('dn-oauto').addEventListener('click', () => { DB.ui.dens.old = null; saveData(); renderShots(); });
-let ydate = null, ytable = false;
-function renderDecay(src) {
-  const c = src.cam;
-  $('y-today').textContent = c ? ciTxt(src.ci) + ' today' : 'No camera';
-  $('y-none').hidden = !!c;
-  $('y-body').hidden = !c;
-  if (!c) return;
-  const today = todayYmd();
-  if (!ydate) ydate = today;
-  setVal('y-date', ydate);
-  $('y-ci').textContent = isYmd(ydate) ? ciTxt(ciOn(c.ci, c.assay, ydate, src.half)) : '—';
-  $('y-tb').textContent = ytable ? 'Hide table' : 'Show table';
-  $('y-tb').setAttribute('aria-expanded', ytable);
-  $('y-tbl').hidden = !ytable;
-  if (ytable) $('y-tbl').innerHTML = '<table><thead><tr><th>Date</th><th>Days from today</th><th>Ci</th></tr></thead><tbody>' +
-    decayRows(c.ci, c.assay, today, src.half).map(r => `<tr><td>${r.ymd}</td><td>${r.days}</td><td>${r.ci.toFixed(1)}</td></tr>`).join('') + '</tbody></table>';
-}
 function renderUg(src) {
   const u = DB.settings.units, ui = DB.ui, f = ui.f || (src.cam && src.cam.diag) || null, geo = geoNow(), sfd = geo.sfd, ofd = geo.ofd;
   $('g-f-l').textContent = `F (${u.diag})`;
   setVal('g-f', lenVal(f, u.diag));
   $('g-ofd-l').textContent = `OFD (${u.ofd})`;
   setVal('g-ofd', lenVal(ofd, u.ofd));
-  $('g-sfd-l').textContent = `SFD (${u.sfd})`;
-  setVal('g-sfd', lenVal(sfd, u.sfd));
-  const oAuto = `${geo.how === 'superimposed' ? 'OD' : '1 wall + reinforcement'} = ${len(geo.auto.ofd, u.ofd)} ${u.ofd}`;
-  $('g-owork').textContent = ui.ofd ? `OFD typed in. Auto would be ${oAuto}.`
-    : `OFD: ${oAuto} (${geo.how === 'superimposed' ? 'both walls read' : 'film-side wall'})`;
+  const oTxt = ui.ofd ? `OFD typed, auto is ${len(geo.auto.ofd, u.ofd)} ${u.ofd}`
+    : `OFD = ${geo.how === 'superimposed' ? 'OD, both walls read' : 'film-side wall + reinforcement'}`;
   $('g-oauto').hidden = !ui.ofd;
   const miss = [];
-  if (!f) miss.push('F');
+  if (!f) miss.push(src.cam ? 'F (or the capsule diagonal on the Cameras tab)' : 'F');
   if (!ofd) miss.push('OFD');
   if (!sfd) miss.push('SFD');
   let ug = NaN, why;
@@ -1739,14 +1705,15 @@ function renderUg(src) {
   else if (ofd >= sfd) why = 'OFD must be smaller than SFD.';
   else {
     ug = ugMm(f, ofd, sfd);
-    why = `${(ug / 25.4).toFixed(3)} in · ${len(f, 'mm', 1)} × ${len(ofd, 'mm', 1)} ÷ (${len(sfd, 'mm')} − ${len(ofd, 'mm', 1)}) mm`;
+    why = `Ug = F × OFD ÷ SOD = ${len(f, 'mm', 1)} × ${len(ofd, 'mm', 1)} ÷ ${len(sfd - ofd, 'mm', 1)} mm (${(ug / 25.4).toFixed(3)} in)`;
   }
   $('g-ug').textContent = isNum(ug) ? ug.toFixed(2) + ' mm' : '—';
-  $('g-work').textContent = why;
+  /* SOD, source to object = SFD − OFD: the D in Ug = F × d ÷ D */
+  $('g-sod').textContent = sfd && ofd && sfd > ofd ? `${len(sfd - ofd, u.sfd)} ${u.sfd}` : '—';
+  $('g-work').textContent = `${why} · ${oTxt}`;
 }
 $('g-oauto').addEventListener('click', () => { DB.ui.ofd = null; saveData(); renderShots(); });
 $('s-sauto').addEventListener('click', () => { DB.ui.sfd = null; saveData(); renderShots(); });
-$('y-tb').addEventListener('click', () => { ytable = !ytable; renderShots(); });
 function renderScale(src) {
   const u = DB.settings.units, k = DB.ui.scale, films = DB.settings.films;
   if (!$('k-of').options.length) {
@@ -1782,7 +1749,7 @@ $('v-shots').addEventListener('input', e => {
   switch (el.id) {
     case 's-ci': ui.noCam.ci = pos; break;
     case 's-ff': if (!pos) return; DB.settings.films[ui.film] = pos; break;
-    case 's-sfd': case 'g-sfd': ui.sfd = pos ? toMm(pos, u.sfd) : null; break;
+    case 's-sfd': ui.sfd = pos ? toMm(pos, u.sfd) : null; break;
     case 's-t': ui.thick = pos ? toMm(pos, u.thick) : null; break;
     case 'k-old': ui.scale.old = parseTime(el.value) || null; break;
     case 'k-oci': ui.scale.oci = pos; break;
@@ -1804,7 +1771,6 @@ $('v-shots').addEventListener('change', e => {
     case 's-iso': ui.noCam.iso = el.value; break;
     case 's-film': ui.film = el.value; break;
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
-    case 'y-date': ydate = el.value || null; renderShots(); return;
     default: renderShots(); return;   // a text field was left: show its tidy value
   }
   saveData(); renderShots();
