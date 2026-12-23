@@ -57,8 +57,9 @@ button{cursor:pointer}
 .r1{grid-template-columns:minmax(0,.75fr) minmax(0,.85fr) minmax(0,1.3fr)}
 .r2{grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr)}
 #bar.shots .tonly{display:none}
-#bar.shots .r1{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
-#bar.shots .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+/* Shots: pipe size, schedule and source, on one row */
+#bar.shots .wrap{grid-template-columns:minmax(84px,.62fr) minmax(0,1.6fr) minmax(88px,.8fr);gap:8px}   /* room for "20 in" and "Ir-192" */
+#bar.shots .r1,#bar.shots .r2{display:contents}
 .f label,.f .lb{display:block;font:600 13px/1.25 var(--display);color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .f label b,.f .lb b{color:var(--src);font-weight:700}
 select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px solid var(--ink);border-radius:8px;background-color:var(--panel);padding:0 30px 0 10px;font:600 17px var(--display);text-overflow:ellipsis;
@@ -295,7 +296,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="4b91cc08ef">
+<meta name="rt-sniper-version" content="30dc588849">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -328,7 +329,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <option value="co60">Co-60</option>
       <option value="xray">X-ray</option>
     </select></div>
-    <div class="f"><label for="side">IQI side</label><select id="side">
+    <div class="f tonly"><label for="side">IQI side</label><select id="side">
       <option value="source">Source</option>
       <option value="film">Film</option>
     </select></div>
