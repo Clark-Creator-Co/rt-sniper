@@ -312,7 +312,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="27b9c5f102">
+<meta name="rt-sniper-version" content="b14c6ae785">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -930,23 +930,25 @@ const fxName = f => { const m = /^([A-Za-z]+) = /.exec(f); return m ? `<b class=
 const fxRows = rows => rows.map(([f, n]) => `<div class="fxr"><p class="ff">${fxName(f)}</p><p class="fn">${esc(n)}</p></div>`).join('');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function renderIqi() {
-  const P = pipeNow(), r = calc(S.code, P), C = CODES[S.code];
+  const P = pipeNow(), r = calc(S.code, P), C = CODES[S.code], gap = techNow() === 'gap';   // a gap shot takes no wire
   $('q-pipe').innerHTML = `<b>${esc(cur.name)} · ${esc(schLabel(S.sch))}</b> OD ${pipeU() === 'in' ? P.odIn.toFixed(3) + ' in' : f1(P.odMm) + ' mm'} · wall ${wallTxt(P)}`;
   $('q-code').textContent = `${C.name} · ${r.code === 'b313' ? (S.side === 'film' ? 'film-side wire' : 'source-side wire') : r.code === 'z662' ? (S.src === 'xray' ? 'X-ray' : 'gamma') : 'essential wire'} · ${schLabel(S.sch)} ${wallTxt(P)}`;
-  const nc = !r.wire;
+  if (gap) $('q-code').textContent = `${C.name} · gap shot · no IQI wire needed`;
+  const nc = !r.wire && !gap;
   $('q-iso').textContent = r.iso && !nc ? `ISO ${r.iso.w} – ${r.iso.d} mm max → ASTM wire ${r.wire}` : '';
-  $('q-iso').hidden = !r.iso || nc;
-  $('q-wire').textContent = nc ? '—' : r.wire;
+  $('q-iso').hidden = !r.iso || nc || gap;
+  $('q-wire').textContent = gap ? 'N/A' : nc ? '—' : r.wire;
   $('q-wire').classList.toggle('nc', nc);
-  $('q-spec').textContent = nc ? `Not covered: past the end of ${tableName(r)}.` : `${WIRE[r.wire][pipeU() === 'in' ? 0 : 1]} ${pipeU()}\nSet ${setOf(r.wire)}`;   // size, then the set
+  $('side').disabled = gap;   // no IQI, so no side
+  $('q-spec').textContent = gap ? 'Gap shot' : nc ? `Not covered: past the end of ${tableName(r)}.` : `${WIRE[r.wire][pipeU() === 'in' ? 0 : 1]} ${pipeU()}\nSet ${setOf(r.wire)}`;   // size, then the set
   const tags = [];
   if (r.near) tags.push(`<p class="warn"><b>Near a band edge:</b> ${esc(r.near)}.</p>`);
   if (r.also) tags.push(`<p><b>Also allowed</b> (OD 114.3 mm and under): ISO ${r.also.w}, ${r.also.d} mm max → ASTM ${esc(wFull(r.also.n))}</p>`);
   if (r.code === 'b313' && S.side === 'film') tags.push(`<p class="warn"><b>Lead “F”</b> beside the IQI.</p>`);
   if (r.code === 'b313' && S.side === 'film' && cur.kind === 'abc') tags.push(`<p class="warn"><b>This is a double-wall/double-view shot.</b> B31.3 wants the IQI on the source side.</p>`);
   if (r.code === 'z662' && r.wire >= 7 && r.wire <= 10) tags.push(`<p>ASTM wires 7–10 are about 0.01 mm over the ISO max. Z662 points to ASTM E747 for the equivalent.</p>`);
-  $('q-tags').innerHTML = tags.join('');
-  const wl = r.work.map(([f, n], k) => [f, k === r.work.length - 1 ? `${n} → ${nc ? 'not covered' : (r.code === 'z662' ? 'ASTM wire ' : 'wire ') + r.wire}` : n]);
+  $('q-tags').innerHTML = gap ? '' : tags.join('');
+  const wl = gap ? [] : r.work.map(([f, n], k) => [f, k === r.work.length - 1 ? `${n} → ${nc ? 'not covered' : (r.code === 'z662' ? 'ASTM wire ' : 'wire ') + r.wire}` : n]);
   $('w-iqi').innerHTML = fxRows(wl);
   // adjusters
   $('adj-b314').hidden = S.code !== 'b314';
@@ -1476,13 +1478,13 @@ const camFor = (cams, id, src) => {
 /* the techniques of ASME V Article 2 (CAN-RT-14P001 Appendix 2), plus the socket weld gap shot.
    walls: how many walls the beam goes through for the thickness; both: both walls are read */
 const TECHS = {   // listed in the drop-downs in this order: Tech 1 to 7, then the gap shot
-  t1: { name: 'Panoramic · Tech 1', short: 'Tech 1', walls: 1 },
-  t2: { name: 'SWSI, source off-centre · Tech 2', short: 'Tech 2', walls: 1 },
-  t3: { name: 'SWSI, film inside · Tech 3', short: 'Tech 3', walls: 1 },
-  t4: { name: 'Contact · Tech 4', short: 'Tech 4', walls: 2 },
-  t5: { name: 'Source off cap · Tech 5', short: 'Tech 5', walls: 2 },
-  t6: { name: 'Elliptical · Tech 6', short: 'Tech 6', walls: 2, both: true },
-  t7: { name: 'Superimposed · Tech 7', short: 'Tech 7', walls: 2, both: true },
+  t1: { name: 'Tech 1 · Panoramic', short: 'Tech 1', walls: 1 },
+  t2: { name: 'Tech 2 · SWSI, source off-centre', short: 'Tech 2', walls: 1 },
+  t3: { name: 'Tech 3 · SWSI, film inside', short: 'Tech 3', walls: 1 },
+  t4: { name: 'Tech 4 · Contact', short: 'Tech 4', walls: 2 },
+  t5: { name: 'Tech 5 · Source off cap', short: 'Tech 5', walls: 2 },
+  t6: { name: 'Tech 6 · Elliptical', short: 'Tech 6', walls: 2, both: true },
+  t7: { name: 'Tech 7 · Superimposed', short: 'Tech 7', walls: 2, both: true },
   gap: { name: 'Gap shot (socket weld)', short: 'Gap shot', walls: 2, both: true }
 };
 const GAP_SFD = 228.6;   // mm: 9 in, the middle of the 8 to 10 in used for gap shots
@@ -2006,8 +2008,8 @@ $('v-shots').addEventListener('change', e => {
     case 's-tech': {   // a new technique: typed SFD and thickness were for the old one, and the IQI goes on its side
       ui.tech = el.value; ui.thick = ui.sfd = null;
       const sd = techSide(techNow());
-      if (sd && sd !== S.side) { S.side = sd; saveData(); update(); return; }
-      break;
+      if (sd) S.side = sd;
+      saveData(); update(); return;
     }
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
     default: renderShots(); return;   // a text field was left: show its tidy value
@@ -2143,6 +2145,7 @@ const noSide = o => { const r = clean(o); delete r.side; return r; };   // every
 Object.assign(S, noSide(BOOT), noSide(stored), fromHash ? noSide(fromHash) : {});
 camForSrc();
 cur = byId[S.id]; fixSch();
+{ const sd = techSide(techNow()); if (sd) S.side = sd; }   // open on the IQI side of the technique in use
 buildSet(); render(); save(); writeHash();
 setTab(DB.ui.tab, true);
 addEventListener('hashchange', () => {
