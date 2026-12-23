@@ -236,6 +236,7 @@ textarea.in{height:auto;min-height:96px;padding:8px 10px;font-weight:400;resize:
 .crow .cn{font:700 18px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crow .ci{font:700 18px var(--display)}
 .crow .cd{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.crow .cp{grid-column:1/-1;font:600 16px/1.3 var(--display)}
 .nw{white-space:nowrap}
 .empty{font-size:15.5px;color:var(--muted);padding:12px 0}
 .form{display:flex;flex-direction:column;gap:12px;max-width:560px}
@@ -292,7 +293,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="c00ff520cf">
+<meta name="rt-sniper-version" content="57251f39d5">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -507,7 +508,10 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="f"><label for="n-t" id="n-t-l">Thickness</label><input class="in" id="n-t" inputmode="decimal" autocomplete="off"></div>
       <div class="f"><label for="n-how">Thickness from</label><select id="n-how"><option value="2 walls">2 walls</option><option value="panoramic">Panoramic</option><option value="typed">Typed</option></select></div>
     </div>
-    <div class="f"><label for="n-pipe">Pipe</label><input class="in" id="n-pipe" autocomplete="off"></div>
+    <div class="row2">
+      <div class="f"><label for="n-pipe">Pipe size and schedule</label><input class="in" id="n-pipe" autocomplete="off"></div>
+      <div class="f"><label for="n-dens">Density</label><input class="in" id="n-dens" inputmode="decimal" autocomplete="off"></div>
+    </div>
     <div class="row2">
       <div class="f"><label for="n-temp">Chem temp (°F)</label><input class="in" id="n-temp" inputmode="decimal" autocomplete="off"></div>
       <div class="f"><label for="n-dev">Dev time (m:ss or h:mm:ss)</label><input class="in" id="n-dev" autocomplete="off"></div>
@@ -1292,7 +1296,8 @@ function cleanShot(s) {
   return {
     id: s.id, at: s.at, cam: str(s.cam, 170), iso: ISOS[s.iso] ? s.iso : null, capsule: str(s.capsule, 80), ci: posOr(s.ci),
     film: str(s.film, 20), ff: posOr(s.ff), tMm: posOr(s.tMm), how: HOWS.includes(s.how) ? s.how : 'typed', pipe: s.pipe ? str(s.pipe, 40) : null,
-    sfdMm: posOr(s.sfdMm), sec: posOr(s.sec), temp: isNum(s.temp) ? s.temp : null, dev: posOr(s.dev), notes: str(s.notes, 4000)
+    sfdMm: posOr(s.sfdMm), sec: posOr(s.sec), dens: isPos(s.dens) && s.dens < 10 ? s.dens : null,
+    temp: isNum(s.temp) ? s.temp : null, dev: posOr(s.dev), notes: str(s.notes, 4000)
   };
 }
 const SCALE_KEYS = ['old', 'oci', 'nci', 'osfd', 'nsfd', 'ot', 'nt'];
@@ -1372,10 +1377,11 @@ function parseTime(t) {
   if (!m || +m[2] > 59 || (m[3] !== undefined && +m[3] > 59)) return null;
   return m[3] === undefined ? +m[1] * 60 + +m[2] : +m[1] * 3600 + +m[2] * 60 + +m[3];
 }
-/* a note copies the camera details, so deleting the camera later leaves the note as it was */
+/* a note copies the camera details, so deleting the camera later leaves the note as it was. It keeps the pipe size and schedule
+   even when the thickness was typed. The density is added later, once the film is read */
 function makeShot(id, at, src, film, ff, th, sfdMm, sec) {
   return cleanShot({ id, at, cam: src.cam ? camName(src.cam) : 'No camera', iso: src.iso, capsule: src.cam ? src.cam.capsule : '', ci: src.ci,
-    film, ff, tMm: th.mm, how: th.how, pipe: th.how === 'typed' ? null : th.pipe, sfdMm, sec, temp: null, dev: null, notes: '' });
+    film, ff, tMm: th.mm, how: th.how, pipe: th.pipe, sfdMm, sec, dens: null, temp: null, dev: null, notes: '' });
 }
 /* ---------- end shots pure ---------- */
 
@@ -1805,6 +1811,7 @@ function renderNotes() {
   if (editing) return;
   $('n-list').innerHTML = DB.shots.length ? DB.shots.map(s =>
     `<button type="button" class="crow" data-note="${esc(s.id)}"><span class="cn">${esc(s.cam || 'No camera')}</span><span class="ci">${fmtTime(s.sec)}</span>` +
+    `<span class="cp">${s.pipe ? esc(s.pipe) + ' · ' : ''}Density ${s.dens ? nf(s.dens, 2) : '—'}</span>` +
     `<span class="cd">${esc(shortWhen(s.at))} · ${s.tMm ? len(s.tMm, u.thick) + ' ' + u.thick : 'no thickness'}${s.film ? ' · ' + esc(s.film) : ''}` +
     `${s.temp !== null ? ' · ' + nf(s.temp, 1) + ' °F' : ''}</span></button>`).join('')
     : '<p class="empty">No saved shots yet. Use Save shot on the Shots tab.</p>';
@@ -1826,6 +1833,7 @@ function openNote(id) {
   $('n-t').value = lenVal(s.tMm, u.thick);
   $('n-how').value = s.how;
   $('n-pipe').value = s.pipe || '';
+  $('n-dens').value = s.dens ? nf(s.dens, 2) : '';
   $('n-sfd-l').textContent = `SFD (${u.sfd})`;
   $('n-sfd').value = lenVal(s.sfdMm, u.sfd);
   $('n-temp').value = s.temp !== null ? nf(s.temp, 1) : '';
@@ -1853,9 +1861,11 @@ $('n-form').addEventListener('submit', e => {
   }
   const tt = val('n-temp'), temp = tt ? num(tt) : null;
   if (tt && temp === null) return say('Check the chem temp.');
+  const dt = val('n-dens'), dens = dt ? num(dt) : null;
+  if (dt && !(dens > 0 && dens < 10)) return say('Check the density.');
   const rec = cleanShot({ id: noteEdit, at: at.toISOString(), cam: val('n-cam'), iso: $('n-iso').value || null, capsule: val('n-capsule'), ci: got.ci,
     film: val('n-film'), ff: got.ff, tMm: got.t ? toMm(got.t, u.thick) : null, how: $('n-how').value, pipe: val('n-pipe') || null,
-    sfdMm: got.sfd ? toMm(got.sfd, u.sfd) : null, sec: got.sec, temp, dev: got.dev, notes: $('n-notes').value });
+    sfdMm: got.sfd ? toMm(got.sfd, u.sfd) : null, sec: got.sec, dens, temp, dev: got.dev, notes: $('n-notes').value });
   const i = DB.shots.findIndex(s => s.id === noteEdit);
   if (i >= 0) DB.shots[i] = rec;
   DB.shots.sort((a, b) => b.at.localeCompare(a.at));
