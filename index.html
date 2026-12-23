@@ -308,7 +308,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="c6f359e00c">
+<meta name="rt-sniper-version" content="73d0b4d365">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -901,9 +901,7 @@ function renderIqi() {
   const tags = [];
   if (r.near) tags.push(`<p class="warn"><b>Near a band edge:</b> ${esc(r.near)}.</p>`);
   if (r.also) tags.push(`<p><b>Also allowed</b> (OD 114.3 mm and under): ISO ${r.also.w}, ${r.also.d} mm max → ASTM ${esc(wFull(r.also.n))}</p>`);
-  if (r.code === 'b313' && r.other) tags.push(S.side === 'film'
-    ? `<p class="warn"><b>Lead “F”</b> beside the IQI. Source side: wire ${r.other}.</p>`
-    : `<p><b>Film side</b> (only if you can't reach the source side): wire ${r.other} + lead “F”.</p>`);
+  if (r.code === 'b313' && S.side === 'film') tags.push(`<p class="warn"><b>Lead “F”</b> beside the IQI.</p>`);
   if (r.code === 'b313' && S.side === 'film' && cur.kind === 'abc') tags.push(`<p class="warn"><b>This is a double-wall/double-view shot.</b> B31.3 wants the IQI on the source side.</p>`);
   if (r.code === 'z662' && r.wire >= 7 && r.wire <= 10) tags.push(`<p>ASTM wires 7–10 are about 0.01 mm over the ISO max. Z662 points to ASTM E747 for the equivalent.</p>`);
   $('q-tags').innerHTML = tags.join('');
@@ -2039,7 +2037,8 @@ try {
   }
 } catch (e) {}
 const fromHash = dec(location.hash.slice(1));
-Object.assign(S, clean(BOOT), clean(stored), fromHash || {});
+const noSide = o => { const r = clean(o); delete r.side; return r; };   // every open starts on film side
+Object.assign(S, noSide(BOOT), noSide(stored), fromHash ? noSide(fromHash) : {});
 camForSrc();
 cur = byId[S.id]; fixSch();
 buildSet(); render(); save(); writeHash();
@@ -2053,7 +2052,7 @@ addEventListener('hashchange', () => {
 const hot = window.claude && window.claude.hot;
 try {
   if (hot && hot.snapshot) hot.snapshot(() => ({ S: { ...S } }));
-  if (hot && hot.ready) hot.ready(d => { if (!fromHash && d && d.S) { Object.assign(S, clean(d.S)); camForSrc(); update(); } });
+  if (hot && hot.ready) hot.ready(d => { if (!fromHash && d && d.S) { Object.assign(S, noSide(d.S)); camForSrc(); update(); } });
 } catch (e) {}
 }
 </script>
