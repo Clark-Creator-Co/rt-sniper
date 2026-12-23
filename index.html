@@ -175,6 +175,15 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .shotpick button{flex:1 0 48px;min-width:48px;min-height:48px;border:2px solid var(--ink);background:var(--panel);border-radius:8px;padding:0 10px;font:700 19px var(--display)}
 .shotpick button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 #shots td{background:var(--band)}
+/* every shot's film coverage, the picked one filled in like the shot buttons; tap a row to pick it */
+.covl{columns:2 150px;column-gap:8px}
+.covl.g{columns:2 230px}   /* 3 or 4 films a shot: the markers need the width */
+.covl:empty{display:none}
+.covl button{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:0 0 6px;break-inside:avoid;border:2px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 10px;font:700 17px var(--display);text-align:start}
+.covl button b{min-width:2.4em}
+.covl button i{font-style:normal;color:var(--muted)}
+.covl button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.covl button[aria-pressed="true"] i{color:inherit}
 .srcn{color:var(--src);font-weight:600}
 @media (max-width:600px){
   .stack thead{display:none}
@@ -306,7 +315,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="1ce9745e07">
+<meta name="rt-sniper-version" content="2a25ab6f8a">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -361,6 +370,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="legend" id="d-legend"></div>
     </div>
     <p id="d-cap"></p>
+    <div class="covl" id="d-cov" role="group" aria-label="Every shot's film coverage"></div>
     <div class="tw"><table id="shots" class="stack"></table></div>
     <p class="note muted" id="d-note"></p>
     <div>
@@ -1172,6 +1182,7 @@ function labelCells(tbl) {
   const hs = [...tbl.querySelectorAll('thead th')].map(h => h.textContent);
   tbl.querySelectorAll('tbody tr').forEach(r => [...r.cells].forEach((c, i) => c.dataset.l = hs[i] || ''));
 }
+const nth = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');   // 1st, 2nd, 3rd, 4th
 function renderContact(t) {
   const sh = shotsOf(t), f = fac(t), nums = numsOf(t), off = offPct(t);
   $('d-title').textContent = modeOf(t) ? `${t.name} pipe, ${t.N} films in ${modeOf(t)[0]} shots` : `${t.name} pipe, ${t.N} shots`;
@@ -1187,12 +1198,15 @@ function renderContact(t) {
   $('d-cap').innerHTML = '';   // the shot table says it
   $('d-legend').innerHTML = `<span><span class="pill" style="font-size:12px">12</span> coverage marker</span><span><i></i>film</span><span><span class="dot"></span> source</span>`;
   $('shotpick').innerHTML = pickBtns(ex.map((q, i) => i + 1));
+  // every shot's coverage at a glance; the table under it is for the picked shot
+  $('d-cov').className = 'covl' + (grouped ? ' g' : '');
+  $('d-cov').innerHTML = ex.map((q, i) => `<button type="button" data-shot="${i}" aria-pressed="${i === shot}" aria-label="Shot ${i + 1}: film ${fmt(q.s)} to ${fmt(q.e)}">` +
+    `<b>${nth(i + 1)}</b>${grouped ? pills(q) : `<span class="pill">${fmt(q.s)}</span><i>–</i><span class="pill">${fmt(q.e)}</span>`}</button>`).join('');
   $('shots').innerHTML = grouped
-    ? `<thead><tr><th>Films</th><th>Coverage markers on the films</th><th>Covers</th><th>Middle of the set</th><th>Source</th></tr></thead><tbody>` +
-      `<tr><td>${s.n}</td><td>${pills(s)}</td><td>${f1(s.n * t.c / t.N)} cm, ${Math.round(s.n * 360 / t.N)}°</td><td>${where(t, s.ctr)}</td><td class="srcn">${where(t, s.src)}</td></tr></tbody>`
-    : `<thead><tr><th>Film from</th><th>Film to</th><th>Film centre</th><th>Source</th></tr></thead><tbody>` +
-      `<tr><td><span class="pill">${fmt(s.s)}</span></td><td><span class="pill">${fmt(s.e)}</span></td><td>${where(t, s.ctr)}</td>` +
-      `<td class="srcn">${where(t, s.src)}</td></tr></tbody>`;
+    ? `<thead><tr><th>Shot ${shot + 1} films</th><th>Covers</th><th>Middle of the set</th><th>Source</th></tr></thead><tbody>` +
+      `<tr><td>${s.n}</td><td>${f1(s.n * t.c / t.N)} cm, ${Math.round(s.n * 360 / t.N)}°</td><td>${where(t, s.ctr)}</td><td class="srcn">${where(t, s.src)}</td></tr></tbody>`
+    : `<thead><tr><th>Shot ${shot + 1} film centre</th><th>Source</th></tr></thead><tbody>` +
+      `<tr><td>${where(t, s.ctr)}</td><td class="srcn">${where(t, s.src)}</td></tr></tbody>`;
   $('d-note').textContent = (grouped ? `${md[0]} equal shots do the whole weld, ${md[1]} films up each time. Every shot covers ${f1(md[1] * t.c / t.N)} cm of weld, ${Math.round(360 / md[0])}° of the pipe. The source sits straight across from the middle of each set of films. ` : '') + (Math.abs(off) < 0.05 ? 'This tape reads true cm.' :
     `This tape reads ${Math.abs(off).toFixed(1)}% ${off > 0 ? 'long' : 'short'}: ${fmt(t.p)} cm on the tape is really ${(t.p * f).toFixed(2)} cm. For a real distance, multiply the tape reading by ${f.toFixed(3)}.`);
   const ppc = 42 / (t.p * f);
@@ -1219,6 +1233,7 @@ function renderAbc(t) {
   $('d-legend').innerHTML = `<span><span class="pill" style="font-size:12px">A</span> shot letter</span><span><i></i>film</span><span><span class="dot"></span> source</span>`;
   const i = shot;
   $('shotpick').innerHTML = pickBtns(L);
+  $('d-cov').innerHTML = '';
   $('shots').innerHTML = `<thead><tr><th>Source in line with</th><th>Angle from B</th><th>Film centred behind</th></tr></thead><tbody>` +
     `<tr><td class="srcn">${L[i]}, at ${f1(pos[i])} cm</td><td>${['60° before', 'top centre', '60° after'][i]}</td><td>${f1(pos[i] + t.c / 2)} cm from A</td></tr></tbody>`;
   $('d-note').textContent = `To code (ASME Section V, Article 2, double-wall viewing): pipe 3½ in OD and under, at least three exposures at 60° or 120° to each other, and a location marker and source-side IQI on every radiograph. Put B on top dead centre. A and C then sit 60° either side, all on the source side, ${gap.toFixed(2)} cm apart on this pipe. Your own procedure or the client spec can ask for more.`;
@@ -1241,10 +1256,10 @@ function render() {
   $('b-tape').textContent = `${$('d-title').textContent}. Where to stick each lead number, measured from 0.`;
   document.querySelectorAll('#set tbody tr').forEach(r => r.classList.toggle('on', r.dataset.id === cur.id));
 }
-$('shotpick').addEventListener('click', e => {
+['shotpick', 'd-cov'].forEach(id => $(id).addEventListener('click', e => {
   const b = e.target.closest('[data-shot]');
-  if (b) { shot = +b.dataset.shot; render(); const n = $('shotpick').querySelector(`[data-shot="${shot}"]`); if (n) n.focus(); }
-});
+  if (b) { shot = +b.dataset.shot; render(); const n = $(id).querySelector(`[data-shot="${shot}"]`); if (n) n.focus(); }
+}));
 $('d-mode').addEventListener('click', e => { const b = e.target.closest('[data-multi]'); if (b) { S.multi = +b.dataset.multi; shot = 0; update(); } });
 
 /* ---------- whole set ---------- */
