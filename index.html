@@ -311,7 +311,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="2628255e57">
+<meta name="rt-sniper-version" content="953af71998">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -1336,9 +1336,10 @@ function capRootMax(wmm) { return wmm <= 6 ? 3 : wmm <= 13 ? 6 : wmm <= 25 ? 8 :
 /* what the shot time, SFD and OFD add, each code its own: B31.3 the chart's cap and root total for the wall; B31.4 the cap and root
    as set (inches, no fixed amount in the code); Z662 the cap (outside crown) as set, at most 2.5 mm on a wall of 10.0 mm or less, 3.5 mm over */
 function codeReinf(code, wmm, capIn, rootIn, crownMm) {
-  if (code === 'b314') return { mm: (capIn + rootIn) * 25.4, what: 'cap and root' };
-  if (code === 'z662') return { mm: crownMm, what: 'cap' };
-  return { mm: capRootMax(wmm), what: 'cap and root' };
+  const R = (cap, root, what) => ({ cap, root, mm: cap + root, what });
+  if (code === 'b314') return R(capIn * 25.4, rootIn * 25.4, 'cap and root');
+  if (code === 'z662') return R(crownMm, 0, 'cap');                     // no root on Z662
+  const t = capRootMax(wmm); return R(t / 2, t / 2, 'cap and root');   // the chart: external = internal = half the total
 }
 function autoThick(wmm, panoramic, r) {
   const walls = panoramic ? 1 : 2;
@@ -1486,14 +1487,16 @@ const GAP_SFD = 228.6;   // mm: 9 in, the middle of the 8 to 10 in used for gap 
 const techOf = (tech, kind) => TECHS[tech] ? tech : kind === 'abc' ? 't7' : 't4';
 /* a new kind of tape: the A, B, C tape reads both walls, a clock tape doesn't shoot Tech 6 or 7 */
 const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 't7') : (tech === 't6' || tech === 't7' ? 't4' : tech);
-/* SFD and OFD as on the technique sheet. r = reinforcement (cap + root), c = collimator offset.
-   Contact: the source sits in the collimator on the weld cap, SOD = c + cap + OD − wall − root and OFD = root + wall + cap, so SFD = OD + c + r.
-   Panoramic: the source is centred and the SFD takes the full reinforcement, as the thickness does (the user's call), so SFD = OD ÷ 2 + r.
-   Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + root. Tech 5 (source off cap) sets up the same as Tech 4. Tech 2, 3, 6 and 7 have no set SFD: it is typed */
-const autoGeo = (tech, odMm, wallMm, r, c) => ({
-  sfd: tech === 't4' || tech === 't5' ? odMm + c + r : tech === 't1' ? odMm / 2 + r : tech === 'gap' ? GAP_SFD : null,
-  ofd: TECHS[tech].both ? odMm + r : wallMm + r
-});
+/* SFD, SOD and OFD as on the technique sheet (SOD and OFD Metric Calculations), in mm. cap and root: the code's, c = collimator offset.
+   Contact (Tech 4 and 5): the source sits in the collimator on the top weld's cap, SOD = c + cap + OD − wall − root, OFD = root + wall + cap,
+   so SFD = SOD + OFD = c + OD + 2 × cap (the cap on top and the cap against the film).
+   Panoramic: the source is centred and the SFD takes the full reinforcement, as the thickness does (the user's call), SFD = OD ÷ 2 + cap + root.
+   Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + cap. Tech 2, 3, 6 and 7 have no set SFD: it is typed. sod is only set for contact */
+function autoGeo(tech, odMm, wallMm, cap, root, c) {
+  const both = TECHS[tech].both, ofd = both ? odMm + 2 * cap : root + wallMm + cap;
+  if (tech === 't4' || tech === 't5') { const sod = c + cap + odMm - wallMm - root; return { sfd: sod + ofd, sod, ofd }; }
+  return { sfd: tech === 't1' ? odMm / 2 + cap + root : tech === 'gap' ? GAP_SFD : null, sod: null, ofd };
+}
 function fmtTime(sec) {
   if (!isNum(sec) || sec < 0) return '—';
   if (sec > 86400) return 'Over 24 h';
@@ -1763,9 +1766,9 @@ function thickNow() {
 }
 /* the SFD and OFD in use: what was typed, or else the technique sheet's value for the technique */
 function geoNow() {
-  const P = pipeNow(), ui = DB.ui, tech = techNow(), r = reinfNow().mm;
-  const auto = autoGeo(tech, P.odMm, P.wmm, r, ui.coll ? DB.settings.coll : 0);   // collimator off: the source sits on the cap
-  return { tech, r, od: P.odMm, auto, sfd: ui.sfd || auto.sfd, ofd: auto.ofd };
+  const P = pipeNow(), ui = DB.ui, tech = techNow(), R = reinfNow(), c = ui.coll ? DB.settings.coll : 0;   // collimator off: the source sits on the cap
+  const auto = autoGeo(tech, P.odMm, P.wmm, R.cap, R.root, c);
+  return { tech, r: R.mm, cap: R.cap, root: R.root, c, wall: P.wmm, od: P.odMm, auto, sfd: ui.sfd || auto.sfd, ofd: auto.ofd };
 }
 /* Shots has three tabs of its own: Shot time (with Ug and Decay), Density and Scale */
 function showSub() {
@@ -1833,18 +1836,27 @@ function renderShots() {
   // the working in the shot time box: the Distance and Thickness tabs, each formula first, then the numbers
   const o = v => len(v, u.ofd), sm = v => `${o(v)} ${u.ofd}`, sv = v => `${len(v, u.sfd)} ${u.sfd}`, tn = v => len(v, u.thick), tv = v => `${tn(v)} ${u.thick}`;
   const both = (mm, x) => u.sfd === u.ofd ? x : `${x} (${sv(mm)})`;   // the SFD in its own unit too
-  const ga = geo.auto, coll = DB.settings.coll, tk = geo.tech === 't5' ? 't4' : geo.tech, dist = [];
-  const auto = { t4: ui.coll ? [`SFD = OD + collimator + ${a.what}`, `${o(geo.od)} + ${o(coll)} + ${o(geo.r)} = ${both(ga.sfd, sm(ga.sfd))}`]
-      : [`SFD = OD + ${a.what}, no collimator`, `${o(geo.od)} + ${o(geo.r)} = ${both(ga.sfd, sm(ga.sfd))}`],
-    t1: [`SFD = OD ÷ 2 + ${a.what}`, `${o(geo.od)} ÷ 2 + ${o(geo.r)} = ${both(ga.sfd, sm(ga.sfd))}`],
-    gap: ['Gap shot: SFD 8 to 10 in, the middle', u.sfd === 'mm' ? sv(GAP_SFD) : `${sv(GAP_SFD)} (${len(GAP_SFD, 'mm')} mm)`] }[tk];
-  if (ui.sfd) { dist.push(['SFD typed', sv(ui.sfd)]); if (auto) dist.push(['Auto: ' + auto[0], auto[1]]); }
-  else dist.push(auto || [`SFD: ${TECHS[geo.tech].short} has no set distance`, 'Type the SFD you set below']);
-  // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
-  if (geo.tech === 't6' || geo.tech === 't7') dist.push(geo.od > 88.9 + 1e-6 ? ['Tech 6 and 7', 'For 3.5 in OD and under'] : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}`]);
-  dist.push([`OFD = ${TECHS[geo.tech].both ? 'OD' : 'wall'} + ${a.what}`, `${TECHS[geo.tech].both ? o(geo.od) : len(pipeNow().wmm, u.ofd, 1)} + ${o(geo.r)} = ${sm(geo.ofd)}`]);
-  const sod = geo.sfd > geo.ofd ? geo.sfd - geo.ofd : null, fF = src.cam && src.cam.diag;
-  if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']);
+  const ga = geo.auto, ct = geo.tech === 't4' || geo.tech === 't5', bothW = TECHS[geo.tech].both, dist = [];
+  const cp = o(geo.cap), rt = o(geo.root), wl = len(geo.wall, u.ofd, 1), sod = geo.sfd > geo.ofd ? geo.sfd - geo.ofd : null, fF = src.cam && src.cam.diag;
+  const nr = !(geo.root > 0);   // Z662 counts the cap only: no root in the sums
+  const ofdRow = bothW ? ['OFD = cap + OD + cap', `${cp} + ${o(geo.od)} + ${cp} = ${sm(geo.ofd)}`]
+    : nr ? ['OFD = wall + cap', `${wl} + ${cp} = ${sm(geo.ofd)}`] : ['OFD = root + wall + cap', `${rt} + ${wl} + ${cp} = ${sm(geo.ofd)}`];
+  if (ct && !ui.sfd) {   // contact, as the technique sheet lays it out: SOD, OFD, then SFD = SOD + OFD
+    const sf = (geo.c ? 'collimator + ' : '') + 'cap + OD − wall' + (nr ? '' : ' − root') + (geo.c ? '' : ' (no collimator)');
+    const sn = (geo.c ? `${o(geo.c)} + ` : '') + `${cp} + ${o(geo.od)} − ${wl}` + (nr ? '' : ` − ${rt}`);
+    dist.push(['SOD = ' + sf, `${sn} = ${sm(ga.sod)}`]);
+    dist.push(ofdRow, ['SFD = SOD + OFD', `${o(ga.sod)} + ${o(geo.ofd)} = ${both(ga.sfd, sm(ga.sfd))}`]);
+  } else {
+    const auto = { t1: nr ? ['SFD = OD ÷ 2 + cap', `${o(geo.od)} ÷ 2 + ${cp} = ${both(ga.sfd, sm(ga.sfd))}`]
+        : ['SFD = OD ÷ 2 + cap + root', `${o(geo.od)} ÷ 2 + ${cp} + ${rt} = ${both(ga.sfd, sm(ga.sfd))}`],
+      gap: ['Gap shot: SFD 8 to 10 in, the middle', u.sfd === 'mm' ? sv(GAP_SFD) : `${sv(GAP_SFD)} (${len(GAP_SFD, 'mm')} mm)`] }[geo.tech];
+    if (ui.sfd) dist.push(['SFD typed', sv(ui.sfd)], ...(ga.sfd ? [['Auto SFD', both(ga.sfd, sm(ga.sfd))]] : []));
+    else dist.push(auto || [`SFD: ${TECHS[geo.tech].short} has no set distance`, 'Type the SFD you set below']);
+    // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
+    if (geo.tech === 't6' || geo.tech === 't7') dist.push(geo.od > 88.9 + 1e-6 ? ['Tech 6 and 7', 'For 3.5 in OD and under'] : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}`]);
+    dist.push(ofdRow);
+    if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']);
+  }
   if (fF && sod && !src.xray) dist.push(['Ug = F × OFD ÷ SOD', `${len(fF, 'mm')} × ${o(geo.ofd)} ÷ ${o(sod)} = ${ugMm(fF, geo.ofd, geo.sfd).toFixed(2)} mm`]);
   $('w-dist').innerHTML = fxRows(dist);
   const tAuto = [`Thickness = ${a.walls === 1 ? 'wall' : '2 × wall'} + ${a.what}`, `${a.walls === 1 ? '' : '2 × '}${len(a.wall, u.thick, 1)} + ${tn(a.reinf)} = ${tv(a.mm)}`];
