@@ -56,17 +56,9 @@ button{cursor:pointer}
 .tool:active{background:var(--band)}
 
 /* pinned controls */
-/* the job strip: pipe, shots, code and IQI side, set once for Tapes and Shots. Dark like film, white like the lead letters on it */
+/* the top bar on Tapes: pipe size, shots, schedule. On Shots the pipe fields sit in the shot card with the rest */
 #bar{padding-block:10px 12px;border-bottom:1px solid var(--line)}
-#bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px}
-@media (max-width:860px){#bar .wrap{grid-template-columns:minmax(0,1fr)}}
-.r1,.r2{display:grid;gap:8px}
-.r1{grid-template-columns:minmax(84px,.75fr) minmax(99px,.85fr) minmax(0,1.3fr)}   /* Tapes: pipe size, shots, schedule */
-.r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}   /* Shots: code, IQI side */
-#bar.shots .tonly{display:none}
-#bar:not(.shots) .sonly{display:none}
-#bar:not(.shots) .wrap{grid-template-columns:minmax(0,1fr)}
-#bar.shots .r1{grid-template-columns:minmax(84px,.62fr) minmax(0,1.6fr) minmax(88px,.8fr)}   /* pipe size, schedule, source: room for "20 in" and "Ir-192" */
+.r1{display:grid;gap:8px;grid-template-columns:minmax(84px,.75fr) minmax(99px,.85fr) minmax(0,1.3fr)}
 .f label,.f .lb{display:block;font:600 13px/1.25 var(--display);color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .f label b,.f .lb b{color:var(--src);font-weight:700}
 select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px solid var(--ink);border-radius:8px;background-color:var(--panel);padding:0 30px 0 10px;font:600 17px var(--display);text-overflow:ellipsis;
@@ -234,6 +226,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .row3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .row2.pipe{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.row2.job{grid-template-columns:minmax(84px,.4fr) minmax(0,1fr)}   /* pipe size, schedule */
 .row2.tech{grid-template-columns:minmax(0,1fr) 128px}
 .row2.tech.one{grid-template-columns:minmax(0,1fr)}
 .in{width:100%;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 10px;font:600 17px var(--body)}
@@ -310,7 +303,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="f4929baaf8">
+<meta name="rt-sniper-version" content="832eadaa5a">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -324,29 +317,12 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
   </header>
 </div></div>
 
-<div id="bar" role="region" aria-label="Pipe and source">
+<div id="bar" role="region" aria-label="Pipe and shots">
   <div class="wrap">
-    <div class="r1">
-    <div class="f"><label for="size">Pipe size</label><select id="size"></select></div>
-    <div class="f tonly"><label for="tape">Shots</label><select id="tape"></select></div>
-    <div class="f"><label for="sch">Schedule</label><select id="sch"></select></div>
-    <div class="f sonly"><label for="src">Source</label><select id="src">
-      <option value="ir192">Ir-192</option>
-      <option value="se75">Se-75</option>
-      <option value="co60">Co-60</option>
-      <option value="xray">X-ray</option>
-    </select></div>
-    </div>
-    <div class="r2 sonly">
-    <div class="f"><label for="code">Code</label><select id="code">
-      <option value="b313">B31.3</option>
-      <option value="b314">B31.4</option>
-      <option value="z662">Z662</option>
-    </select></div>
-    <div class="f"><label for="side">IQI side</label><select id="side">
-      <option value="source">Source</option>
-      <option value="film">Film</option>
-    </select></div>
+    <div class="r1" id="bar-r1">
+    <div class="f" id="f-size"><label for="size">Pipe size</label><select id="size"></select></div>
+    <div class="f"><label for="tape">Shots</label><select id="tape"></select></div>
+    <div class="f" id="f-sch"><label for="sch">Schedule</label><select id="sch"></select></div>
     </div>
   </div>
 </div>
@@ -423,6 +399,24 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
         </div>
         <details class="work"><summary>Wire working</summary><p class="h-pipe" id="q-pipe"></p><div class="steps" id="q-steps"></div></details>
       </div>
+    </div>
+    <div class="row2 job" id="s-job"></div>   <!-- pipe size and schedule move in here on Shots -->
+    <div class="row3">
+      <div class="f"><label for="src">Source</label><select id="src">
+        <option value="ir192">Ir-192</option>
+        <option value="se75">Se-75</option>
+        <option value="co60">Co-60</option>
+        <option value="xray">X-ray</option>
+      </select></div>
+      <div class="f"><label for="code">Code</label><select id="code">
+        <option value="b313">B31.3</option>
+        <option value="b314">B31.4</option>
+        <option value="z662">Z662</option>
+      </select></div>
+      <div class="f"><label for="side">IQI side</label><select id="side">
+        <option value="source">Source</option>
+        <option value="film">Film</option>
+      </select></div>
     </div>
     <div class="row2 tech" id="s-tech-r">
       <div class="f"><label for="s-tech">Technique</label><select id="s-tech"></select></div>
@@ -965,11 +959,12 @@ function renderBar() {
   $('src').value = S.src;
   $('side').value = S.side;
 }
-/* the settings stay open at the top of Tapes and Shots. Tapes: pipe size, shots, schedule. Shots: pipe size, schedule, source, code, IQI side (the wire is on Shots).
-   curTab is set further down, so this only runs once it is */
+/* Tapes: pipe size, shots and schedule in the top bar. Shots: pipe size and schedule move into the shot card,
+   with source, code, IQI side, technique and film. curTab is set further down, so this only runs once it is */
 function showJob() {
-  $('bar').hidden = curTab !== 'tapes' && curTab !== 'shots';
-  $('bar').classList.toggle('shots', curTab === 'shots');
+  $('bar').hidden = curTab !== 'tapes';
+  if (curTab === 'shots') $('s-job').append($('f-size'), $('f-sch'));
+  else if ($('f-size').parentNode !== $('bar-r1')) { $('bar-r1').prepend($('f-size')); $('bar-r1').append($('f-sch')); }
 }
 function setSize(name) {
   const at = ALL.filter(t => t.name === name);
