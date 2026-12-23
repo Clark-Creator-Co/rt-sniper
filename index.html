@@ -82,6 +82,9 @@ select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px
 .duo-spec{margin-top:4px;font:700 15px/1.25 var(--display);white-space:pre-line}
 .big.nc{font-size:clamp(30px,8vw,40px)}
 .duo>.cline{margin-top:8px}
+#s-work span{display:block}
+#s-work span+span{margin-top:2px}
+#s-work b{font-weight:700}
 .duo-iqi{margin-top:8px;border-top:1px solid var(--hero-line);padding-top:8px}
 .duo-iqi .h-code{margin-top:0}
 .work summary{min-height:44px;display:flex;align-items:center;gap:8px;font:700 16px var(--display);cursor:pointer}
@@ -262,6 +265,7 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 3.2em;align-items:center;gap:6px 8px}
 .prow .pl{font:600 16px/1.25 var(--display)}
 .prow .seg{grid-column:2/-1}
+.pr-rby{margin-bottom:10px}
 .prow .pu{font-size:14px;color:var(--muted)}
 .prow .rst{grid-column:1/-1;justify-self:start;min-height:40px;font-size:15px}
 .pgrp{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--line);padding-left:10px}
@@ -303,7 +307,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="832eadaa5a">
+<meta name="rt-sniper-version" content="140cf54ef1">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -430,7 +434,6 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="f"><label for="s-sfd" id="s-sfd-l">SFD</label><div class="fw"><input class="in" id="s-sfd" inputmode="decimal" autocomplete="off"><span class="atag" id="s-sfd-a">auto</span><button type="button" class="utag" id="s-sauto" hidden>Use auto</button></div></div>
       <div class="f"><label for="s-t" id="s-t-l">Thickness</label><div class="fw"><input class="in" id="s-t" inputmode="decimal" autocomplete="off"><span class="atag" id="s-t-a">auto</span><button type="button" class="utag" id="s-tauto" hidden>Use auto</button></div></div>
     </div>
-    <p class="cline" id="s-geo"></p>
     <button type="button" class="tool wide main" id="s-save">Save shot</button>
     <p class="msg" id="s-msg" role="status"></p>
   </section>
@@ -659,7 +662,9 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <h3>Film factors</h3>
     <p class="cline">Roentgens the film needs. A change here or on the Shots tab stays until you reset it.</p>
     <div class="plist" id="pr-films"></div>
-    <h3>Reinforcement by pipe size</h3>
+    <h3>Reinforcement</h3>
+    <p class="cline" id="pr-rnote"></p>
+    <div class="seg pr-rby" id="pr-rby" role="group" aria-label="Reinforcement"></div>
     <div class="plist" id="pr-reinf"></div>
     <h3>Collimator offset</h3>
     <p class="cline">Contact shots (Tech 4 and 5): how far the source sits off the weld cap. 10 mm is on the technique sheet. Set 0 for no collimator.</p>
@@ -731,6 +736,8 @@ const WIRE = [null,['0.0032','0.08'],['0.004','0.10'],['0.005','0.13'],['0.0063'
 const setOf = n => n < 6 ? 'A' : n === 6 ? 'A or B' : n < 11 ? 'B' : n === 11 ? 'B or C' : n < 16 ? 'C' : n === 16 ? 'C or D' : 'D';
 const wDesc = n => `${WIRE[n][0]} in (${WIRE[n][1]} mm) – Set ${setOf(n)}`;
 const wFull = n => `Wire ${n} – ${wDesc(n)}`;
+const pipeU = () => DB.settings.units.pipe;   // Settings: schedule, pipe and wire sizes in mm or in
+const wallTxt = P => pipeU() === 'in' ? `${P.win.toFixed(3)} in` : `${mm2(P.wmm)} mm`;
 
 /* ---------- code tables, upper limit of each band included ---------- */
 const T276 = [['6.4',5,4],['9.5',6,5],['12.7',7,6],['19.0',8,7],['25.4',9,8],['38.1',10,9],['50.8',11,10],['63.5',12,11],['101.6',13,12],['152.4',14,13]];
@@ -832,7 +839,7 @@ function writeHash() {
   if (location.hash.slice(1) === h) return;
   try { location.replace('#' + h); } catch (e) { try { location.hash = h; } catch (e2) {} }
 }
-function update() { cur = byId[S.id]; fixSch(); save(); render(); writeHash(); }
+function update() { cur = byId[S.id]; fixSch(); save(); render(); writeHash(); if (curTab === 'shots') renderShots(); }
 
 /* ---------- pipe and wire answers ---------- */
 function pipeNow() {
@@ -843,7 +850,7 @@ const crownMax = wmm => wmm <= 10.0 ? 2.5 : 3.5;
 const crownNow = wmm => S.crown === null ? crownMax(wmm) : Math.min(S.crown, crownMax(wmm));
 function calc(code, P) {
   if (code === 'b313') {
-    const w = P.wmm, add = w <= 6 ? 3 : w <= 13 ? 6 : w <= 25 ? 8 : 10, t = w + add;
+    const w = P.wmm, add = capRootMax(w), t = w + add;
     const b = band(T276, t, 0.25), col = S.side === 'film' ? 2 : 1;
     const r = { code, label: 'B31.3 ' + (S.side === 'film' ? 'film side' : 'source side'), wire: b.row ? b.row[col] : null, b, unit: 'mm',
       steps: [`${mm2(w)} mm wall`, '+', `${add.toFixed(1)} mm cap and root allowed`, '=', `${mm2(t)} mm`, '→', bandTxt(b, 'mm')] };
@@ -884,14 +891,14 @@ const tableName = r => r.code === 'b313' ? 'Table T-276' : r.code === 'b314' ? '
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function renderIqi() {
   const P = pipeNow(), r = calc(S.code, P), C = CODES[S.code];
-  $('q-pipe').innerHTML = `<b>${esc(cur.name)} · ${esc(schLabel(S.sch))}</b> OD ${P.odIn.toFixed(3)} in (${f1(P.odMm)} mm) · wall ${mm2(P.wmm)} mm (${P.win.toFixed(3)} in)`;
-  $('q-code').textContent = `${C.name} · ${r.code === 'b313' ? (S.side === 'film' ? 'film-side wire' : 'source-side wire') : r.code === 'z662' ? (S.src === 'xray' ? 'X-ray' : 'gamma') : 'essential wire'} · ${schLabel(S.sch)} ${mm2(P.wmm)} mm`;
+  $('q-pipe').innerHTML = `<b>${esc(cur.name)} · ${esc(schLabel(S.sch))}</b> OD ${pipeU() === 'in' ? P.odIn.toFixed(3) + ' in' : f1(P.odMm) + ' mm'} · wall ${wallTxt(P)}`;
+  $('q-code').textContent = `${C.name} · ${r.code === 'b313' ? (S.side === 'film' ? 'film-side wire' : 'source-side wire') : r.code === 'z662' ? (S.src === 'xray' ? 'X-ray' : 'gamma') : 'essential wire'} · ${schLabel(S.sch)} ${wallTxt(P)}`;
   const nc = !r.wire;
   $('q-iso').textContent = r.iso && !nc ? `ISO ${r.iso.w} – ${r.iso.d} mm max → ASTM wire ${r.wire}` : '';
   $('q-iso').hidden = !r.iso || nc;
   $('q-wire').textContent = nc ? '—' : r.wire;
   $('q-wire').classList.toggle('nc', nc);
-  $('q-spec').textContent = nc ? `Not covered: past the end of ${tableName(r)}.` : wDesc(r.wire).replace(' – ', '\n');   // size, then the set
+  $('q-spec').textContent = nc ? `Not covered: past the end of ${tableName(r)}.` : `${WIRE[r.wire][pipeU() === 'in' ? 0 : 1]} ${pipeU()}\nSet ${setOf(r.wire)}`;   // size, then the set
   const tags = [];
   if (r.near) tags.push(`<p class="warn"><b>Near a band edge:</b> ${esc(r.near)}.</p>`);
   if (r.also) tags.push(`<p><b>Also allowed</b> (OD 114.3 mm and under): ISO ${r.also.w}, ${r.also.d} mm max → ASTM ${esc(wFull(r.also.n))}</p>`);
@@ -953,7 +960,7 @@ function renderBar() {
   const tapes = ALL.filter(t => t.name === cur.name);
   $('tape').innerHTML = tapes.map(t => `<option value="${t.id}">${t.kind === 'abc' ? 'A, B, C' : t.N + ' shots'}</option>`).join('');
   $('tape').value = cur.id;
-  $('sch').innerHTML = schsAt(cur.name).map(([s, i, m]) => `<option value="${s}">${schLabel(s)} · ${mm2(m)} mm · ${i.toFixed(3)} in</option>`).join('');
+  $('sch').innerHTML = schsAt(cur.name).map(([s, i, m]) => `<option value="${s}">${schLabel(s)} · ${pipeU() === 'in' ? i.toFixed(3) + ' in' : mm2(m) + ' mm'}</option>`).join('');
   $('sch').value = S.sch;
   $('code').value = S.code;
   $('src').value = S.src;
@@ -976,7 +983,7 @@ $('size').addEventListener('change', e => { const k0 = cur.kind; setSize(e.targe
 $('tape').addEventListener('change', e => { const k0 = cur.kind; S.id = e.target.value; shot = 0; update(); newPipe(k0); });
 $('sch').addEventListener('change', e => { S.sch = e.target.value; update(); newPipe(); });
 $('code').addEventListener('change', e => { S.code = e.target.value; update(); });
-$('src').addEventListener('change', e => { S.src = e.target.value; camForSrc(); update(); if (curTab === 'shots') renderShots(); });
+$('src').addEventListener('change', e => { S.src = e.target.value; camForSrc(); update(); });
 $('side').addEventListener('change', e => { S.side = e.target.value; update(); });
 $('q-all').addEventListener('click', e => { const b = e.target.closest('[data-code]'); if (b) { S.code = b.dataset.code; update(); } });
 /* steppers: cap and root in 1/32 in, crown in 0.1 mm */
@@ -1283,12 +1290,16 @@ const ISOS = { ir192: 'Ir-192', se75: 'Se-75', co60: 'Co-60' };
 /* textbook starting values, all editable in Settings: output in R·m² per Ci·h, HVL in steel in mm, half-life in days */
 const ISO_DEF = { ir192: { g: 0.48, hvl: 12.7, half: 73.83 }, se75: { g: 0.203, hvl: 8, half: 119.78 }, co60: { g: 1.30, hvl: 21, half: 1925.3 } };
 const FILM_DEF = { CR: 1.2, D3: 6.5, D4: 4.5, D5: 2.5, D7: 2.0 };   // roentgens the film needs
-const REINF_DEF = { small: 2, mid: 3, large: 5 };                    // mm, picked by the pipe OD
+const REINF_DEF = { small: 2, mid: 3, large: 5 };                    // mm, picked by the pipe OD, when set "By pipe size"
 const COLL_DEF = 10;                                                 // mm, collimator offset from the technique sheet
-const UNIT_DEF = { sfd: 'in', thick: 'mm', diag: 'mm', ofd: 'mm' };
+const UNIT_DEF = { sfd: 'in', thick: 'mm', diag: 'mm', ofd: 'mm', pipe: 'mm' };
+const UNIT_OPTS = { pipe: ['in', 'mm'] };                            // the schedule list, pipe and wire sizes: mm or in only
+const unitOpts = k => UNIT_OPTS[k] || Object.keys(MM);
+/* B31.3 Table 341.3.2 (criterion L, metric steps): the most cap and root allowed together, in mm, for a wall in mm */
+function capRootMax(wmm) { return wmm <= 6 ? 3 : wmm <= 13 ? 6 : wmm <= 25 ? 8 : 10; }
 const reinfGroup = odIn => odIn < 4.5 - 1e-9 ? 'small' : odIn <= 8.625 + 1e-9 ? 'mid' : 'large';
-function autoThick(wmm, odIn, panoramic, reinf) {
-  const walls = panoramic ? 1 : 2, r = reinf[reinfGroup(odIn)];
+function autoThick(wmm, panoramic, r) {
+  const walls = panoramic ? 1 : 2;
   return { walls, wall: wmm, reinf: r, mm: walls * wmm + r };
 }
 const pad2 = n => String(n).padStart(2, '0');
@@ -1313,7 +1324,7 @@ const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
 const camName = c => [c.model, c.serial].filter(Boolean).join(' ') || 'Camera';
 function freshData() {
   return {
-    settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinf: { ...REINF_DEF }, coll: COLL_DEF, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
+    settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinfBy: 'code', reinf: { ...REINF_DEF }, coll: COLL_DEF, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
     cameras: [],
     shots: [],
     ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, chem: {}, sub: 'time', lastBackup: null }
@@ -1338,7 +1349,8 @@ function cleanData(o) {
   const d = freshData();
   if (!o || typeof o !== 'object') return d;
   const s = o.settings && typeof o.settings === 'object' ? o.settings : {}, ds = d.settings;
-  Object.keys(ds.units).forEach(k => { if (s.units && MM[s.units[k]]) ds.units[k] = s.units[k]; });
+  Object.keys(ds.units).forEach(k => { if (s.units && unitOpts(k).includes(s.units[k])) ds.units[k] = s.units[k]; });
+  if (s.reinfBy === 'size') ds.reinfBy = 'size';
   Object.keys(ds.films).forEach(k => { if (s.films && isPos(s.films[k])) ds.films[k] = s.films[k]; });
   Object.keys(ds.reinf).forEach(k => { if (s.reinf && isNum(s.reinf[k]) && s.reinf[k] >= 0) ds.reinf[k] = s.reinf[k]; });
   if (isNum(s.coll) && s.coll >= 0 && s.coll <= 100) ds.coll = s.coll;
@@ -1485,7 +1497,7 @@ function renderTab() { if (curTab === 'cams') renderCams(); else if (curTab === 
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 
 /* ---------- settings ---------- */
-const UNIT_L = { sfd: 'SFD (source to film)', thick: 'Thickness and reinforcement', diag: 'Capsule diagonal', ofd: 'OFD (object to film)' };
+const UNIT_L = { sfd: 'SFD (source to film)', thick: 'Thickness and reinforcement', diag: 'Capsule diagonal', ofd: 'OFD (object to film)', pipe: 'Schedule, pipe and wire sizes' };
 const REINF_L = { small: 'Under 4 in (¾ to 3 in)', mid: '4 to 8 in', large: '10 in and up' };
 const ISO_F = { g: ['Output', 'R·m² per Ci·h'], hvl: ['HVL in steel', 'mm'], half: ['Half-life', 'days'] };
 const numIn = (attrs, val, label) => `<input class="in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" ${attrs} value="${esc(val)}" aria-label="${esc(label)}">`;
@@ -1495,7 +1507,12 @@ function renderPrefs() {
   $('store-warn').hidden = storeOk;
   $('pr-units').innerHTML = Object.keys(UNIT_L).map(k => `<div class="prow"><span class="pl">${UNIT_L[k]}</span>` +
     `<div class="seg" role="group" aria-label="${UNIT_L[k]} unit">` +
-    Object.keys(MM).map(u => `<button type="button" data-unit="${k}" data-u="${u}" aria-pressed="${st.units[k] === u}">${u}</button>`).join('') + '</div></div>').join('');
+    unitOpts(k).map(u => `<button type="button" data-unit="${k}" data-u="${u}" aria-pressed="${st.units[k] === u}">${u}</button>`).join('') + '</div></div>').join('');
+  const bySize = st.reinfBy === 'size';
+  $('pr-rnote').textContent = bySize ? 'Your own amount for each pipe size.'
+    : 'The most the code allows for the wall, as the wire working counts it. B31.3: cap and root (Table 341.3.2). B31.4: the cap and root set on the card. Z662: the crown.';
+  $('pr-rby').innerHTML = [['code', 'Code max'], ['size', 'By pipe size']].map(([k, t]) => `<button type="button" data-rby="${k}" aria-pressed="${st.reinfBy === k}">${t}</button>`).join('');
+  $('pr-reinf').hidden = !bySize;
   $('pr-films').innerHTML = Object.keys(FILM_DEF).map(k => `<div class="prow"><span class="pl">${k}</span>${numIn(`data-film="${k}"`, nf(st.films[k], 3), k + ' film factor')}` +
     `<button type="button" class="tool rst" data-rfilm="${k}"${st.films[k] === FILM_DEF[k] ? ' hidden' : ''}>Reset to ${nf(FILM_DEF[k], 3)}</button></div>`).join('');
   $('pr-reinf').innerHTML = Object.keys(REINF_DEF).map(k => `<div class="prow"><span class="pl">${REINF_L[k]}</span>` +
@@ -1537,12 +1554,13 @@ $('p-prefs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const st = DB.settings, d = b.dataset;
   if (d.unit) st.units[d.unit] = d.u;
+  else if (d.rby) st.reinfBy = d.rby;
   else if (d.rfilm) st.films[d.rfilm] = FILM_DEF[d.rfilm];
   else if (d.rreinf) st.reinf[d.rreinf] = REINF_DEF[d.rreinf];
   else if (d.rcoll) st.coll = COLL_DEF;
   else if (d.riso) st.iso[d.riso] = { ...ISO_DEF[d.riso] };
   else return;
-  saveData(); renderPrefs(); renderTab();
+  saveData(); renderPrefs(); render(); renderTab();   // render: the schedule list follows the pipe unit
 });
 
 /* ---------- backup: one file, no account ---------- */
@@ -1702,13 +1720,22 @@ function srcNow() {
   return { cam, iso, g: p.g, hvl: p.hvl, half: p.half, ci: cam ? ciToday(cam) : DB.ui.noCam.ci };
 }
 const techNow = () => techOf(DB.ui.tech, cur.kind);
+/* the reinforcement in the thickness and set-up. Code max (the default) is what the wire working counts for the code picked:
+   B31.3 the most cap and root allowed for the wall, B31.4 the cap and root set on the card, Z662 the crown. Or Settings: by pipe size */
+function reinfNow() {
+  const P = pipeNow();
+  if (DB.settings.reinfBy === 'size') return { mm: DB.settings.reinf[reinfGroup(P.odIn)], what: 'reinf' };
+  if (S.code === 'b313') return { mm: capRootMax(P.wmm), what: 'cap and root' };
+  if (S.code === 'b314') return { mm: (S.cap + S.root) * 25.4, what: 'cap and root' };
+  return { mm: crownNow(P.wmm), what: 'crown' };
+}
 function thickNow() {
-  const P = pipeNow(), t = techNow(), one = TECHS[t].walls === 1, a = autoThick(P.wmm, P.odIn, one, DB.settings.reinf), pipe = `${cur.name} ${schLabel(S.sch)}`;
+  const P = pipeNow(), t = techNow(), one = TECHS[t].walls === 1, R = reinfNow(), a = { ...autoThick(P.wmm, one, R.mm), what: R.what }, pipe = `${cur.name} ${schLabel(S.sch)}`;
   return DB.ui.thick ? { mm: DB.ui.thick, how: 'typed', auto: a, pipe } : { mm: a.mm, how: t === 't1' ? 'panoramic' : one ? '1 wall' : '2 walls', auto: a, pipe };
 }
 /* the SFD and OFD in use: what was typed, or else the technique sheet's value for the technique */
 function geoNow() {
-  const P = pipeNow(), ui = DB.ui, tech = techNow(), r = DB.settings.reinf[reinfGroup(P.odIn)];
+  const P = pipeNow(), ui = DB.ui, tech = techNow(), r = reinfNow().mm;
   const auto = autoGeo(tech, P.odMm, P.wmm, r, ui.coll ? DB.settings.coll : 0);   // collimator off: the source sits on the cap
   return { tech, r, od: P.odMm, auto, sfd: ui.sfd || auto.sfd, ofd: auto.ofd };
 }
@@ -1758,15 +1785,18 @@ function renderShots() {
   $('s-sauto').hidden = !(ui.sfd && geo.auto.sfd);
   $('s-t-a').hidden = th.how === 'typed';
   $('s-tauto').hidden = th.how !== 'typed';
-  const sm = v => `${len(v, u.ofd)} ${u.ofd}`, autoTxt = { t4: ui.coll ? `SFD = OD + ${sm(DB.settings.coll)} collimator + ${sm(geo.r)} reinf` : `SFD = OD + ${sm(geo.r)} reinf, no collimator`,
-    t1: `SFD = OD ÷ 2 + ${sm(geo.r / 2)} cap`, gap: `SFD ${len(GAP_SFD, u.sfd)} ${u.sfd} for a gap shot` }[geo.tech === 't5' ? 't4' : geo.tech];
-  const sTxt = ui.sfd ? (geo.auto.sfd ? `SFD typed, auto is ${len(geo.auto.sfd, u.sfd)} ${u.sfd}` : 'SFD typed') : autoTxt || 'type the SFD you set';
+  // the working, shown in the shot time box: how the SFD and the thickness were got
+  const sm = v => `${len(v, u.ofd)} ${u.ofd}`, sv = v => `${len(v, u.sfd)} ${u.sfd}`, tv = v => `${len(v, u.thick)} ${u.thick}`;
+  const how = { t4: ui.coll ? `= OD + ${sm(DB.settings.coll)} collimator + ${sm(geo.r)} ${a.what}` : `= OD + ${sm(geo.r)} ${a.what}, no collimator`,
+    t1: `= OD ÷ 2 + ${sm(geo.r / 2)} cap`, gap: 'for a gap shot' }[geo.tech === 't5' ? 't4' : geo.tech];
   // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
-  const dwTxt = geo.tech !== 't6' && geo.tech !== 't7' ? '' : geo.od > 88.9 + 1e-6 ? ' · Tech 6 and 7 are for 3.5 in OD and under'
-    : ` · sheet: SOD at least 10 × OD = ${len(10 * geo.od, u.sfd)} ${u.sfd}`;
-  const tTxt = th.how === 'typed' ? `thickness typed, auto is ${len(a.mm, u.thick)} ${u.thick}`
-    : `thickness = ${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)}`;
-  $('s-geo').textContent = `${sTxt} · ${tTxt}${dwTxt}`;
+  const dw = geo.tech !== 't6' && geo.tech !== 't7' ? '' : geo.od > 88.9 + 1e-6 ? 'Tech 6 and 7 are for 3.5 in OD and under'
+    : `the sheet wants an SOD of at least 10 × OD = ${sv(10 * geo.od)}`;
+  const sLine = !(geo.sfd > 0) ? (dw ? `<b>SFD:</b> ${dw}` : '')
+    : `<b>SFD</b> ${sv(geo.sfd)} ` + (ui.sfd ? `typed${geo.auto.sfd ? ` · auto ${sv(geo.auto.sfd)}` : ''}` : how || '') + (dw ? ` · ${dw}` : '');
+  const hvlTxt = !src.xray && th.mm > 0 ? ` = ${nf(th.mm / src.hvl, 2)} HVL` : '';
+  const tLine = `<b>Thickness</b> ${tv(th.mm)} ` + (th.how === 'typed' ? `typed · auto ${tv(a.mm)}`
+    : `= ${a.walls} × ${len(a.wall, u.thick, 1)} wall + ${len(a.reinf, u.thick)} ${a.what}`) + hvlTxt;
   const miss = src.xray ? ['xray'] : [];
   if (!src.xray && !(src.ci > 0)) miss.push('Ci');
   if (!(geo.sfd > 0)) miss.push('SFD');
@@ -1776,8 +1806,8 @@ function renderShots() {
   lastShot = miss.length ? null : { sec, src, film, ff, th, sfdMm: geo.sfd, tech: geo.tech };
   $('s-save').disabled = !lastShot;
   $('s-msg').textContent = '';   // a "Saved" message only stays until something changes
-  $('s-work').textContent = src.xray ? 'Shot time is worked for gamma. Pick Ir-192, Se-75 or Co-60 in Source.' : miss.length ? needs(miss)
-    : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(geo.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
+  const first = src.xray ? 'Shot time is worked for gamma. Pick Ir-192, Se-75 or Co-60 in Source.' : miss.length ? needs(miss) : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R`;
+  $('s-work').innerHTML = [esc(first), sLine, tLine].filter(Boolean).map(t => `<span>${t}</span>`).join('');
   renderCards(src);
 }
 function renderCards(src) { renderScale(src); renderUg(src); renderDens(); renderChem(); }
