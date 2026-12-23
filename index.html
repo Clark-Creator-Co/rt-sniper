@@ -312,7 +312,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="8dcd93c75f">
+<meta name="rt-sniper-version" content="27b9c5f102">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -1475,12 +1475,12 @@ const camFor = (cams, id, src) => {
 };
 /* the techniques of ASME V Article 2 (CAN-RT-14P001 Appendix 2), plus the socket weld gap shot.
    walls: how many walls the beam goes through for the thickness; both: both walls are read */
-const TECHS = {
-  t4: { name: 'Contact · Tech 4', short: 'Tech 4', walls: 2 },
-  t5: { name: 'Source off cap · Tech 5', short: 'Tech 5', walls: 2 },
+const TECHS = {   // listed in the drop-downs in this order: Tech 1 to 7, then the gap shot
   t1: { name: 'Panoramic · Tech 1', short: 'Tech 1', walls: 1 },
   t2: { name: 'SWSI, source off-centre · Tech 2', short: 'Tech 2', walls: 1 },
   t3: { name: 'SWSI, film inside · Tech 3', short: 'Tech 3', walls: 1 },
+  t4: { name: 'Contact · Tech 4', short: 'Tech 4', walls: 2 },
+  t5: { name: 'Source off cap · Tech 5', short: 'Tech 5', walls: 2 },
   t6: { name: 'Elliptical · Tech 6', short: 'Tech 6', walls: 2, both: true },
   t7: { name: 'Superimposed · Tech 7', short: 'Tech 7', walls: 2, both: true },
   gap: { name: 'Gap shot (socket weld)', short: 'Gap shot', walls: 2, both: true }
@@ -1489,6 +1489,9 @@ const GAP_SFD = 228.6;   // mm: 9 in, the middle of the 8 to 10 in used for gap 
 /* the technique in use: the one picked, or else what the tape shoots (A, B, C = superimposed) */
 const techOf = (tech, kind) => TECHS[tech] ? tech : kind === 'abc' ? 't7' : 't4';
 /* a new kind of tape: the A, B, C tape reads both walls, a clock tape doesn't shoot Tech 6 or 7 */
+/* the IQI side a technique starts on (it can still be flipped): source for panoramic, SWSI, elliptical and superimposed,
+   film for contact and source off cap. The gap shot keeps whatever side is set (null) */
+const techSide = tech => ['t1', 't2', 't3', 't6', 't7'].includes(tech) ? 'source' : tech === 't4' || tech === 't5' ? 'film' : null;
 const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 't7') : (tech === 't6' || tech === 't7' ? 't4' : tech);
 /* SFD, SOD and OFD as on the technique sheet (SOD and OFD Metric Calculations), in mm. cap and root: the code's, c = collimator offset.
    Contact (Tech 4 and 5): the source sits in the collimator on the top weld's cap, SOD = c + cap + OD − wall − root, OFD = root + wall + cap,
@@ -2000,7 +2003,12 @@ $('v-shots').addEventListener('change', e => {
       break;
     }
     case 's-film': ui.film = el.value; break;
-    case 's-tech': ui.tech = el.value; ui.thick = ui.sfd = null; break;   // a new technique: typed SFD and thickness were for the old one
+    case 's-tech': {   // a new technique: typed SFD and thickness were for the old one, and the IQI goes on its side
+      ui.tech = el.value; ui.thick = ui.sfd = null;
+      const sd = techSide(techNow());
+      if (sd && sd !== S.side) { S.side = sd; saveData(); update(); return; }
+      break;
+    }
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
     default: renderShots(); return;   // a text field was left: show its tidy value
   }
@@ -2016,8 +2024,11 @@ document.querySelectorAll('[data-collon]').forEach(b => b.addEventListener('clic
 /* a new set-up, pipe or tape: typed shot values were for the old one, so they go back to auto */
 /* k0: the kind of tape before the change. Moving to or from the A, B, C tape moves a picked technique with it */
 function newPipe(k0) {
+  const t0 = k0 ? techOf(DB.ui.tech, k0) : null;
   if (k0 && DB.ui.tech && cur.kind !== k0) DB.ui.tech = techForKind(DB.ui.tech, cur.kind);
-  DB.ui.thick = DB.ui.sfd = null; saveData(); if (curTab === 'shots') renderShots();
+  DB.ui.thick = DB.ui.sfd = null; saveData();
+  const sd = t0 && techNow() !== t0 ? techSide(techNow()) : null;
+  if (sd && sd !== S.side) { S.side = sd; update(); } else if (curTab === 'shots') renderShots();
 }
 $('s-save').addEventListener('click', () => {
   if (!lastShot) return;
