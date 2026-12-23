@@ -227,6 +227,7 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .pin.src{color:var(--src);font-weight:600}
 .mk.end b{border-style:dashed;background:none;color:var(--muted)}
 .mk i{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:3px}
+.imp .mk{width:56px} .imp .mk i{white-space:nowrap}
 .build{columns:230px;column-gap:26px}
 .brow{display:grid;grid-template-columns:50px 78px minmax(0,1fr);gap:6px;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:15px;align-items:center}
 .brow b{justify-self:start;min-width:34px;text-align:center;border-radius:4px;padding:0 5px;border:1px solid var(--line)}
@@ -347,7 +348,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="2211ea969b">
+<meta name="rt-sniper-version" content="4a3e2a8b2d">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -671,7 +672,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
   <div class="wrap">
     <ol class="guide">
       <li><h3>Set up Settings first</h3>
-        <p>Units: the SFD in inches and the rest in mm to start. Film factors: the roentgens each film needs (change them when the chems run hot). The collimator offset, the reinforcement for each code, the isotopes (outputs and HVLs), and for barriers the dose rate, lead blanket size and your collimator's tungsten thickness.</p>
+        <p>Units: the SFD in inches and the rest in mm to start. Clock tapes: cm, or in for the imperial set on the Tapes page. Film factors: the roentgens each film needs (change them when the chems run hot). The collimator offset, the reinforcement for each code, the isotopes (outputs and HVLs), and for barriers the dose rate, lead blanket size and your collimator's tungsten thickness.</p>
         <button type="button" class="gob" data-open="prefs">Open Settings</button></li>
       <li><h3>Add your camera</h3>
         <p>On Cameras: the model and serial, the isotope, the curies and the date they were measured, and the source size (capsule diagonal). The app decays the curies every day. The source size gives the Ug and the SWSI SFD.</p>
@@ -720,7 +721,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div><b>Even spacing</b><p>Every film on a tape covers the same length of weld, with the same count of numbers spaced evenly along it.</p></div>
       <div class="c"><b>Coverage markers</b><p>The <span class="pill">yellow</span> numbers. Each film runs from one to the next, and both must show on the film. The next film starts on the same number.</p></div>
       <div class="s"><b>Source</b><p>The <span class="dot"></span> source goes straight across the pipe from the film centre. It always lands on a number or exactly halfway between two.</p></div>
-      <div><b>Measuring defects</b><p>The numbers are stretched or squeezed a little to fit the pipe. Each tape shows its real spacing and the factor that turns a tape reading into real cm.</p></div>
+      <div><b>Measuring defects</b><p>The numbers are stretched or squeezed a little to fit the pipe. Each tape shows its real spacing and the factor that turns a tape reading into real cm, or real inches on the imperial set.</p></div>
     </div>
   </div>
 </section>
@@ -743,6 +744,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <li>Four tapes use a half interval because nothing in 2 to 5 cm fits: 2.5 cm on 2 in 4-shot and 2½ in 5-shot, 3.5 cm on 3 in 4-shot and 4 in 5-shot. The half numbers on those tapes are marked with a lead X.</li>
       <li>The numbers are not exact cm. The build list gives the real spot for every number, and each tape shows the factor for turning a reading into real cm. The set table shows how far each tape reads off.</li>
       <li>No film is longer than 35 cm, which sets the shot count on 14 in and up. The 22 in tape is the one edge case: 5 shots at 35.1 cm.</li>
+      <li>The imperial set (Settings, Units, Clock tapes: in) has the same pipes and shot counts. Its numbers are every ½, 1, 1½, 2, 2½ or 3 in, picked per tape so the coverage markers land on whole inches and the tape reads as close to real inches as it can, without piling on numbers. Five tapes put a coverage marker on a half inch, a lead X, because whole inches read too far off: 2 in 5-shot, 2½ in 6-shot, 4 in 4-shot, 20 in and 30 in. The build list gives every spot to 0.01 in.</li>
       <li>On 24 in and up, the film count is picked so the weld splits into 3 or 4 equal shots of 2, 3 or 4 films each. 18 to 22 in have a second, 6-film tape for 3 shots of 2 films, 28 and 30 in are 9-film tapes for 3 shots of 3, and 32 and 34 in have a second, 9-film tape for the same. On those tapes a switch moves the source to straight across from the middle of each set of films. Every shot on a tape covers the same length of weld.</li>
       <li>A, B and C sit on the source side of the pipe, 60° apart, with B on top. The gap between letters is one sixth of the way round, so it grows with the pipe diameter.</li>
       <li>The wrap length comes from standard pipe OD on bare pipe. Coating or insulation makes the wrap longer, so check the wrap mark lands on 0.</li>
@@ -1232,6 +1234,18 @@ const isCov = (t, v) => onNum(t, v) && Math.round(v / t.p) % t.k === 0;
 const isCtr = (t, v) => t.k % 2 === 0 && onNum(t, v) && Math.round(v / t.p) % t.k === t.k / 2;
 const fmt = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
 const lead = v => Number.isInteger(v) ? String(v) : 'X';   /* half numbers are a lead X */
+/* the imperial set: the same tape in inches (od stays in mm for the 18 in and up switch). Metric shows exactly as before */
+const tapeIn = () => DB.settings.units.tape === 'in';
+const TIN = {};
+function tapeView(t) {
+  if (!tapeIn()) return t;
+  return TIN[t.id] || (TIN[t.id] = t.kind === 'abc' ? { ...t, c: Math.PI * t.od / 25.4 } : { ...t, ...inchTape(t.od, t.N) });
+}
+const tU = () => tapeIn() ? 'in' : 'cm', tWord = () => tapeIn() ? 'inches' : 'cm';
+const dl = x => tapeIn() ? x.toFixed(2) : f1(x);                  /* a real length on the tape: 0.01 in, or 0.1 cm */
+const dlu = x => `${dl(x)} ${tU()}`;
+const pTxt = t => `${fmt(t.p)} ${tU()}`;   /* between numbers */
+const odTxt = t => tapeIn() ? (t.od / 25.4).toFixed(3) : f1(t.od);
 function shotsOf(t) {
   const T = TT(t), L = t.k * t.p;
   return Array.from({ length: t.N }, (_, i) => {
@@ -1331,8 +1345,8 @@ const nth = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd',
 function renderContact(t) {
   const sh = shotsOf(t), f = fac(t), nums = numsOf(t), off = offPct(t);
   $('d-title').textContent = modeOf(t) ? `${t.name} pipe, ${t.N} films in ${modeOf(t)[0]} shots` : `${t.name} pipe, ${t.N} shots`;
-  $('d-stats').innerHTML = stat(f1(t.c) + ' cm', 'around the pipe') + stat(f1(t.c / t.N) + ' cm', 'each film') +
-    stat(fmt(t.p) + ' cm', 'between numbers') + stat('× ' + f.toFixed(3), 'tape to real cm');
+  $('d-stats').innerHTML = stat(dlu(t.c), 'around the pipe') + stat(dlu(t.c / t.N), 'each film') +
+    stat(pTxt(t), 'between numbers') + stat('× ' + f.toFixed(3), 'tape to real ' + tU());
   $('d-ring').innerHTML = ringContact(t);
   const ex = exposuresOf(t), s = ex[shot], md = modeOf(t), grouped = !!md;
   const pills = q => q.marks.map(v => `<span class="pill">${fmt(v)}</span>`).join(' → ');
@@ -1348,29 +1362,30 @@ function renderContact(t) {
     `<b>${nth(i + 1)}</b><span class="pill">${fmt(q.s)}</span><i>–</i><span class="pill">${fmt(q.e)}</span></button>`).join('');
   $('shots').innerHTML = grouped
     ? `<thead><tr><th>Shot ${shot + 1} films</th><th>Film joins</th><th>Covers</th><th>Middle of the set</th><th>Source</th></tr></thead><tbody>` +
-      `<tr><td>${s.n}</td><td>${pills(s)}</td><td>${f1(s.n * t.c / t.N)} cm, ${Math.round(s.n * 360 / t.N)}°</td><td>${where(t, s.ctr)}</td><td class="srcn">${where(t, s.src)}</td></tr></tbody>`
+      `<tr><td>${s.n}</td><td>${pills(s)}</td><td>${dlu(s.n * t.c / t.N)}, ${Math.round(s.n * 360 / t.N)}°</td><td>${where(t, s.ctr)}</td><td class="srcn">${where(t, s.src)}</td></tr></tbody>`
     : `<thead><tr><th>Shot ${shot + 1} film centre</th><th>Source</th></tr></thead><tbody>` +
       `<tr><td>${where(t, s.ctr)}</td><td class="srcn">${where(t, s.src)}</td></tr></tbody>`;
-  $('d-note').textContent = (grouped ? `${md[0]} equal shots do the whole weld, ${md[1]} films up each time. Every shot covers ${f1(md[1] * t.c / t.N)} cm of weld, ${Math.round(360 / md[0])}° of the pipe. The source sits straight across from the middle of each set of films. ` : '') + (Math.abs(off) < 0.05 ? 'This tape reads true cm.' :
-    `This tape reads ${Math.abs(off).toFixed(1)}% ${off > 0 ? 'long' : 'short'}: ${fmt(t.p)} cm on the tape is really ${(t.p * f).toFixed(2)} cm. For a real distance, multiply the tape reading by ${f.toFixed(3)}.`);
-  const ppc = 42 / (t.p * f);
+  $('d-note').textContent = (grouped ? `${md[0]} equal shots do the whole weld, ${md[1]} films up each time. Every shot covers ${dlu(md[1] * t.c / t.N)} of weld, ${Math.round(360 / md[0])}° of the pipe. The source sits straight across from the middle of each set of films. ` : '') + (Math.abs(off) < 0.05 ? `This tape reads true ${tWord()}.` :
+    `This tape reads ${Math.abs(off).toFixed(1)}% ${off > 0 ? 'long' : 'short'}: ${pTxt(t)} on the tape is really ${(t.p * f).toFixed(tapeIn() ? 3 : 2)} ${tU()}. For a real distance, multiply the tape reading by ${f.toFixed(3)}.`);
+  const ppc = (tapeIn() ? 58 : 42) / (t.p * f);   /* px between numbers: a little more room for 0.01 in */
+  $('d-strip').classList.toggle('imp', tapeIn());
   let st = '';
   sh.forEach((q, i) => { st += `<div class="fband${i % 2 ? ' alt' : ''}" style="left:${(q.s * f * ppc).toFixed(1)}px;width:${(t.c / t.N * ppc).toFixed(1)}px"></div>`; });
-  nums.forEach(v => { st += `<div class="mk ${isCov(t, v) ? 'cov' : ''}" style="left:${(v * f * ppc).toFixed(1)}px"><b>${lead(v)}</b><i>${f1(v * f)}</i></div>`; });
-  st += `<div class="mk end" style="left:${(t.c * ppc).toFixed(1)}px"><b>0</b><i>${f1(t.c)}</i></div>`;
+  nums.forEach(v => { st += `<div class="mk ${isCov(t, v) ? 'cov' : ''}" style="left:${(v * f * ppc).toFixed(1)}px"><b>${lead(v)}</b><i>${dl(v * f)}</i></div>`; });
+  st += `<div class="mk end" style="left:${(t.c * ppc).toFixed(1)}px"><b>0</b><i>${dl(t.c)}</i></div>`;
   st += `<div class="pin" style="left:${(s.ctr * f * ppc).toFixed(1)}px">${grouped ? 'middle of set' : 'film centre'}</div><div class="pin src" style="left:${(s.src * f * ppc).toFixed(1)}px">source</div>`;
   $('d-strip').style.width = (t.c * ppc).toFixed(0) + 'px';
   $('d-strip').innerHTML = st;
-  $('d-stripnote').textContent = `Shown for shot ${shot + 1}. Big number is the lead number. Small number under it is the real distance from 0 in cm, which is where to stick it.`;
+  $('d-stripnote').textContent = `Shown for shot ${shot + 1}. Big number is the lead number. Small number under it is the real distance from 0 in ${tWord()}, which is where to stick it.`;
   $('build').innerHTML = nums.map(v => {
     const c = isCov(t, v), job = c ? 'Coverage marker' : isCtr(t, v) ? 'Film centre' : '';
-    return `<div class="brow ${c ? 'cov' : ''}"><b>${lead(v)}</b><span>${f1(v * f)} cm</span><em>${job}</em></div>`;
-  }).join('') + `<div class="brow"><b>|</b><span>${f1(t.c)} cm</span><em>Wrap mark, lands back on 0</em></div>`;
+    return `<div class="brow ${c ? 'cov' : ''}"><b>${lead(v)}</b><span>${dlu(v * f)}</span><em>${job}</em></div>`;
+  }).join('') + `<div class="brow"><b>|</b><span>${dlu(t.c)}</span><em>Wrap mark, lands back on 0</em></div>`;
 }
 function renderAbc(t) {
-  const L = ['A', 'B', 'C'], gap = t.c / 6, pos = [0, gap, 2 * gap];
+  const L = ['A', 'B', 'C'], gap = t.c / 6, pos = [0, gap, 2 * gap], gapTxt = `${gap.toFixed(2)} ${tU()}`;
   $('d-title').textContent = `${t.name} pipe, superimposed A B C`;
-  $('d-stats').innerHTML = stat(f1(t.c) + ' cm', 'around the pipe') + stat(gap.toFixed(2) + ' cm', 'between letters (60°)');
+  $('d-stats').innerHTML = stat(dlu(t.c), 'around the pipe') + stat(gapTxt, 'between letters (60°)');
   $('d-mode').innerHTML = '';
   $('d-ring').innerHTML = ringAbc(t);
   $('d-cap').innerHTML = `<b>Shot ${L[shot]}.</b> Source out in line with <span class="pill">${L[shot]}</span>, square to the pipe and in the plane of the weld so both walls land on top of each other. Film flat behind the pipe, straight across.`;
@@ -1380,23 +1395,24 @@ function renderAbc(t) {
   $('d-cov').innerHTML = L.map((l, j) => `<button type="button" data-shot="${j}" aria-pressed="${j === shot}" aria-label="Shot ${l}, ${['60° before B', 'top centre', '60° after B'][j]}">` +
     `<span class="pill">${l}</span><span>${['60° before B', 'top centre', '60° after B'][j]}</span></button>`).join('');
   $('shots').innerHTML = `<thead><tr><th>Source in line with</th><th>Angle from B</th><th>Film centred behind</th></tr></thead><tbody>` +
-    `<tr><td class="srcn">${L[i]}, at ${f1(pos[i])} cm</td><td>${['60° before', 'top centre', '60° after'][i]}</td><td>${f1(pos[i] + t.c / 2)} cm from A</td></tr></tbody>`;
-  $('d-note').textContent = `To code (ASME Section V, Article 2, double-wall viewing): pipe 3½ in OD and under, at least three exposures at 60° or 120° to each other, and a location marker and source-side IQI on every radiograph. Put B on top dead centre. A and C then sit 60° either side, all on the source side, ${gap.toFixed(2)} cm apart on this pipe. Your own procedure or the client spec can ask for more.`;
-  const ppc = Math.min(40, 560 / t.c);
+    `<tr><td class="srcn">${L[i]}, at ${dlu(pos[i])}</td><td>${['60° before', 'top centre', '60° after'][i]}</td><td>${dlu(pos[i] + t.c / 2)} from A</td></tr></tbody>`;
+  $('d-note').textContent = `To code (ASME Section V, Article 2, double-wall viewing): pipe 3½ in OD and under, at least three exposures at 60° or 120° to each other, and a location marker and source-side IQI on every radiograph. Put B on top dead centre. A and C then sit 60° either side, all on the source side, ${gapTxt} apart on this pipe. Your own procedure or the client spec can ask for more.`;
+  const cm = tapeIn() ? 2.54 : 1, ppc = Math.min(40, 560 / (t.c * cm)) * cm;   /* px per tape unit: the same strip either way */
+  $('d-strip').classList.toggle('imp', tapeIn());
   let st = '';
-  L.forEach((l, i) => { st += `<div class="mk cov" style="left:${(pos[i] * ppc).toFixed(1)}px"><b>${l}</b><i>${f1(pos[i])}</i></div>`; });
-  st += `<div class="mk end" style="left:${(t.c * ppc).toFixed(1)}px"><b>A</b><i>${f1(t.c)}</i></div>`;
+  L.forEach((l, i) => { st += `<div class="mk cov" style="left:${(pos[i] * ppc).toFixed(1)}px"><b>${l}</b><i>${dl(pos[i])}</i></div>`; });
+  st += `<div class="mk end" style="left:${(t.c * ppc).toFixed(1)}px"><b>A</b><i>${dl(t.c)}</i></div>`;
   $('d-strip').style.width = (t.c * ppc).toFixed(0) + 'px';
   $('d-strip').innerHTML = st;
-  $('d-stripnote').textContent = 'Letter on top, its distance from A in cm underneath. The rest of the tape is blank. The dashed A at the end is the wrap mark.';
-  $('build').innerHTML = L.map((l, i) => `<div class="brow cov"><b>${l}</b><span>${f1(pos[i])} cm</span><em>Shot letter</em></div>`).join('') +
-    `<div class="brow"><b>|</b><span>${f1(t.c)} cm</span><em>Wrap mark, lands back on A</em></div>`;
+  $('d-stripnote').textContent = `Letter on top, its distance from A in ${tWord()} underneath. The rest of the tape is blank. The dashed A at the end is the wrap mark.`;
+  $('build').innerHTML = L.map((l, i) => `<div class="brow cov"><b>${l}</b><span>${dlu(pos[i])}</span><em>Shot letter</em></div>`).join('') +
+    `<div class="brow"><b>|</b><span>${dlu(t.c)}</span><em>Wrap mark, lands back on A</em></div>`;
 }
 function render() {
   if (shot >= (cur.kind === 'abc' ? 3 : exposuresOf(cur).length)) shot = 0;
   renderBar();
   renderIqi();
-  (cur.kind === 'abc' ? renderAbc : renderContact)(cur);
+  (cur.kind === 'abc' ? renderAbc : renderContact)(tapeView(cur));
   labelCells($('shots'));
   $('b-tape').textContent = `${$('d-title').textContent}. Where to stick each lead number, measured from 0.`;
   document.querySelectorAll('#set tbody tr').forEach(r => r.classList.toggle('on', r.dataset.id === cur.id));
@@ -1409,10 +1425,11 @@ $('d-mode').addEventListener('change', e => { if (e.target.id === 'd-multi') { S
 
 /* ---------- whole set ---------- */
 function buildSet() {
-  $('set-abc').innerHTML = `<thead><tr><th>Pipe</th><th>OD mm</th><th>Around cm</th><th>Letter gap cm</th><th>A at</th><th>B at</th><th>C at</th></tr></thead><tbody>` +
-    D.s.map(t => `<tr data-id="${t.id}"><td><b>${t.name}</b></td><td>${f1(t.od)}</td><td>${f1(t.c)}</td><td>${(t.c / 6).toFixed(2)}</td><td>0.0</td><td>${f1(t.c / 6)}</td><td>${f1(t.c / 3)}</td></tr>`).join('') + `</tbody>`;
-  $('set-con').innerHTML = `<thead><tr><th>Pipe</th><th>Shots</th><th>OD mm</th><th>Around cm</th><th>Each film cm</th><th>Numbers every</th><th>Real spacing</th><th>Tape reads</th><th>Coverage markers</th></tr></thead><tbody>` +
-    D.t.map(t => { const off = offPct(t); return `<tr data-id="${t.id}"><td><b>${t.name}</b></td><td>${t.N}</td><td>${f1(t.od)}</td><td>${f1(t.c)}</td><td>${f1(t.c / t.N)}</td><td>${fmt(t.p)} cm</td><td>${(t.p * fac(t)).toFixed(2)} cm</td>` +
+  const u = tU(), I = tapeIn(), odU = I ? 'in' : 'mm';
+  $('set-abc').innerHTML = `<thead><tr><th>Pipe</th><th>OD ${odU}</th><th>Around ${u}</th><th>Letter gap ${u}</th><th>A at</th><th>B at</th><th>C at</th></tr></thead><tbody>` +
+    D.s.map(tapeView).map(t => `<tr data-id="${t.id}"><td><b>${t.name}</b></td><td>${odTxt(t)}</td><td>${dl(t.c)}</td><td>${(t.c / 6).toFixed(2)}</td><td>${I ? '0.00' : '0.0'}</td><td>${dl(t.c / 6)}</td><td>${dl(t.c / 3)}</td></tr>`).join('') + `</tbody>`;
+  $('set-con').innerHTML = `<thead><tr><th>Pipe</th><th>Shots</th><th>OD ${odU}</th><th>Around ${u}</th><th>Each film ${u}</th><th>Numbers every</th><th>Real spacing</th><th>Tape reads</th><th>Coverage markers</th></tr></thead><tbody>` +
+    D.t.map(tapeView).map(t => { const off = offPct(t); return `<tr data-id="${t.id}"><td><b>${t.name}</b></td><td>${t.N}</td><td>${odTxt(t)}</td><td>${dl(t.c)}</td><td>${dl(t.c / t.N)}</td><td>${pTxt(t)}</td><td>${(t.p * fac(t)).toFixed(I ? 3 : 2)} ${u}</td>` +
       `<td>${Math.abs(off) < 0.05 ? 'true' : Math.abs(off).toFixed(1) + '% ' + (off > 0 ? 'long' : 'short')}</td>` +
       `<td class="wrapok">${numsOf(t).filter(v => isCov(t, v)).map(fmt).join(', ')}</td></tr>`; }).join('') + `</tbody>`;
   document.querySelectorAll('#set tbody tr').forEach(r => r.addEventListener('click', () => {
@@ -1425,13 +1442,27 @@ function buildSet() {
 /* full build list for Markdown export */
 addEventListener('claude:export', e => {
   const rows = [];
-  D.s.forEach(t => ['A', 'B', 'C'].forEach((l, i) => rows.push({ Tape: `${t.name} superimposed`, 'Lead marker': l, 'Stick at (cm)': f1(i * t.c / 6), Job: 'Shot letter', 'Wrap (cm)': f1(t.c) })));
-  D.t.forEach(t => numsOf(t).forEach(v => rows.push({ Tape: `${t.name}, ${t.N} shots`, 'Lead marker': lead(v), 'Stick at (cm)': f1(v * fac(t)),
-    Job: isCov(t, v) ? 'Coverage marker' : isCtr(t, v) ? 'Film centre' : '', 'Wrap (cm)': f1(t.c) })));
+  const at = `Stick at (${tU()})`, wrap = `Wrap (${tU()})`;
+  D.s.map(tapeView).forEach(t => ['A', 'B', 'C'].forEach((l, i) => rows.push({ Tape: `${t.name} superimposed`, 'Lead marker': l, [at]: dl(i * t.c / 6), Job: 'Shot letter', [wrap]: dl(t.c) })));
+  D.t.map(tapeView).forEach(t => numsOf(t).forEach(v => rows.push({ Tape: `${t.name}, ${t.N} shots`, 'Lead marker': lead(v), [at]: dl(v * fac(t)),
+    Job: isCov(t, v) ? 'Coverage marker' : isCtr(t, v) ? 'Film centre' : '', [wrap]: dl(t.c) })));
   e.detail.setRows('#build', rows);
 });
 
 /* ---------- shots pure: math and data, no page access (tests/*.test.mjs run this block) ---------- */
+/* the imperial set (Settings > Units > Clock tapes: in), the metric set's idea in inches: lead numbers every ½, 1, 1½, 2, 2½ or 3 in
+   (a half number is a lead X), film edges on whole inches unless a half inch fits far better, the tape as close to real inches as it
+   can, and not too many numbers to stick. Same pipes and shot counts as the metric set. c: around the pipe in inches */
+function inchTape(odMm, N) {
+  const c = Math.PI * odMm / 25.4;
+  let best = null;
+  for (const p of [0.5, 1, 1.5, 2, 2.5, 3]) for (let k = 2; k < 40; k++) {
+    const off = (N * k * p - c) / c * 100, whole = Math.abs(k * p - Math.round(k * p)) < 1e-9;
+    const score = Math.abs(off) + (Number.isInteger(p) ? 0 : 1) + (p === 0.5 ? 1.5 : 0) + (whole ? 0 : 3) + 0.6 * Math.max(0, k - 8);
+    if (!best || score < best.score - 1e-9) best = { score, p, k };
+  }
+  return { c, p: best.p, k: best.k };
+}
 const MM = { in: 25.4, cm: 10, mm: 1 };
 const toMm = (v, u) => v * MM[u];
 const fromMm = (mm, u) => mm / MM[u];
@@ -1455,8 +1486,8 @@ const COLL_STD = 12.7;
 const BAR_DEF = { uSv: 25, layer: 3, collW: COLL_STD };
 const FILM_DEF = { CR: 1.2, D3: 6.5, D4: 4.5, D5: 2.5, D7: 2.0 };   // roentgens the film needs
 const COLL_DEF = 10;                                                 // mm, collimator offset from the technique sheet
-const UNIT_DEF = { sfd: 'in', thick: 'mm', diag: 'mm', ofd: 'mm', pipe: 'mm' };
-const UNIT_OPTS = { pipe: ['in', 'mm'] };                            // the schedule list, pipe and wire sizes: mm or in only
+const UNIT_DEF = { sfd: 'in', thick: 'mm', diag: 'mm', ofd: 'mm', pipe: 'mm', tape: 'cm' };
+const UNIT_OPTS = { pipe: ['in', 'mm'], tape: ['cm', 'in'] };        // the schedule list, pipe and wire sizes: mm or in only; clock tapes: the metric or the imperial set
 const unitOpts = k => UNIT_OPTS[k] || Object.keys(MM);
 /* B31.3 Table 341.3.2 (criterion L, metric steps): the most cap and root allowed together, in mm, for a wall in mm (the reinforcement chart) */
 function capRootMax(wmm) { return wmm <= 6 ? 3 : wmm <= 13 ? 6 : wmm <= 25 ? 8 : 10; }
@@ -1705,7 +1736,7 @@ function renderTab() { if (curTab === 'cams') renderCams(); else if (curTab === 
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 
 /* ---------- settings ---------- */
-const UNIT_L = { sfd: 'SFD (source to film)', thick: 'Thickness and reinforcement', diag: 'Capsule diagonal', ofd: 'OFD (object to film)', pipe: 'Schedule, pipe and wire sizes' };
+const UNIT_L = { sfd: 'SFD (source to film)', thick: 'Thickness and reinforcement', diag: 'Capsule diagonal', ofd: 'OFD (object to film)', pipe: 'Schedule, pipe and wire sizes', tape: 'Clock tapes (Tapes page)' };
 const ISO_F = { g: ['Output, shot times', 'R·m² per Ci·h'], hvl: ['HVL in steel', 'mm'], half: ['Half-life', 'days'],
   leadb: ['HVL in lead, broad beam', 'mm'], bg: ['Output, barriers', 'R·m² per Ci·h'], w: ['HVL in tungsten', 'mm'] };
 const wHvlTxt = () => DB.settings.barrier.collW > 0 ? Object.keys(ISO_DEF).map(k => `${ISOS[k]} ${nf(collHvl(DB.settings.barrier.collW, DB.settings.iso[k].w), 1)}`).join(', ') + ' HVLs.' : 'No credit.';
@@ -1777,7 +1808,7 @@ $('p-prefs').addEventListener('click', e => {
   else if (d.riso) st.iso[d.riso] = { ...ISO_DEF[d.riso] };
   else if (d.rbar) st.barrier = { ...BAR_DEF };
   else return;
-  saveData(); renderPrefs(); render(); renderTab();   // render: the schedule list follows the pipe unit
+  saveData(); renderPrefs(); if (d.unit) buildSet(); render(); renderTab();   // render: the schedule list follows the pipe unit; buildSet: the set tables follow the tape unit
 });
 
 /* ---------- barrier and SCAR calculator (menu): formula first, then the numbers ---------- */
@@ -1888,7 +1919,7 @@ $('bk-yes').addEventListener('click', () => {
   if (b.saved) DB.ui.lastBackup = b.saved;
   saveData();
   if (b.tapes) { Object.assign(S, DEF, clean(b.tapes)); shot = 0; }
-  camForSrc(); update();
+  camForSrc(); buildSet(); update();   // buildSet: the set tables follow a restored tape unit
   $('bk-msg').textContent = `Restored ${plural(b.cams, 'camera', 'cameras')} and ${plural(b.notes, 'note', 'notes')}.`;
   renderBackup(); renderTab();
 });
