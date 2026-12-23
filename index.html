@@ -267,6 +267,7 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 .chev{flex:none;width:10px;height:10px;margin-right:4px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg) translate(-3px,-3px)}
 select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .lbl{font:700 14px var(--display);letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.ch-h{margin:4px 0 -4px}
 .fw{position:relative}
 .fw .in{padding-right:84px}
 .atag,.utag{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:600 12px/1 var(--body);border-radius:5px}
@@ -296,7 +297,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="ce5cec39d7">
+<meta name="rt-sniper-version" content="e6d1db44ba">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -438,6 +439,20 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="f"><label for="dn-want">Density you want</label><input class="in" id="dn-want" inputmode="decimal" autocomplete="off"></div>
     </div>
     <p class="cline">New time = time you shot × density you want ÷ density you got. A rule of thumb, close for small changes. For a big jump, check your film's curve.</p>
+  </section>
+  <section class="card" id="c-chem" aria-label="Chemistry">
+    <div class="out"><p class="lbl" id="ch-lbl">Dev time</p><p class="big" id="ch-time"></p><p class="cline" id="ch-work"></p></div>
+    <div class="row2">
+      <div class="f"><label for="ch-now">Chem temp now (°F)</label><input class="in" id="ch-now" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="ch-want">Density you want</label><input class="in" id="ch-want" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <p class="lbl ch-h">Your test shot</p>
+    <div class="row3">
+      <div class="f"><label for="ch-got">Density</label><input class="in" id="ch-got" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="ch-dev">Dev time</label><input class="in" id="ch-dev" autocomplete="off" placeholder="m:ss"></div>
+      <div class="f"><label for="ch-then">Temp °F</label><input class="in" id="ch-then" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <p class="cline">Chart: CAN-RT-14P001 development guide, 62 to 84°F. Rule of thumb: density goes with dev time. To fix a bad exposure, use Corrected time above, not dev time.</p>
   </section>
   </div>
   <div class="stp" id="sp-scale" role="tabpanel" aria-labelledby="st-scale" hidden>
@@ -1295,7 +1310,7 @@ function freshData() {
     settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinf: { ...REINF_DEF }, coll: COLL_DEF, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
     cameras: [],
     shots: [],
-    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, sub: 'time', lastBackup: null }
+    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, chem: {}, sub: 'time', lastBackup: null }
   };
 }
 function cleanCam(c) {
@@ -1338,6 +1353,7 @@ function cleanData(o) {
     ['of', 'nf'].forEach(k => { if (FILM_DEF[u.scale[k]]) du.scale[k] = u.scale[k]; });
   }
   if (u.dens && typeof u.dens === 'object') ['old', 'got', 'want'].forEach(k => { if (isPos(u.dens[k])) du.dens[k] = u.dens[k]; });
+  if (u.chem && typeof u.chem === 'object') ['now', 'then', 'got', 'want', 'dev'].forEach(k => { if (isPos(u.chem[k])) du.chem[k] = u.chem[k]; });
   if (SUBS.includes(u.sub)) du.sub = u.sub;
   if (isWhen(u.lastBackup)) du.lastBackup = u.lastBackup;
   return d;
@@ -1364,6 +1380,26 @@ function scaleSec({ oldSec, oldCi, newCi, oldSfd, newSfd, oldT, newT, hvl, oldFf
 const ugMm = (f, ofd, sfd) => f * ofd / (sfd - ofd);
 /* density correction, the field rule of thumb: the new time is the old time × density wanted ÷ density got */
 const densSec = (oldSec, got, want) => oldSec * want / got;
+/* the manual development guide in CAN-RT-14P001 Appendix 3: developer °F and time in seconds */
+const DEV_CHART = [[62, 465], [64, 405], [66, 345], [68, 300], [70, 260], [72, 220], [74, 195], [76, 165], [78, 140], [80, 120], [82, 105], [84, 90]];
+/* the chart time at a temperature, read straight between rows; null off the chart */
+function devChart(f) {
+  if (!isNum(f) || f < DEV_CHART[0][0] || f > DEV_CHART[DEV_CHART.length - 1][0]) return null;
+  for (let i = 1; i < DEV_CHART.length; i++) {
+    const [f0, s0] = DEV_CHART[i - 1], [f1, s1] = DEV_CHART[i];
+    if (f <= f1) return s0 + (s1 - s0) * (f - f0) / (f1 - f0);
+  }
+  return null;
+}
+const agitateSec = f => f > 80 ? 15 : f >= 72 ? 30 : 60;   // the chart: over 80°F every 15 s, 72 to 80°F every 30 s, under 72°F every 60 s
+/* the test shot's dev time as a share of the chart time then, scaled by density wanted ÷ density got (a rule of thumb),
+   applied to the chart time now. far: under half or over double the chart time, which points at the exposure */
+function devSuggest(testSec, testF, got, want, nowF) {
+  const then = devChart(testF), now = devChart(nowF);
+  if (!then || !now) return null;
+  const testPct = testSec / then, newPct = testPct * want / got;
+  return { testPct, newPct, chartNow: now, sec: newPct * now, far: newPct < 0.5 || newPct > 2 };
+}
 /* the Shots camera that goes with a Source: the picked camera if its isotope matches, else the first saved camera of that isotope, else none.
    No camera stays No camera, and X-ray keeps the pick for when a gamma source comes back */
 const camFor = (cams, id, src) => {
@@ -1735,7 +1771,7 @@ function renderShots() {
     : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(geo.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
   renderCards(src);
 }
-function renderCards(src) { renderScale(src); renderUg(src); renderDens(); }
+function renderCards(src) { renderScale(src); renderUg(src); renderDens(); renderChem(); }
 /* the time you shot fills in from the Shot time tab until it is typed over */
 function renderDens() {
   const k = DB.ui.dens, auto = lastShot ? lastShot.sec : null, old = k.old || auto;
@@ -1754,6 +1790,36 @@ function renderDens() {
     : `${fmtTime(old)}${k.old ? '' : ' (Shot time tab)'} × ${nf(k.want, 2)} ÷ ${nf(k.got, 2)} · ${pct ? Math.abs(pct) + (pct > 0 ? '% more time' : '% less time') : 'same time'}`;
 }
 $('dn-oauto').addEventListener('click', () => { DB.ui.dens.old = null; saveData(); renderShots(); });
+/* chemistry: the chart time for the chem temp now, then, with a test shot, the dev time for the density wanted */
+function renderChem() {
+  const k = DB.ui.chem, then = k.then || k.now, deg = f => `${nf(f, 1)}°F`;
+  setVal('ch-now', k.now ? nf(k.now, 1) : '');
+  setVal('ch-want', k.want ? nf(k.want, 2) : '');
+  setVal('ch-got', k.got ? nf(k.got, 2) : '');
+  setVal('ch-dev', k.dev ? fmtTime(k.dev) : '');
+  setVal('ch-then', k.then ? nf(k.then, 1) : '');
+  $('ch-then').placeholder = k.now ? nf(k.now, 1) : '';   // blank: the same as now
+  const chart = devChart(k.now), off = f => `${deg(f)} is off the chart, which runs 62 to 84°F.`;
+  if (!k.now || !chart) {
+    $('ch-lbl').textContent = 'Dev time'; $('ch-time').textContent = '—';
+    $('ch-work').textContent = k.now ? off(k.now) : needs(['chem temp now']);
+    return;
+  }
+  const agit = `agitate every ${agitateSec(k.now)} s`, miss = [];
+  if (!k.got) miss.push('test density');
+  if (!k.dev) miss.push('test dev time');
+  if (!k.want) miss.push('density you want');
+  const r = miss.length ? null : devSuggest(k.dev, then, k.got, k.want, k.now);
+  if (!r) {   // the chart time alone, until the test shot is in
+    $('ch-lbl').textContent = 'Chart dev time'; $('ch-time').textContent = fmtTime(chart);
+    $('ch-work').textContent = `${deg(k.now)} · ${agit}. ` + (miss.length ? needs(miss) : off(then));
+    return;
+  }
+  const pc = v => Math.round(v * 100) + '%';
+  $('ch-lbl').textContent = 'New dev time'; $('ch-time').textContent = fmtTime(Math.round(r.sec / 5) * 5);
+  $('ch-work').textContent = `Test ${fmtTime(k.dev)} at ${deg(then)} = ${pc(r.testPct)} of chart · × ${nf(k.want, 2)} ÷ ${nf(k.got, 2)} = ${pc(r.newPct)} of ${fmtTime(chart)} at ${deg(k.now)} · ${agit}` +
+    (r.far ? (r.newPct > 2 ? '. Over double the chart time: check the exposure.' : '. Under half the chart time: check the exposure.') : '');
+}
 /* the camera card's numbers: F from the camera, reinforcement and OFD from the pipe and set-up, SOD = SFD − OFD, Ug = F × OFD ÷ SOD */
 function renderUg(src) {
   const u = DB.settings.units, f = (src.cam && src.cam.diag) || null, geo = geoNow(), sfd = geo.sfd, ofd = geo.ofd, a = thickNow().auto;
@@ -1811,6 +1877,8 @@ $('v-shots').addEventListener('input', e => {
     case 'k-ot': case 'k-nt': ui.scale[el.id.slice(2)] = pos ? toMm(pos, u.thick) : null; break;
     case 'dn-old': ui.dens.old = parseTime(el.value) || null; break;
     case 'dn-got': case 'dn-want': ui.dens[el.id.slice(3)] = pos; break;
+    case 'ch-now': case 'ch-then': case 'ch-got': case 'ch-want': ui.chem[el.id.slice(3)] = pos; break;
+    case 'ch-dev': ui.chem.dev = parseTime(el.value) || null; break;
     default: return;
   }
   saveData(); renderShots();
