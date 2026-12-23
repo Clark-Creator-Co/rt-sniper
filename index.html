@@ -220,6 +220,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .row3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .row2.pipe{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.row2.tech{grid-template-columns:minmax(0,1fr) 128px}
+.row2.tech.one{grid-template-columns:minmax(0,1fr)}
 .in{width:100%;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 10px;font:600 17px var(--body)}
 textarea.in{height:auto;min-height:96px;padding:8px 10px;font-weight:400;resize:vertical}
 .cline{font-size:14.5px;color:var(--muted);line-height:1.35}
@@ -293,7 +295,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="57251f39d5">
+<meta name="rt-sniper-version" content="4b91cc08ef">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -409,7 +411,10 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
   </section>
   <section class="card" id="c-time" aria-label="Shot time">
     <div class="out"><p class="lbl">Shot time</p><p class="big" id="s-time"></p><p class="cline" id="s-work"></p></div>
-    <div class="seg" role="group" aria-label="Set-up"><button type="button" data-pano="0" id="s-how0">Contact</button><button type="button" data-pano="1">Panoramic</button></div>
+    <div class="row2 tech" id="s-tech-r">
+      <div class="f"><label for="s-tech">Technique</label><select id="s-tech"></select></div>
+      <div class="f" id="s-coll-f"><span class="lb" id="s-coll-l">Collimator</span><div class="seg" role="group" aria-labelledby="s-coll-l"><button type="button" data-collon="1">On</button><button type="button" data-collon="0">Off</button></div></div>
+    </div>
     <div class="row2">
       <div class="f"><label for="s-film">Film</label><select id="s-film"></select></div>
       <div class="f"><label for="s-ff">Film factor (R)</label><input class="in" id="s-ff" inputmode="decimal" autocomplete="off"></div>
@@ -504,9 +509,10 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="f"><label for="n-film">Film</label><input class="in" id="n-film" autocomplete="off"></div>
       <div class="f"><label for="n-ff">Film factor (R)</label><input class="in" id="n-ff" inputmode="decimal" autocomplete="off"></div>
     </div>
+    <div class="f"><label for="n-tech">Technique</label><select id="n-tech"></select></div>
     <div class="row2">
       <div class="f"><label for="n-t" id="n-t-l">Thickness</label><input class="in" id="n-t" inputmode="decimal" autocomplete="off"></div>
-      <div class="f"><label for="n-how">Thickness from</label><select id="n-how"><option value="2 walls">2 walls</option><option value="panoramic">Panoramic</option><option value="typed">Typed</option></select></div>
+      <div class="f"><label for="n-how">Thickness from</label><select id="n-how"><option value="2 walls">2 walls</option><option value="1 wall">1 wall</option><option value="panoramic">Panoramic</option><option value="typed">Typed</option></select></div>
     </div>
     <div class="row2">
       <div class="f"><label for="n-pipe">Pipe size and schedule</label><input class="in" id="n-pipe" autocomplete="off"></div>
@@ -634,6 +640,9 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <div class="plist" id="pr-films"></div>
     <h3>Reinforcement by pipe size</h3>
     <div class="plist" id="pr-reinf"></div>
+    <h3>Collimator offset</h3>
+    <p class="cline">Contact shots (Tech 4): how far the source sits off the weld cap. 10 mm is on the technique sheet. Set 0 for no collimator.</p>
+    <div class="plist" id="pr-coll"></div>
     <h3>Isotopes</h3>
     <p class="adj-n"><span class="chk">Check with your procedure</span> Textbook values.</p>
     <div class="plist" id="pr-iso"></div>
@@ -943,8 +952,8 @@ function setSize(name) {
   S.id = pick.id; shot = 0;
 }
 $('size').innerHTML = SIZES.map(n => `<option value="${n}">${n}</option>`).join('');
-$('size').addEventListener('change', e => { setSize(e.target.value); update(); newPipe(); });
-$('tape').addEventListener('change', e => { S.id = e.target.value; shot = 0; update(); newPipe(); });
+$('size').addEventListener('change', e => { const k0 = cur.kind; setSize(e.target.value); update(); newPipe(k0); });
+$('tape').addEventListener('change', e => { const k0 = cur.kind; S.id = e.target.value; shot = 0; update(); newPipe(k0); });
 $('sch').addEventListener('change', e => { S.sch = e.target.value; update(); newPipe(); });
 $('code').addEventListener('change', e => { S.code = e.target.value; update(); });
 $('src').addEventListener('change', e => { S.src = e.target.value; camForSrc(); update(); if (curTab === 'shots') renderShots(); });
@@ -1253,6 +1262,7 @@ const ISOS = { ir192: 'Ir-192', se75: 'Se-75', co60: 'Co-60' };
 const ISO_DEF = { ir192: { g: 0.48, hvl: 12.7, half: 73.83 }, se75: { g: 0.203, hvl: 8, half: 119.78 }, co60: { g: 1.30, hvl: 21, half: 1925.3 } };
 const FILM_DEF = { CR: 1.2, D3: 6.5, D4: 4.5, D5: 2.5, D7: 2.0 };   // roentgens the film needs
 const REINF_DEF = { small: 2, mid: 3, large: 5 };                    // mm, picked by the pipe OD
+const COLL_DEF = 10;                                                 // mm, collimator offset from the technique sheet
 const UNIT_DEF = { sfd: 'in', thick: 'mm', diag: 'mm', ofd: 'mm' };
 const reinfGroup = odIn => odIn < 4.5 - 1e-9 ? 'small' : odIn <= 8.625 + 1e-9 ? 'mid' : 'large';
 function autoThick(wmm, odIn, panoramic, reinf) {
@@ -1271,7 +1281,7 @@ const decayRows = (ci0, assay, from, half) => Array.from({ length: 19 }, (_, i) 
 });
 const DKEY = 'rt-sniper:data:v1';
 const TABS = ['tapes', 'shots', 'cams', 'notes'];
-const HOWS = ['2 walls', 'panoramic', 'typed'];
+const HOWS = ['2 walls', '1 wall', 'panoramic', 'typed'];
 const isNum = v => typeof v === 'number' && isFinite(v);
 const isPos = v => isNum(v) && v > 0;
 const posOr = v => isPos(v) ? v : null;
@@ -1281,10 +1291,10 @@ const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
 const camName = c => [c.model, c.serial].filter(Boolean).join(' ') || 'Camera';
 function freshData() {
   return {
-    settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinf: { ...REINF_DEF }, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
+    settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinf: { ...REINF_DEF }, coll: COLL_DEF, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
     cameras: [],
     shots: [],
-    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, panoramic: false, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, sub: 'time', lastBackup: null }
+    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, sub: 'time', lastBackup: null }
   };
 }
 function cleanCam(c) {
@@ -1295,7 +1305,7 @@ function cleanShot(s) {
   if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !isWhen(s.at)) return null;
   return {
     id: s.id, at: s.at, cam: str(s.cam, 170), iso: ISOS[s.iso] ? s.iso : null, capsule: str(s.capsule, 80), ci: posOr(s.ci),
-    film: str(s.film, 20), ff: posOr(s.ff), tMm: posOr(s.tMm), how: HOWS.includes(s.how) ? s.how : 'typed', pipe: s.pipe ? str(s.pipe, 40) : null,
+    film: str(s.film, 20), ff: posOr(s.ff), tMm: posOr(s.tMm), how: HOWS.includes(s.how) ? s.how : 'typed', pipe: s.pipe ? str(s.pipe, 40) : null, tech: TECHS[s.tech] ? s.tech : null,
     sfdMm: posOr(s.sfdMm), sec: posOr(s.sec), dens: isPos(s.dens) && s.dens < 10 ? s.dens : null,
     temp: isNum(s.temp) ? s.temp : null, dev: posOr(s.dev), notes: str(s.notes, 4000)
   };
@@ -1309,6 +1319,7 @@ function cleanData(o) {
   Object.keys(ds.units).forEach(k => { if (s.units && MM[s.units[k]]) ds.units[k] = s.units[k]; });
   Object.keys(ds.films).forEach(k => { if (s.films && isPos(s.films[k])) ds.films[k] = s.films[k]; });
   Object.keys(ds.reinf).forEach(k => { if (s.reinf && isNum(s.reinf[k]) && s.reinf[k] >= 0) ds.reinf[k] = s.reinf[k]; });
+  if (isNum(s.coll) && s.coll >= 0 && s.coll <= 100) ds.coll = s.coll;
   Object.keys(ds.iso).forEach(k => ['g', 'hvl', 'half'].forEach(f => { if (s.iso && s.iso[k] && isPos(s.iso[k][f])) ds.iso[k][f] = s.iso[k][f]; }));
   if (Array.isArray(o.cameras)) d.cameras = o.cameras.map(cleanCam).filter(Boolean);
   if (Array.isArray(o.shots)) d.shots = o.shots.map(cleanShot).filter(Boolean);
@@ -1317,7 +1328,8 @@ function cleanData(o) {
   if (typeof u.camId === 'string' && d.cameras.some(c => c.id === u.camId)) du.camId = u.camId;
   if (FILM_DEF[u.film]) du.film = u.film;
   ['sfd', 'thick'].forEach(k => { du[k] = posOr(u[k]); });
-  du.panoramic = u.panoramic === true;
+  du.tech = TECHS[u.tech] ? u.tech : u.panoramic === true ? 't1' : null;   // the old Panoramic switch becomes Tech 1
+  du.coll = u.coll !== false;
   if (u.noCam && ISOS[u.noCam.iso]) du.noCam.iso = u.noCam.iso;
   if (u.noCam) du.noCam.ci = posOr(u.noCam.ci);
   if (u.scale && typeof u.scale === 'object') {
@@ -1359,10 +1371,31 @@ const camFor = (cams, id, src) => {
   const m = cams.find(k => k.iso === src);
   return m ? m.id : null;
 };
-/* where the source sits sets the SFD: on the pipe (contact) = OD, in the center (panoramic) = OD ÷ 2,
-   set back (superimposed) = no fixed SFD. OFD runs from the film to the source side of what is read:
-   the film-side wall and its reinforcement, or the whole pipe when both walls are read (superimposed). */
-const autoGeo = (how, odMm, wallMm) => ({ sfd: how === 'contact' ? odMm : how === 'panoramic' ? odMm / 2 : null, ofd: how === 'superimposed' ? odMm : wallMm });
+/* the techniques of ASME V Article 2 (CAN-RT-14P001 Appendix 2), plus the socket weld gap shot.
+   walls: how many walls the beam goes through for the thickness; both: both walls are read */
+const TECHS = {
+  t4: { name: 'Contact · Tech 4', short: 'Tech 4', walls: 2 },
+  t5: { name: 'DWSI, source off the pipe · Tech 5', short: 'Tech 5', walls: 2 },
+  t1: { name: 'Panoramic · Tech 1', short: 'Tech 1', walls: 1 },
+  t2: { name: 'SWSI, source off-centre · Tech 2', short: 'Tech 2', walls: 1 },
+  t3: { name: 'SWSI, film inside · Tech 3', short: 'Tech 3', walls: 1 },
+  t6: { name: 'Elliptical · Tech 6', short: 'Tech 6', walls: 2, both: true },
+  t7: { name: 'Superimposed · Tech 7', short: 'Tech 7', walls: 2, both: true },
+  gap: { name: 'Gap shot (socket weld)', short: 'Gap shot', walls: 2, both: true }
+};
+const GAP_SFD = 228.6;   // mm: 9 in, the middle of the 8 to 10 in used for gap shots
+/* the technique in use: the one picked, or else what the tape shoots (A, B, C = superimposed) */
+const techOf = (tech, kind) => TECHS[tech] ? tech : kind === 'abc' ? 't7' : 't4';
+/* a new kind of tape: the A, B, C tape reads both walls, a clock tape doesn't shoot Tech 6 or 7 */
+const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 't7') : (tech === 't6' || tech === 't7' ? 't4' : tech);
+/* SFD and OFD as on the technique sheet. r = reinforcement (cap + root), c = collimator offset.
+   Contact: the source sits in the collimator on the weld cap, SOD = c + cap + OD − wall − root and OFD = root + wall + cap, so SFD = OD + c + r.
+   Panoramic: the source is centred, SOD = ID ÷ 2 − root, so SFD = OD ÷ 2 + cap.
+   Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + root. Tech 2, 3, 5, 6 and 7 have no set SFD: it is typed */
+const autoGeo = (tech, odMm, wallMm, r, c) => ({
+  sfd: tech === 't4' ? odMm + c + r : tech === 't1' ? odMm / 2 + r / 2 : tech === 'gap' ? GAP_SFD : null,
+  ofd: TECHS[tech].both ? odMm + r : wallMm + r
+});
 function fmtTime(sec) {
   if (!isNum(sec) || sec < 0) return '—';
   if (sec > 86400) return 'Over 24 h';
@@ -1379,9 +1412,9 @@ function parseTime(t) {
 }
 /* a note copies the camera details, so deleting the camera later leaves the note as it was. It keeps the pipe size and schedule
    even when the thickness was typed. The density is added later, once the film is read */
-function makeShot(id, at, src, film, ff, th, sfdMm, sec) {
+function makeShot(id, at, src, film, ff, th, sfdMm, sec, tech) {
   return cleanShot({ id, at, cam: src.cam ? camName(src.cam) : 'No camera', iso: src.iso, capsule: src.cam ? src.cam.capsule : '', ci: src.ci,
-    film, ff, tMm: th.mm, how: th.how, pipe: th.pipe, sfdMm, sec, dens: null, temp: null, dev: null, notes: '' });
+    film, ff, tMm: th.mm, how: th.how, pipe: th.pipe, tech, sfdMm, sec, dens: null, temp: null, dev: null, notes: '' });
 }
 /* ---------- end shots pure ---------- */
 
@@ -1423,6 +1456,8 @@ function renderPrefs() {
   $('pr-reinf').innerHTML = Object.keys(REINF_DEF).map(k => `<div class="prow"><span class="pl">${REINF_L[k]}</span>` +
     `${numIn(`data-reinf="${k}"`, len(st.reinf[k], tu), REINF_L[k] + ' reinforcement in ' + tu)}<span class="pu">${tu}</span>` +
     `<button type="button" class="tool rst" data-rreinf="${k}"${st.reinf[k] === REINF_DEF[k] ? ' hidden' : ''}>Reset to ${len(REINF_DEF[k], tu)} ${tu}</button></div>`).join('');
+  $('pr-coll').innerHTML = `<div class="prow"><span class="pl">Offset</span>${numIn('data-coll="1"', len(st.coll, tu), 'Collimator offset in ' + tu)}<span class="pu">${tu}</span>` +
+    `<button type="button" class="tool rst" data-rcoll="1"${st.coll === COLL_DEF ? ' hidden' : ''}>Reset to ${len(COLL_DEF, tu)} ${tu}</button></div>`;
   $('pr-iso').innerHTML = Object.keys(ISO_DEF).map(k => `<div class="pgrp"><b>${ISOS[k]}</b>` +
     Object.keys(ISO_F).map(f => `<div class="prow"><span class="pl">${ISO_F[f][0]}</span>` +
       `${numIn(`data-iso="${k}.${f}"`, nf(st.iso[k][f], 3), ISOS[k] + ' ' + ISO_F[f][0] + ' in ' + ISO_F[f][1])}<span class="pu">${ISO_F[f][1]}</span></div>`).join('') +
@@ -1433,12 +1468,14 @@ function syncResets() {
   const st = DB.settings;
   document.querySelectorAll('[data-rfilm]').forEach(b => { b.hidden = st.films[b.dataset.rfilm] === FILM_DEF[b.dataset.rfilm]; });
   document.querySelectorAll('[data-rreinf]').forEach(b => { b.hidden = st.reinf[b.dataset.rreinf] === REINF_DEF[b.dataset.rreinf]; });
+  document.querySelectorAll('[data-rcoll]').forEach(b => { b.hidden = st.coll === COLL_DEF; });
   document.querySelectorAll('[data-riso]').forEach(b => { b.hidden = isoSame(b.dataset.riso); });
 }
 $('p-prefs').addEventListener('input', e => {
   const el = e.target, v = num(el.value), st = DB.settings;
   if (el.dataset.film) { if (!(v > 0)) return; st.films[el.dataset.film] = v; }
   else if (el.dataset.reinf) { if (v === null || v < 0) return; st.reinf[el.dataset.reinf] = toMm(v, st.units.thick); }
+  else if (el.dataset.coll) { if (v === null || v < 0 || toMm(v, st.units.thick) > 100) return; st.coll = toMm(v, st.units.thick); }
   else if (el.dataset.iso) { const [k, f] = el.dataset.iso.split('.'); if (!(v > 0)) return; st.iso[k][f] = v; }
   else return;
   saveData(); syncResets();
@@ -1448,6 +1485,7 @@ $('p-prefs').addEventListener('change', e => {
   const el = e.target, st = DB.settings;
   if (el.dataset.film) el.value = nf(st.films[el.dataset.film], 3);
   else if (el.dataset.reinf) el.value = len(st.reinf[el.dataset.reinf], st.units.thick);
+  else if (el.dataset.coll) el.value = len(st.coll, st.units.thick);
   else if (el.dataset.iso) { const [k, f] = el.dataset.iso.split('.'); el.value = nf(st.iso[k][f], 3); }
 });
 $('p-prefs').addEventListener('click', e => {
@@ -1456,6 +1494,7 @@ $('p-prefs').addEventListener('click', e => {
   if (d.unit) st.units[d.unit] = d.u;
   else if (d.rfilm) st.films[d.rfilm] = FILM_DEF[d.rfilm];
   else if (d.rreinf) st.reinf[d.rreinf] = REINF_DEF[d.rreinf];
+  else if (d.rcoll) st.coll = COLL_DEF;
   else if (d.riso) st.iso[d.riso] = { ...ISO_DEF[d.riso] };
   else return;
   saveData(); renderPrefs(); renderTab();
@@ -1617,15 +1656,16 @@ function srcNow() {
   const iso = ISOS[S.src] ? S.src : 'ir192', cam = DB.cameras.find(c => c.id === DB.ui.camId && c.iso === iso) || null, p = DB.settings.iso[iso];
   return { cam, iso, g: p.g, hvl: p.hvl, half: p.half, ci: cam ? ciToday(cam) : DB.ui.noCam.ci };
 }
+const techNow = () => techOf(DB.ui.tech, cur.kind);
 function thickNow() {
-  const P = pipeNow(), a = autoThick(P.wmm, P.odIn, DB.ui.panoramic, DB.settings.reinf), pipe = `${cur.name} ${schLabel(S.sch)}`;
-  return DB.ui.thick ? { mm: DB.ui.thick, how: 'typed', auto: a, pipe } : { mm: a.mm, how: DB.ui.panoramic ? 'panoramic' : '2 walls', auto: a, pipe };
+  const P = pipeNow(), t = techNow(), one = TECHS[t].walls === 1, a = autoThick(P.wmm, P.odIn, one, DB.settings.reinf), pipe = `${cur.name} ${schLabel(S.sch)}`;
+  return DB.ui.thick ? { mm: DB.ui.thick, how: 'typed', auto: a, pipe } : { mm: a.mm, how: t === 't1' ? 'panoramic' : one ? '1 wall' : '2 walls', auto: a, pipe };
 }
-/* the SFD and OFD in use: what was typed, or else the auto value for where the source sits */
+/* the SFD and OFD in use: what was typed, or else the technique sheet's value for the technique */
 function geoNow() {
-  const P = pipeNow(), ui = DB.ui, how = ui.panoramic ? 'panoramic' : cur.kind === 'abc' ? 'superimposed' : 'contact';
-  const auto = autoGeo(how, P.odMm, autoThick(P.wmm, P.odIn, true, DB.settings.reinf).mm);
-  return { how, auto, sfd: ui.sfd || auto.sfd, ofd: auto.ofd };
+  const P = pipeNow(), ui = DB.ui, tech = techNow(), r = DB.settings.reinf[reinfGroup(P.odIn)];
+  const auto = autoGeo(tech, P.odMm, P.wmm, r, ui.coll ? DB.settings.coll : 0);   // collimator off: the source sits on the cap
+  return { tech, r, od: P.odMm, auto, sfd: ui.sfd || auto.sfd, ofd: auto.ofd };
 }
 /* Shots has three tabs of its own: Shot time (with Ug and Decay), Density and Scale */
 function showSub() {
@@ -1662,26 +1702,32 @@ function renderShots() {
   setVal('s-sfd', lenVal(geo.sfd, u.sfd));
   $('s-t-l').textContent = `Thickness (${u.thick})`;
   setVal('s-t', len(th.mm, u.thick));
-  // set-up switch: the first button is what the tape shoots, the second is panoramic
-  $('s-how0').textContent = cur.kind === 'abc' ? 'Superimposed' : 'Contact';
-  document.querySelectorAll('[data-pano]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.pano === '1') === ui.panoramic));
+  if (!$('s-tech').options.length) $('s-tech').innerHTML = Object.keys(TECHS).map(k => `<option value="${k}">${TECHS[k].name}</option>`).join('');
+  $('s-tech').value = geo.tech;
+  // the collimator only moves the source on a contact shot
+  $('s-coll-f').hidden = geo.tech !== 't4'; $('s-tech-r').classList.toggle('one', geo.tech !== 't4');
+  document.querySelectorAll('[data-collon]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.collon === '1') === ui.coll));
   // "auto" sits in a box that fills itself in; "Use auto" replaces it once the box is typed over
   $('s-sfd-a').hidden = !!ui.sfd || !geo.auto.sfd;
   $('s-sauto').hidden = !(ui.sfd && geo.auto.sfd);
   $('s-t-a').hidden = th.how === 'typed';
   $('s-tauto').hidden = th.how !== 'typed';
-  const sTxt = ui.sfd ? (geo.auto.sfd ? `SFD typed, auto is ${len(geo.auto.sfd, u.sfd)} ${u.sfd}` : 'SFD typed')
-    : geo.auto.sfd ? `SFD = ${geo.how === 'panoramic' ? 'OD ÷ 2' : 'OD'}` : 'Superimposed: type the SFD you set';
+  const sm = v => `${len(v, u.ofd)} ${u.ofd}`, autoTxt = { t4: ui.coll ? `SFD = OD + ${sm(DB.settings.coll)} collimator + ${sm(geo.r)} reinf` : `SFD = OD + ${sm(geo.r)} reinf, no collimator`,
+    t1: `SFD = OD ÷ 2 + ${sm(geo.r / 2)} cap`, gap: `SFD ${len(GAP_SFD, u.sfd)} ${u.sfd} for a gap shot` }[geo.tech];
+  const sTxt = ui.sfd ? (geo.auto.sfd ? `SFD typed, auto is ${len(geo.auto.sfd, u.sfd)} ${u.sfd}` : 'SFD typed') : autoTxt || 'type the SFD you set';
+  // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
+  const dwTxt = geo.tech !== 't6' && geo.tech !== 't7' ? '' : geo.od > 88.9 + 1e-6 ? ' · Tech 6 and 7 are for 3.5 in OD and under'
+    : ` · sheet: SOD at least 10 × OD = ${len(10 * geo.od, u.sfd)} ${u.sfd}`;
   const tTxt = th.how === 'typed' ? `thickness typed, auto is ${len(a.mm, u.thick)} ${u.thick}`
     : `thickness = ${a.walls} × ${len(a.wall, u.thick, 1)} + ${len(a.reinf, u.thick)}`;
-  $('s-geo').textContent = `${sTxt} · ${tTxt}`;
+  $('s-geo').textContent = `${sTxt} · ${tTxt}${dwTxt}`;
   const miss = src.xray ? ['xray'] : [];
   if (!src.xray && !(src.ci > 0)) miss.push('Ci');
   if (!(geo.sfd > 0)) miss.push('SFD');
   if (!(th.mm > 0)) miss.push('thickness');
   const sec = miss.length ? NaN : shotSec({ ff, sfdMm: geo.sfd, tMm: th.mm, ci: src.ci, g: src.g, hvl: src.hvl });
   $('s-time').textContent = fmtTime(sec);
-  lastShot = miss.length ? null : { sec, src, film, ff, th, sfdMm: geo.sfd };
+  lastShot = miss.length ? null : { sec, src, film, ff, th, sfdMm: geo.sfd, tech: geo.tech };
   $('s-save').disabled = !lastShot;
   $('s-msg').textContent = '';   // a "Saved" message only stays until something changes
   $('s-work').textContent = src.xray ? 'Shot time is worked for gamma. Pick Ir-192, Se-75 or Co-60 in Source.' : miss.length ? needs(miss)
@@ -1778,23 +1824,28 @@ $('v-shots').addEventListener('change', e => {
       break;
     }
     case 's-film': ui.film = el.value; break;
+    case 's-tech': ui.tech = el.value; ui.thick = ui.sfd = null; break;   // a new technique: typed SFD and thickness were for the old one
     case 'k-of': case 'k-nf': ui.scale[el.id.slice(2)] = el.value || null; break;
     default: renderShots(); return;   // a text field was left: show its tidy value
   }
   saveData(); renderShots();
 });
 $('s-tauto').addEventListener('click', () => { DB.ui.thick = null; saveData(); renderShots(); });
-/* a new set-up, pipe or tape: typed shot values were for the old one, so they go back to auto */
-document.querySelectorAll('[data-pano]').forEach(b => b.addEventListener('click', () => {
-  const p = b.dataset.pano === '1';
-  if (DB.ui.panoramic === p) return;
-  DB.ui.panoramic = p; DB.ui.thick = DB.ui.sfd = null;
+document.querySelectorAll('[data-collon]').forEach(b => b.addEventListener('click', () => {
+  const on = b.dataset.collon === '1';
+  if (DB.ui.coll === on) return;
+  DB.ui.coll = on; DB.ui.sfd = null;   // the SFD goes back to auto, with or without the collimator
   saveData(); renderShots();
 }));
-function newPipe() { DB.ui.thick = DB.ui.sfd = null; saveData(); if (curTab === 'shots') renderShots(); }
+/* a new set-up, pipe or tape: typed shot values were for the old one, so they go back to auto */
+/* k0: the kind of tape before the change. Moving to or from the A, B, C tape moves a picked technique with it */
+function newPipe(k0) {
+  if (k0 && DB.ui.tech && cur.kind !== k0) DB.ui.tech = techForKind(DB.ui.tech, cur.kind);
+  DB.ui.thick = DB.ui.sfd = null; saveData(); if (curTab === 'shots') renderShots();
+}
 $('s-save').addEventListener('click', () => {
   if (!lastShot) return;
-  const x = lastShot, rec = makeShot(newId(), new Date().toISOString(), x.src, x.film, x.ff, x.th, x.sfdMm, x.sec);
+  const x = lastShot, rec = makeShot(newId(), new Date().toISOString(), x.src, x.film, x.ff, x.th, x.sfdMm, x.sec, x.tech);
   DB.shots.unshift(rec);
   saveData();
   $('s-msg').textContent = `Saved to Notes: ${fmtTime(rec.sec)}.`;
@@ -1802,6 +1853,7 @@ $('s-save').addEventListener('click', () => {
 
 /* ---------- notes: saved shots ---------- */
 let noteEdit = null, noteDel = null;
+$('n-tech').innerHTML = '<option value="">–</option>' + Object.keys(TECHS).map(k => `<option value="${k}">${TECHS[k].name}</option>`).join('');
 const localDT = iso => { const d = new Date(iso); return `${todayYmd(d)}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const shortWhen = iso => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 function renderNotes() {
@@ -1812,7 +1864,7 @@ function renderNotes() {
   $('n-list').innerHTML = DB.shots.length ? DB.shots.map(s =>
     `<button type="button" class="crow" data-note="${esc(s.id)}"><span class="cn">${esc(s.cam || 'No camera')}</span><span class="ci">${fmtTime(s.sec)}</span>` +
     `<span class="cp">${s.pipe ? esc(s.pipe) + ' · ' : ''}Density ${s.dens ? nf(s.dens, 2) : '—'}</span>` +
-    `<span class="cd">${esc(shortWhen(s.at))} · ${s.tMm ? len(s.tMm, u.thick) + ' ' + u.thick : 'no thickness'}${s.film ? ' · ' + esc(s.film) : ''}` +
+    `<span class="cd">${esc(shortWhen(s.at))}${s.tech ? ' · ' + TECHS[s.tech].short : ''} · ${s.tMm ? len(s.tMm, u.thick) + ' ' + u.thick : 'no thickness'}${s.film ? ' · ' + esc(s.film) : ''}` +
     `${s.temp !== null ? ' · ' + nf(s.temp, 1) + ' °F' : ''}</span></button>`).join('')
     : '<p class="empty">No saved shots yet. Use Save shot on the Shots tab.</p>';
 }
@@ -1832,6 +1884,7 @@ function openNote(id) {
   $('n-t-l').textContent = `Thickness (${u.thick})`;
   $('n-t').value = lenVal(s.tMm, u.thick);
   $('n-how').value = s.how;
+  $('n-tech').value = s.tech || '';
   $('n-pipe').value = s.pipe || '';
   $('n-dens').value = s.dens ? nf(s.dens, 2) : '';
   $('n-sfd-l').textContent = `SFD (${u.sfd})`;
@@ -1864,7 +1917,7 @@ $('n-form').addEventListener('submit', e => {
   const dt = val('n-dens'), dens = dt ? num(dt) : null;
   if (dt && !(dens > 0 && dens < 10)) return say('Check the density.');
   const rec = cleanShot({ id: noteEdit, at: at.toISOString(), cam: val('n-cam'), iso: $('n-iso').value || null, capsule: val('n-capsule'), ci: got.ci,
-    film: val('n-film'), ff: got.ff, tMm: got.t ? toMm(got.t, u.thick) : null, how: $('n-how').value, pipe: val('n-pipe') || null,
+    film: val('n-film'), ff: got.ff, tMm: got.t ? toMm(got.t, u.thick) : null, how: $('n-how').value, pipe: val('n-pipe') || null, tech: $('n-tech').value || null,
     sfdMm: got.sfd ? toMm(got.sfd, u.sfd) : null, sec: got.sec, dens, temp, dev: got.dev, notes: $('n-notes').value });
   const i = DB.shots.findIndex(s => s.id === noteEdit);
   if (i >= 0) DB.shots[i] = rec;
