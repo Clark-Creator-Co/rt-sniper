@@ -265,7 +265,12 @@ details.more[open]{display:flex;flex-direction:column;gap:8px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 3.2em;align-items:center;gap:6px 8px}
 .prow .pl{font:600 16px/1.25 var(--display)}
 .prow .seg{grid-column:2/-1}
-.pr-rby{margin-bottom:10px}
+.rtab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.rtab th,.rtab td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+.rtab thead th{font:600 13px/1.25 var(--display);color:var(--muted)}
+.rtab th[scope="row"],.rtab thead th:first-child{text-align:left;font:600 15px/1.25 var(--display);color:inherit}
+.rtab thead th:first-child{font-size:13px;color:var(--muted)}
+.rtab td:last-child{font-weight:700}
 .prow .pu{font-size:14px;color:var(--muted)}
 .prow .rst{grid-column:1/-1;justify-self:start;min-height:40px;font-size:15px}
 .pgrp{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--line);padding-left:10px}
@@ -307,7 +312,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="1118d3a26e">
+<meta name="rt-sniper-version" content="b0749ec29d">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -662,9 +667,16 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <p class="cline">Roentgens the film needs. A change here or on the Shots tab stays until you reset it.</p>
     <div class="plist" id="pr-films"></div>
     <h3>Reinforcement</h3>
-    <p class="cline" id="pr-rnote"></p>
-    <div class="seg pr-rby" id="pr-rby" role="group" aria-label="Reinforcement"></div>
-    <div class="plist" id="pr-reinf"></div>
+    <p class="cline">The most cap and root allowed, by wall (B31.3 Table 341.3.2). The shot time, SFD and OFD add the total on B31.3 and B31.4, and only the external (cap) on Z662. To use another amount, type over the thickness on Shots.</p>
+    <table class="rtab">
+      <thead><tr><th scope="col">Wall</th><th scope="col">Internal</th><th scope="col">External</th><th scope="col">Total</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">6 mm and under</th><td>1.5</td><td>1.5</td><td>3.0</td></tr>
+        <tr><th scope="row">Over 6 up to 13 mm</th><td>3.0</td><td>3.0</td><td>6.0</td></tr>
+        <tr><th scope="row">Over 13 up to 25 mm</th><td>4.0</td><td>4.0</td><td>8.0</td></tr>
+        <tr><th scope="row">Over 25 mm</th><td>5.0</td><td>5.0</td><td>10.0</td></tr>
+      </tbody>
+    </table>
     <h3>Collimator offset</h3>
     <p class="cline">Contact shots (Tech 4 and 5): how far the source sits off the weld cap. 10 mm is on the technique sheet. Set 0 for no collimator.</p>
     <div class="plist" id="pr-coll"></div>
@@ -1289,14 +1301,15 @@ const ISOS = { ir192: 'Ir-192', se75: 'Se-75', co60: 'Co-60' };
 /* textbook starting values, all editable in Settings: output in R·m² per Ci·h, HVL in steel in mm, half-life in days */
 const ISO_DEF = { ir192: { g: 0.48, hvl: 12.7, half: 73.83 }, se75: { g: 0.203, hvl: 8, half: 119.78 }, co60: { g: 1.30, hvl: 21, half: 1925.3 } };
 const FILM_DEF = { CR: 1.2, D3: 6.5, D4: 4.5, D5: 2.5, D7: 2.0 };   // roentgens the film needs
-const REINF_DEF = { small: 2, mid: 3, large: 5 };                    // mm, picked by the pipe OD, when set "By pipe size"
 const COLL_DEF = 10;                                                 // mm, collimator offset from the technique sheet
 const UNIT_DEF = { sfd: 'in', thick: 'mm', diag: 'mm', ofd: 'mm', pipe: 'mm' };
 const UNIT_OPTS = { pipe: ['in', 'mm'] };                            // the schedule list, pipe and wire sizes: mm or in only
 const unitOpts = k => UNIT_OPTS[k] || Object.keys(MM);
-/* B31.3 Table 341.3.2 (criterion L, metric steps): the most cap and root allowed together, in mm, for a wall in mm */
+/* B31.3 Table 341.3.2 (criterion L, metric steps): the most cap and root allowed together, in mm, for a wall in mm.
+   The Hellcat reinforcement chart: the shot time, SFD and OFD use it for every code */
 function capRootMax(wmm) { return wmm <= 6 ? 3 : wmm <= 13 ? 6 : wmm <= 25 ? 8 : 10; }
-const reinfGroup = odIn => odIn < 4.5 - 1e-9 ? 'small' : odIn <= 8.625 + 1e-9 ? 'mid' : 'large';
+/* what the shot time, SFD and OFD add: the chart's total (internal + external), or on Z662 the cap alone, the external column (half the total) */
+function chartReinf(code, wmm) { const t = capRootMax(wmm); return code === 'z662' ? { mm: t / 2, what: 'cap' } : { mm: t, what: 'cap and root' }; }
 function autoThick(wmm, panoramic, r) {
   const walls = panoramic ? 1 : 2;
   return { walls, wall: wmm, reinf: r, mm: walls * wmm + r };
@@ -1323,7 +1336,7 @@ const str = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
 const camName = c => [c.model, c.serial].filter(Boolean).join(' ') || 'Camera';
 function freshData() {
   return {
-    settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinfBy: 'code', reinf: { ...REINF_DEF }, coll: COLL_DEF, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
+    settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, coll: COLL_DEF, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
     cameras: [],
     shots: [],
     ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, chem: {}, sub: 'time', lastBackup: null }
@@ -1349,9 +1362,7 @@ function cleanData(o) {
   if (!o || typeof o !== 'object') return d;
   const s = o.settings && typeof o.settings === 'object' ? o.settings : {}, ds = d.settings;
   Object.keys(ds.units).forEach(k => { if (s.units && unitOpts(k).includes(s.units[k])) ds.units[k] = s.units[k]; });
-  if (s.reinfBy === 'size') ds.reinfBy = 'size';
   Object.keys(ds.films).forEach(k => { if (s.films && isPos(s.films[k])) ds.films[k] = s.films[k]; });
-  Object.keys(ds.reinf).forEach(k => { if (s.reinf && isNum(s.reinf[k]) && s.reinf[k] >= 0) ds.reinf[k] = s.reinf[k]; });
   if (isNum(s.coll) && s.coll >= 0 && s.coll <= 100) ds.coll = s.coll;
   Object.keys(ds.iso).forEach(k => ['g', 'hvl', 'half'].forEach(f => { if (s.iso && s.iso[k] && isPos(s.iso[k][f])) ds.iso[k][f] = s.iso[k][f]; }));
   if (Array.isArray(o.cameras)) d.cameras = o.cameras.map(cleanCam).filter(Boolean);
@@ -1497,7 +1508,6 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab
 
 /* ---------- settings ---------- */
 const UNIT_L = { sfd: 'SFD (source to film)', thick: 'Thickness and reinforcement', diag: 'Capsule diagonal', ofd: 'OFD (object to film)', pipe: 'Schedule, pipe and wire sizes' };
-const REINF_L = { small: 'Under 4 in (¾ to 3 in)', mid: '4 to 8 in', large: '10 in and up' };
 const ISO_F = { g: ['Output', 'R·m² per Ci·h'], hvl: ['HVL in steel', 'mm'], half: ['Half-life', 'days'] };
 const numIn = (attrs, val, label) => `<input class="in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" ${attrs} value="${esc(val)}" aria-label="${esc(label)}">`;
 const isoSame = k => Object.keys(ISO_F).every(f => DB.settings.iso[k][f] === ISO_DEF[k][f]);
@@ -1507,16 +1517,8 @@ function renderPrefs() {
   $('pr-units').innerHTML = Object.keys(UNIT_L).map(k => `<div class="prow"><span class="pl">${UNIT_L[k]}</span>` +
     `<div class="seg" role="group" aria-label="${UNIT_L[k]} unit">` +
     unitOpts(k).map(u => `<button type="button" data-unit="${k}" data-u="${u}" aria-pressed="${st.units[k] === u}">${u}</button>`).join('') + '</div></div>').join('');
-  const bySize = st.reinfBy === 'size';
-  $('pr-rnote').textContent = bySize ? 'Your own amount for each pipe size.'
-    : 'The most the code allows for the wall, as the wire working counts it. B31.3: cap and root (Table 341.3.2). B31.4: the cap and root set on the card. Z662: the crown.';
-  $('pr-rby').innerHTML = [['code', 'Code max'], ['size', 'By pipe size']].map(([k, t]) => `<button type="button" data-rby="${k}" aria-pressed="${st.reinfBy === k}">${t}</button>`).join('');
-  $('pr-reinf').hidden = !bySize;
   $('pr-films').innerHTML = Object.keys(FILM_DEF).map(k => `<div class="prow"><span class="pl">${k}</span>${numIn(`data-film="${k}"`, nf(st.films[k], 3), k + ' film factor')}` +
     `<button type="button" class="tool rst" data-rfilm="${k}"${st.films[k] === FILM_DEF[k] ? ' hidden' : ''}>Reset to ${nf(FILM_DEF[k], 3)}</button></div>`).join('');
-  $('pr-reinf').innerHTML = Object.keys(REINF_DEF).map(k => `<div class="prow"><span class="pl">${REINF_L[k]}</span>` +
-    `${numIn(`data-reinf="${k}"`, len(st.reinf[k], tu), REINF_L[k] + ' reinforcement in ' + tu)}<span class="pu">${tu}</span>` +
-    `<button type="button" class="tool rst" data-rreinf="${k}"${st.reinf[k] === REINF_DEF[k] ? ' hidden' : ''}>Reset to ${len(REINF_DEF[k], tu)} ${tu}</button></div>`).join('');
   $('pr-coll').innerHTML = `<div class="prow"><span class="pl">Offset</span>${numIn('data-coll="1"', len(st.coll, tu), 'Collimator offset in ' + tu)}<span class="pu">${tu}</span>` +
     `<button type="button" class="tool rst" data-rcoll="1"${st.coll === COLL_DEF ? ' hidden' : ''}>Reset to ${len(COLL_DEF, tu)} ${tu}</button></div>`;
   $('pr-iso').innerHTML = Object.keys(ISO_DEF).map(k => `<div class="pgrp"><b>${ISOS[k]}</b>` +
@@ -1528,14 +1530,12 @@ function renderPrefs() {
 function syncResets() {
   const st = DB.settings;
   document.querySelectorAll('[data-rfilm]').forEach(b => { b.hidden = st.films[b.dataset.rfilm] === FILM_DEF[b.dataset.rfilm]; });
-  document.querySelectorAll('[data-rreinf]').forEach(b => { b.hidden = st.reinf[b.dataset.rreinf] === REINF_DEF[b.dataset.rreinf]; });
   document.querySelectorAll('[data-rcoll]').forEach(b => { b.hidden = st.coll === COLL_DEF; });
   document.querySelectorAll('[data-riso]').forEach(b => { b.hidden = isoSame(b.dataset.riso); });
 }
 $('p-prefs').addEventListener('input', e => {
   const el = e.target, v = num(el.value), st = DB.settings;
   if (el.dataset.film) { if (!(v > 0)) return; st.films[el.dataset.film] = v; }
-  else if (el.dataset.reinf) { if (v === null || v < 0) return; st.reinf[el.dataset.reinf] = toMm(v, st.units.thick); }
   else if (el.dataset.coll) { if (v === null || v < 0 || toMm(v, st.units.thick) > 100) return; st.coll = toMm(v, st.units.thick); }
   else if (el.dataset.iso) { const [k, f] = el.dataset.iso.split('.'); if (!(v > 0)) return; st.iso[k][f] = v; }
   else return;
@@ -1545,7 +1545,6 @@ $('p-prefs').addEventListener('input', e => {
 $('p-prefs').addEventListener('change', e => {
   const el = e.target, st = DB.settings;
   if (el.dataset.film) el.value = nf(st.films[el.dataset.film], 3);
-  else if (el.dataset.reinf) el.value = len(st.reinf[el.dataset.reinf], st.units.thick);
   else if (el.dataset.coll) el.value = len(st.coll, st.units.thick);
   else if (el.dataset.iso) { const [k, f] = el.dataset.iso.split('.'); el.value = nf(st.iso[k][f], 3); }
 });
@@ -1553,9 +1552,7 @@ $('p-prefs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const st = DB.settings, d = b.dataset;
   if (d.unit) st.units[d.unit] = d.u;
-  else if (d.rby) st.reinfBy = d.rby;
   else if (d.rfilm) st.films[d.rfilm] = FILM_DEF[d.rfilm];
-  else if (d.rreinf) st.reinf[d.rreinf] = REINF_DEF[d.rreinf];
   else if (d.rcoll) st.coll = COLL_DEF;
   else if (d.riso) st.iso[d.riso] = { ...ISO_DEF[d.riso] };
   else return;
@@ -1719,15 +1716,9 @@ function srcNow() {
   return { cam, iso, g: p.g, hvl: p.hvl, half: p.half, ci: cam ? ciToday(cam) : DB.ui.noCam.ci };
 }
 const techNow = () => techOf(DB.ui.tech, cur.kind);
-/* the reinforcement in the thickness and set-up. Code max (the default) is what the wire working counts for the code picked:
-   B31.3 the most cap and root allowed for the wall, B31.4 the cap and root set on the card, Z662 the crown. Or Settings: by pipe size */
-function reinfNow() {
-  const P = pipeNow();
-  if (DB.settings.reinfBy === 'size') return { mm: DB.settings.reinf[reinfGroup(P.odIn)], what: 'reinf' };
-  if (S.code === 'b313') return { mm: capRootMax(P.wmm), what: 'cap and root' };
-  if (S.code === 'b314') return { mm: (S.cap + S.root) * 25.4, what: 'cap and root' };
-  return { mm: crownNow(P.wmm), what: 'crown' };
-}
+/* the reinforcement in the thickness and set-up, from the reinforcement chart (B31.3 Table 341.3.2) by wall: the total on B31.3 and B31.4,
+   the cap alone on Z662. The wire on B31.4 and Z662 still counts that code's own cap, root or crown */
+const reinfNow = () => chartReinf(S.code, pipeNow().wmm);
 function thickNow() {
   const P = pipeNow(), t = techNow(), one = TECHS[t].walls === 1, R = reinfNow(), a = { ...autoThick(P.wmm, one, R.mm), what: R.what }, pipe = `${cur.name} ${schLabel(S.sch)}`;
   return DB.ui.thick ? { mm: DB.ui.thick, how: 'typed', auto: a, pipe } : { mm: a.mm, how: t === 't1' ? 'panoramic' : one ? '1 wall' : '2 walls', auto: a, pipe };
