@@ -305,7 +305,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="296fe3fed0">
+<meta name="rt-sniper-version" content="b03a88dbde">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -665,7 +665,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <h3>Reinforcement by pipe size</h3>
     <div class="plist" id="pr-reinf"></div>
     <h3>Collimator offset</h3>
-    <p class="cline">Contact shots (Tech 4): how far the source sits off the weld cap. 10 mm is on the technique sheet. Set 0 for no collimator.</p>
+    <p class="cline">Contact shots (Tech 4 and 5): how far the source sits off the weld cap. 10 mm is on the technique sheet. Set 0 for no collimator.</p>
     <div class="plist" id="pr-coll"></div>
     <h3>Isotopes</h3>
     <p class="adj-n"><span class="chk">Check with your procedure</span> Textbook values.</p>
@@ -1438,9 +1438,9 @@ const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 
 /* SFD and OFD as on the technique sheet. r = reinforcement (cap + root), c = collimator offset.
    Contact: the source sits in the collimator on the weld cap, SOD = c + cap + OD − wall − root and OFD = root + wall + cap, so SFD = OD + c + r.
    Panoramic: the source is centred, SOD = ID ÷ 2 − root, so SFD = OD ÷ 2 + cap.
-   Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + root. Tech 2, 3, 5, 6 and 7 have no set SFD: it is typed */
+   Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + root. Tech 5 (source off cap) sets up the same as Tech 4. Tech 2, 3, 6 and 7 have no set SFD: it is typed */
 const autoGeo = (tech, odMm, wallMm, r, c) => ({
-  sfd: tech === 't4' ? odMm + c + r : tech === 't1' ? odMm / 2 + r / 2 : tech === 'gap' ? GAP_SFD : null,
+  sfd: tech === 't4' || tech === 't5' ? odMm + c + r : tech === 't1' ? odMm / 2 + r / 2 : tech === 'gap' ? GAP_SFD : null,
   ofd: TECHS[tech].both ? odMm + r : wallMm + r
 });
 function fmtTime(sec) {
@@ -1751,8 +1751,9 @@ function renderShots() {
   setVal('s-t', len(th.mm, u.thick));
   if (!$('s-tech').options.length) $('s-tech').innerHTML = Object.keys(TECHS).map(k => `<option value="${k}">${TECHS[k].name}</option>`).join('');
   $('s-tech').value = geo.tech;
-  // the collimator only moves the source on a contact shot
-  $('s-coll-f').hidden = geo.tech !== 't4'; $('s-tech-r').classList.toggle('one', geo.tech !== 't4');
+  // the collimator only moves the source on Tech 4 and 5
+  const collT = geo.tech === 't4' || geo.tech === 't5';
+  $('s-coll-f').hidden = !collT; $('s-tech-r').classList.toggle('one', !collT);
   document.querySelectorAll('[data-collon]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.collon === '1') === ui.coll));
   // "auto" sits in a box that fills itself in; "Use auto" replaces it once the box is typed over
   $('s-sfd-a').hidden = !!ui.sfd || !geo.auto.sfd;
@@ -1760,7 +1761,7 @@ function renderShots() {
   $('s-t-a').hidden = th.how === 'typed';
   $('s-tauto').hidden = th.how !== 'typed';
   const sm = v => `${len(v, u.ofd)} ${u.ofd}`, autoTxt = { t4: ui.coll ? `SFD = OD + ${sm(DB.settings.coll)} collimator + ${sm(geo.r)} reinf` : `SFD = OD + ${sm(geo.r)} reinf, no collimator`,
-    t1: `SFD = OD ÷ 2 + ${sm(geo.r / 2)} cap`, gap: `SFD ${len(GAP_SFD, u.sfd)} ${u.sfd} for a gap shot` }[geo.tech];
+    t1: `SFD = OD ÷ 2 + ${sm(geo.r / 2)} cap`, gap: `SFD ${len(GAP_SFD, u.sfd)} ${u.sfd} for a gap shot` }[geo.tech === 't5' ? 't4' : geo.tech];
   const sTxt = ui.sfd ? (geo.auto.sfd ? `SFD typed, auto is ${len(geo.auto.sfd, u.sfd)} ${u.sfd}` : 'SFD typed') : autoTxt || 'type the SFD you set';
   // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
   const dwTxt = geo.tech !== 't6' && geo.tech !== 't7' ? '' : geo.od > 88.9 + 1e-6 ? ' · Tech 6 and 7 are for 3.5 in OD and under'
