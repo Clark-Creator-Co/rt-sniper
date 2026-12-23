@@ -295,7 +295,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="b1162ffe3e">
+<meta name="rt-sniper-version" content="fe709272e0">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -426,7 +426,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
   <div class="stp" id="sp-dens" role="tabpanel" aria-labelledby="st-dens" hidden>
   <section class="card" id="c-dens" aria-label="Density correction">
     <div class="out"><p class="lbl">Corrected time</p><p class="big" id="dn-time"></p><p class="cline" id="dn-work"></p></div>
-    <div class="f"><label for="dn-old">Time you shot (m:ss)</label><div class="fw"><input class="in" id="dn-old" autocomplete="off"><span class="atag" id="dn-old-a">auto</span><button type="button" class="utag" id="dn-oauto" hidden>Use auto</button></div></div>
+    <div class="f"><label for="dn-old">Time you shot (m:ss or h:mm:ss)</label><div class="fw"><input class="in" id="dn-old" autocomplete="off"><span class="atag" id="dn-old-a">auto</span><button type="button" class="utag" id="dn-oauto" hidden>Use auto</button></div></div>
     <div class="row2">
       <div class="f"><label for="dn-got">Density you got</label><input class="in" id="dn-got" inputmode="decimal" autocomplete="off"></div>
       <div class="f"><label for="dn-want">Density you want</label><input class="in" id="dn-want" inputmode="decimal" autocomplete="off"></div>
@@ -437,8 +437,8 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
   <div class="stp" id="sp-scale" role="tabpanel" aria-labelledby="st-scale" hidden>
   <section class="card" id="c-scale" aria-label="Scale a known shot">
     <div class="out"><p class="lbl">Scaled time</p><p class="big" id="k-time"></p><p class="cline" id="k-work"></p></div>
-    <div class="row3">
-      <div class="f"><label for="k-old">Old time (m:ss)</label><input class="in" id="k-old" autocomplete="off" placeholder="2:30"></div>
+    <div class="f"><label for="k-old">Old time (m:ss or h:mm:ss)</label><input class="in" id="k-old" autocomplete="off" placeholder="2:30"></div>
+    <div class="row2">
       <div class="f"><label for="k-oci">Old Ci</label><input class="in" id="k-oci" inputmode="decimal" autocomplete="off"></div>
       <div class="f"><label for="k-nci">New Ci</label><input class="in" id="k-nci" inputmode="decimal" autocomplete="off"></div>
     </div>
@@ -491,7 +491,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <h3>Shot note</h3>
     <div class="f"><label for="n-at">Date and time</label><input class="in" id="n-at" type="datetime-local"></div>
     <div class="row2">
-      <div class="f"><label for="n-sec">Time shot (m:ss)</label><input class="in" id="n-sec" autocomplete="off"></div>
+      <div class="f"><label for="n-sec">Time shot (m:ss or h:mm:ss)</label><input class="in" id="n-sec" autocomplete="off"></div>
       <div class="f"><label for="n-sfd" id="n-sfd-l">SFD</label><input class="in" id="n-sfd" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="f"><label for="n-cam">Camera</label><input class="in" id="n-cam" autocomplete="off"></div>
@@ -511,7 +511,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <div class="f"><label for="n-pipe">Pipe</label><input class="in" id="n-pipe" autocomplete="off"></div>
     <div class="row2">
       <div class="f"><label for="n-temp">Chem temp (°F)</label><input class="in" id="n-temp" inputmode="decimal" autocomplete="off"></div>
-      <div class="f"><label for="n-dev">Dev time (m:ss)</label><input class="in" id="n-dev" autocomplete="off"></div>
+      <div class="f"><label for="n-dev">Dev time (m:ss or h:mm:ss)</label><input class="in" id="n-dev" autocomplete="off"></div>
     </div>
     <div class="f"><label for="n-notes">Notes</label><textarea class="in" id="n-notes" rows="4"></textarea></div>
     <p class="msg" id="n-msg" role="status"></p>
