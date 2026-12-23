@@ -312,7 +312,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="b14c6ae785">
+<meta name="rt-sniper-version" content="cc351a76d8">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -1499,10 +1499,13 @@ const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 
    Contact (Tech 4 and 5): the source sits in the collimator on the top weld's cap, SOD = c + cap + OD − wall − root, OFD = root + wall + cap,
    so SFD = SOD + OFD = c + OD + 2 × cap (the cap on top and the cap against the film).
    Panoramic: the source is centred and the SFD takes the full reinforcement, as the thickness does (the user's call), SFD = OD ÷ 2 + cap + root.
-   Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + cap. Tech 2, 3, 6 and 7 have no set SFD: it is typed. sod is only set for contact */
+   Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + cap.
+   Tech 6 and 7: the sheet wants an SOD of at least 10 × OD, so SOD = 10 × OD and SFD = SOD + OFD.
+   Tech 2 and 3 have no set SFD: it is typed. sod is only set for contact and Tech 6 and 7 */
 function autoGeo(tech, odMm, wallMm, cap, root, c) {
   const both = TECHS[tech].both, ofd = both ? odMm + 2 * cap : root + wallMm + cap;
   if (tech === 't4' || tech === 't5') { const sod = c + cap + odMm - wallMm - root; return { sfd: sod + ofd, sod, ofd }; }
+  if (tech === 't6' || tech === 't7') { const sod = 10 * odMm; return { sfd: sod + ofd, sod, ofd }; }
   return { sfd: tech === 't1' ? odMm / 2 + cap + root : tech === 'gap' ? GAP_SFD : null, sod: null, ofd };
 }
 function fmtTime(sec) {
@@ -1853,12 +1856,20 @@ function renderShots() {
       : [`SFD = OD + ${outF}, no collimator`, `${o(geo.od)} + ${outN} = ${both(ga.sfd, sm(ga.sfd))}`],
     t1: ['SFD = OD ÷ 2 + reinforcement', `${o(geo.od)} ÷ 2 + ${o(geo.r)} = ${both(ga.sfd, sm(ga.sfd))}`],
     gap: ['Gap shot: SFD 8 to 10 in, the middle', u.sfd === 'mm' ? sv(GAP_SFD) : `${sv(GAP_SFD)} (${len(GAP_SFD, 'mm')} mm)`] }[ct ? 't4' : geo.tech];
-  if (ui.sfd) dist.push(['SFD typed', sv(ui.sfd)], ...(ga.sfd ? [['Auto SFD', both(ga.sfd, sm(ga.sfd))]] : []));
-  else dist.push(auto || [`SFD: ${TECHS[geo.tech].short} has no set distance`, 'Type the SFD you set below']);
-  // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
-  if (geo.tech === 't6' || geo.tech === 't7') dist.push(geo.od > 88.9 + 1e-6 ? ['Tech 6 and 7', 'For 3.5 in OD and under'] : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}`]);
-  dist.push(bothW ? [`OFD = OD + ${outF}`, `${o(geo.od)} + ${outN} = ${sm(geo.ofd)}`] : ['OFD = wall + reinforcement', `${wl} + ${o(geo.r)} = ${sm(geo.ofd)}`]);
-  if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']);
+  const ofdRow = bothW ? [`OFD = OD + ${outF}`, `${o(geo.od)} + ${outN} = ${sm(geo.ofd)}`] : ['OFD = wall + reinforcement', `${wl} + ${o(geo.r)} = ${sm(geo.ofd)}`];
+  const sheet = geo.tech === 't6' || geo.tech === 't7', big = geo.od > 88.9 + 1e-6;   // the procedure keeps Tech 6 and 7 to 3.5 in OD and under
+  if (sheet && !ui.sfd) {   // the sheet's minimum SOD of 10 × OD sets the SFD
+    dist.push(['SOD = 10 × OD (the sheet\'s minimum)', `10 × ${o(geo.od)} = ${sm(ga.sod)}`], ofdRow,
+      ['SFD = SOD + OFD', `${o(ga.sod)} + ${o(geo.ofd)} = ${both(ga.sfd, sm(ga.sfd))}`]);
+    if (big) dist.push(['Tech 6 and 7', 'For 3.5 in OD and under']);
+  } else {
+    if (ui.sfd) dist.push(['SFD typed', sv(ui.sfd)], ...(ga.sfd ? [['Auto SFD', both(ga.sfd, sm(ga.sfd))]] : []));
+    else dist.push(auto || [`SFD: ${TECHS[geo.tech].short} has no set distance`, 'Type the SFD you set below']);
+    if (sheet) dist.push(big ? ['Tech 6 and 7', 'For 3.5 in OD and under']
+      : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}` + (sod && sod < 10 * geo.od - 0.05 ? ' · this SOD is short' : '')]);
+    dist.push(ofdRow);
+    if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']);
+  }
   if (fF && sod && !src.xray) dist.push(['Ug = F × OFD ÷ SOD', `${len(fF, 'mm')} × ${o(geo.ofd)} ÷ ${o(sod)} = ${ugMm(fF, geo.ofd, geo.sfd).toFixed(2)} mm`]);
   $('w-dist').innerHTML = fxRows(dist);
   const tAuto = [`Thickness = ${a.walls === 1 ? 'wall' : '2 × wall'} + reinforcement`, `${a.walls === 1 ? '' : '2 × '}${len(a.wall, u.thick, 1)} + ${tn(a.reinf)} = ${tv(a.mm)}`];
