@@ -56,7 +56,7 @@ button{cursor:pointer}
 .jt{flex:1;display:flex;flex-direction:column;font:700 15px/1.3 var(--display);letter-spacing:.07em;text-transform:uppercase}
 .je{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:40px;font:700 12px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--cov)}
 .je svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#bar{padding-top:10px}
+#bar{padding-block:10px 12px;border-bottom:1px solid var(--line)}
 #bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px}
 @media (max-width:860px){#bar .wrap{grid-template-columns:minmax(0,1fr)}}
 .r1,.r2{display:grid;gap:8px}
@@ -85,7 +85,7 @@ select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px
 .h-wire.nc{font-size:clamp(34px,9vw,52px)}
 .h-spec{font:700 clamp(17px,4.4vw,22px)/1.2 var(--display)}
 .work summary{min-height:44px;display:flex;align-items:center;gap:8px;font:700 16px var(--display);cursor:pointer}
-.work summary,.tl summary{list-style:none}
+.work summary{list-style:none}
 .work summary::-webkit-details-marker{display:none}
 .work summary::after{content:"";width:8px;height:8px;margin-left:4px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg)}
 .work[open] summary::after{transform:rotate(45deg)}
@@ -246,7 +246,10 @@ textarea.in{height:auto;min-height:96px;padding:8px 10px;font-weight:400;resize:
 .tool.danger{border-color:var(--brand);color:var(--brand)}
 .msg{font-size:15px;min-height:1.5em}
 .msep{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
-details.more summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details.more summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"";width:8px;height:8px;margin-left:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg)}
+details.more[open] summary::after{transform:rotate(45deg)}
 details.more[open]{display:flex;flex-direction:column;gap:8px}
 .plist{display:flex;flex-direction:column;gap:8px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 3.2em;align-items:center;gap:6px 8px}
@@ -270,15 +273,18 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 .utag{min-height:34px;padding:0 8px;border:1.5px solid var(--src);background:var(--panel);color:var(--src)}
 .tool.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 #s-msg:empty{display:none}
-.tools{padding:0 12px;gap:0}
-.tl+.tl{border-top:1px solid var(--line)}
-.tl summary{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer}
-.tl summary::-webkit-details-marker{display:none}
-.tl summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(-45deg)}
-.tl[open] summary::after{transform:rotate(45deg)}
-.tn{flex:1;font:700 19px var(--display)}
-.tv{font:700 19px var(--display);text-align:right}
-.tlb{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
+/* Shots: three tabs of its own; Ug and Decay as a pair that opens one card under it */
+.stabs{display:flex;border-bottom:2px solid var(--line);margin-top:-4px}
+.stabs button{flex:1 1 0;min-height:48px;border:0;background:none;color:var(--muted);font:700 18px var(--display);padding:0 4px;white-space:nowrap}
+.stabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--brand)}
+.stp{display:flex;flex-direction:column;gap:14px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:8px 30px 8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);text-align:left}
+.tile::after{content:"";position:absolute;right:13px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg)}
+.tile[aria-expanded="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tile[aria-expanded="true"]::after{margin-top:-2px;transform:rotate(-135deg)}
+.tn{font:700 13px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tv{font:700 19px/1.15 var(--display)}
 .warnline{border-left:4px solid var(--src);padding:4px 9px;background:var(--chip);border-radius:6px;font-size:15px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -289,7 +295,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="a0918e8105">
+<meta name="rt-sniper-version" content="d82372a7f1">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -304,8 +310,9 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 </div>
 
 <div id="job">
-<div class="wrap"><button type="button" class="jobb" id="job-b" aria-expanded="false" aria-controls="bar"><span class="jt" id="job-t"></span><span class="je"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span id="job-e">Edit</span></span></button></div>
-<div id="bar" role="region" aria-label="Pipe and code" hidden>
+<div class="wrap"><button type="button" class="jobb" id="job-b" aria-expanded="true" aria-controls="bar"><span class="jt" id="job-t"></span><span class="je"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span id="job-e">Hide</span></span></button></div>
+</div>
+<div id="bar" role="region" aria-label="Pipe and code">
   <div class="wrap">
     <div class="r1">
     <div class="f"><label for="size">Pipe size</label><select id="size"></select></div>
@@ -324,7 +331,6 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <div class="seg" role="group" aria-labelledby="side-l"><button type="button" data-side="source">Source</button><button type="button" data-side="film">Film</button></div></div>
     </div>
   </div>
-</div>
 </div>
 
 <div id="v-tapes" class="view">
@@ -380,6 +386,8 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 </div>
 
 <div id="v-shots" class="view" hidden><div class="wrap vpad">
+  <div class="stabs" role="tablist" aria-label="Shot tools"><button type="button" role="tab" id="st-time" data-sub="time" aria-controls="sp-time">Shot time</button><button type="button" role="tab" id="st-dens" data-sub="dens" aria-controls="sp-dens">Density</button><button type="button" role="tab" id="st-scale" data-sub="scale" aria-controls="sp-scale">Scale</button></div>
+  <div class="stp" id="sp-time" role="tabpanel" aria-labelledby="st-time">
   <div class="card">
     <div class="camrow">
       <div class="cr-t"><span class="cr-n" id="s-camname"></span><span class="cline" id="s-camline"></span></div>
@@ -406,8 +414,11 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <button type="button" class="tool wide main" id="s-save">Save shot</button>
     <p class="msg" id="s-msg" role="status"></p>
   </section>
-  <div class="card tools">
-    <details class="tl" id="c-ug"><summary><span class="tn">Ug</span><span class="tv" id="g-ug"></span></summary><div class="tlb">
+  <div class="duo">
+    <button type="button" class="tile" data-tool="c-ug" aria-expanded="false" aria-controls="c-ug"><span class="tn">Ug</span><span class="tv" id="g-ug"></span></button>
+    <button type="button" class="tile" data-tool="c-decay" aria-expanded="false" aria-controls="c-decay"><span class="tn">Decay</span><span class="tv" id="y-today"></span></button>
+  </div>
+  <section class="card" id="c-ug" aria-label="Ug" hidden>
       <div class="row3">
         <div class="f"><label for="g-f" id="g-f-l">F</label><input class="in" id="g-f" inputmode="decimal" autocomplete="off"></div>
         <div class="f"><label for="g-ofd" id="g-ofd-l">OFD</label><input class="in" id="g-ofd" inputmode="decimal" autocomplete="off"></div>
@@ -416,8 +427,8 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <p class="cline" id="g-owork"></p>
       <button type="button" class="linkb" id="g-oauto" hidden>Use auto OFD</button>
       <p class="cline" id="g-work"></p>
-    </div></details>
-    <details class="tl" id="c-decay"><summary><span class="tn">Decay</span><span class="tv" id="y-today"></span></summary><div class="tlb">
+  </section>
+  <section class="card" id="c-decay" aria-label="Decay" hidden>
       <p class="cline" id="y-none" hidden>Pick a camera to see decay.</p>
       <div class="form" id="y-body">
         <div class="row2">
@@ -427,23 +438,36 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
         <button type="button" class="linkb" id="y-tb" aria-expanded="false" aria-controls="y-tbl">Show table</button>
         <div class="tw" id="y-tbl" hidden></div>
       </div>
-    </div></details>
-    <details class="tl" id="c-scale"><summary><span class="tn">Scale a known shot</span><span class="tv" id="k-time"></span></summary><div class="tlb">
-      <div class="row3">
-        <div class="f"><label for="k-old">Old time (m:ss)</label><input class="in" id="k-old" autocomplete="off" placeholder="2:30"></div>
-        <div class="f"><label for="k-oci">Old Ci</label><input class="in" id="k-oci" inputmode="decimal" autocomplete="off"></div>
-        <div class="f"><label for="k-nci">New Ci</label><input class="in" id="k-nci" inputmode="decimal" autocomplete="off"></div>
-      </div>
-      <details class="more" id="k-more"><summary>More changes</summary>
-        <div class="row2"><div class="f"><label for="k-osfd" id="k-osfd-l">Old SFD</label><input class="in" id="k-osfd" inputmode="decimal" autocomplete="off"></div>
-          <div class="f"><label for="k-nsfd" id="k-nsfd-l">New SFD</label><input class="in" id="k-nsfd" inputmode="decimal" autocomplete="off"></div></div>
-        <div class="row2"><div class="f"><label for="k-ot" id="k-ot-l">Old thickness</label><input class="in" id="k-ot" inputmode="decimal" autocomplete="off"></div>
-          <div class="f"><label for="k-nt" id="k-nt-l">New thickness</label><input class="in" id="k-nt" inputmode="decimal" autocomplete="off"></div></div>
-        <div class="row2"><div class="f"><label for="k-of">Old film</label><select id="k-of"></select></div>
-          <div class="f"><label for="k-nf">New film</label><select id="k-nf"></select></div></div>
-      </details>
-      <p class="cline" id="k-work"></p>
-    </div></details>
+  </section>
+  </div>
+  <div class="stp" id="sp-dens" role="tabpanel" aria-labelledby="st-dens" hidden>
+  <section class="card" id="c-dens" aria-label="Density correction">
+    <div class="out"><p class="lbl">Corrected time</p><p class="big" id="dn-time"></p><p class="cline" id="dn-work"></p></div>
+    <div class="f"><label for="dn-old">Time you shot (m:ss)</label><div class="fw"><input class="in" id="dn-old" autocomplete="off"><span class="atag" id="dn-old-a">auto</span><button type="button" class="utag" id="dn-oauto" hidden>Use auto</button></div></div>
+    <div class="row2">
+      <div class="f"><label for="dn-got">Density you got</label><input class="in" id="dn-got" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="dn-want">Density you want</label><input class="in" id="dn-want" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <p class="cline">New time = time you shot × density you want ÷ density you got. A rule of thumb, close for small changes. For a big jump, check your film's curve.</p>
+  </section>
+  </div>
+  <div class="stp" id="sp-scale" role="tabpanel" aria-labelledby="st-scale" hidden>
+  <section class="card" id="c-scale" aria-label="Scale a known shot">
+    <div class="out"><p class="lbl">Scaled time</p><p class="big" id="k-time"></p><p class="cline" id="k-work"></p></div>
+    <div class="row3">
+      <div class="f"><label for="k-old">Old time (m:ss)</label><input class="in" id="k-old" autocomplete="off" placeholder="2:30"></div>
+      <div class="f"><label for="k-oci">Old Ci</label><input class="in" id="k-oci" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="k-nci">New Ci</label><input class="in" id="k-nci" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <details class="more" id="k-more"><summary>More changes</summary>
+      <div class="row2"><div class="f"><label for="k-osfd" id="k-osfd-l">Old SFD</label><input class="in" id="k-osfd" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="k-nsfd" id="k-nsfd-l">New SFD</label><input class="in" id="k-nsfd" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="row2"><div class="f"><label for="k-ot" id="k-ot-l">Old thickness</label><input class="in" id="k-ot" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="k-nt" id="k-nt-l">New thickness</label><input class="in" id="k-nt" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="row2"><div class="f"><label for="k-of">Old film</label><select id="k-of"></select></div>
+        <div class="f"><label for="k-nf">New film</label><select id="k-nf"></select></div></div>
+    </details>
+  </section>
   </div>
 </div></div>
 <div id="v-cams" class="view" hidden><div class="wrap vpad">
@@ -916,15 +940,16 @@ function renderBar() {
   $('job-t').innerHTML = `<span>${esc(cur.name)} · ${esc(schLabel(S.sch))} ${mm2(P.wmm)} mm · ${esc(opt($('tape')))}</span>` +
     `<span>${esc(opt($('code')))} · ${S.src === 'xray' ? 'X-ray' : 'Gamma'} · IQI ${S.side} side</span>`;
 }
-/* the strip opens the six settings under it; the answers below change as you pick */
-let jobOpen = false;
-function setJob(open) {
-  jobOpen = open;
-  $('bar').hidden = !open;
+/* the six settings show under the strip on Tapes and Shots; Hide folds them away and the app remembers.
+   DB and curTab are set further down, so this only runs once they are */
+function showJob() {
+  const on = curTab === 'tapes' || curTab === 'shots', open = DB.ui.bar;
+  $('job').hidden = !on;
+  $('bar').hidden = !on || !open;
   $('job-b').setAttribute('aria-expanded', open);
-  $('job-e').textContent = open ? 'Done' : 'Edit';
+  $('job-e').textContent = open ? 'Hide' : 'Show';
 }
-$('job-b').addEventListener('click', () => setJob(!jobOpen));
+$('job-b').addEventListener('click', () => { DB.ui.bar = !DB.ui.bar; saveData(); showJob(); });
 function setSize(name) {
   const at = ALL.filter(t => t.name === name);
   const pick = at.find(t => t.kind === cur.kind && t.N === cur.N) || at.find(t => t.kind === cur.kind) || at[0];
@@ -1272,7 +1297,7 @@ function freshData() {
     settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, reinf: { ...REINF_DEF }, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
     cameras: [],
     shots: [],
-    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, panoramic: false, thick: null, ofd: null, f: null, noCam: { iso: 'ir192', ci: null }, scale: {}, lastBackup: null }
+    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, panoramic: false, thick: null, ofd: null, f: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, bar: true, sub: 'time', lastBackup: null }
   };
 }
 function cleanCam(c) {
@@ -1288,6 +1313,7 @@ function cleanShot(s) {
   };
 }
 const SCALE_KEYS = ['old', 'oci', 'nci', 'osfd', 'nsfd', 'ot', 'nt'];
+const SUBS = ['time', 'dens', 'scale'];
 function cleanData(o) {
   const d = freshData();
   if (!o || typeof o !== 'object') return d;
@@ -1310,6 +1336,9 @@ function cleanData(o) {
     SCALE_KEYS.forEach(k => { if (isPos(u.scale[k])) du.scale[k] = u.scale[k]; });
     ['of', 'nf'].forEach(k => { if (FILM_DEF[u.scale[k]]) du.scale[k] = u.scale[k]; });
   }
+  if (u.dens && typeof u.dens === 'object') ['old', 'got', 'want'].forEach(k => { if (isPos(u.dens[k])) du.dens[k] = u.dens[k]; });
+  if (u.bar === false) du.bar = false;
+  if (SUBS.includes(u.sub)) du.sub = u.sub;
   if (isWhen(u.lastBackup)) du.lastBackup = u.lastBackup;
   return d;
 }
@@ -1333,6 +1362,8 @@ function scaleSec({ oldSec, oldCi, newCi, oldSfd, newSfd, oldT, newT, hvl, oldFf
   return t;
 }
 const ugMm = (f, ofd, sfd) => f * ofd / (sfd - ofd);
+/* density correction, the field rule of thumb: the new time is the old time × density wanted ÷ density got */
+const densSec = (oldSec, got, want) => oldSec * want / got;
 /* where the source sits sets the SFD: on the pipe (contact) = OD, in the center (panoramic) = OD ÷ 2,
    set back (superimposed) = no fixed SFD. OFD runs from the film to the source side of what is read:
    the film-side wall and its reinforcement, or the whole pipe when both walls are read (superimposed). */
@@ -1368,7 +1399,7 @@ let curTab = 'tapes';
 function setTab(t, quiet) {
   curTab = TABS.includes(t) ? t : 'tapes';
   TABS.forEach(k => { $('v-' + k).hidden = k !== curTab; });
-  $('job').hidden = curTab === 'cams' || curTab === 'notes';
+  showJob();
   document.querySelectorAll('#tabs [data-tab]').forEach(b => {
     if (b.dataset.tab === curTab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -1580,7 +1611,34 @@ function geoNow() {
   const auto = autoGeo(how, P.odMm, autoThick(P.wmm, P.odIn, true, DB.settings.reinf).mm);
   return { how, auto, sfd: ui.sfd || auto.sfd, ofd: ui.ofd || auto.ofd };
 }
+/* Shots has three tabs of its own: Shot time (with Ug and Decay), Density and Scale */
+function showSub() {
+  SUBS.forEach(k => {
+    const on = k === DB.ui.sub;
+    $('sp-' + k).hidden = !on;
+    $('st-' + k).setAttribute('aria-selected', on);
+    $('st-' + k).tabIndex = on ? 0 : -1;
+  });
+}
+function setSub(k) { if (DB.ui.sub === k) return; DB.ui.sub = k; saveData(); renderShots(); }
+document.querySelector('.stabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) setSub(b.dataset.sub); });
+document.querySelector('.stabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const k = SUBS[(SUBS.indexOf(DB.ui.sub) + (e.key === 'ArrowRight' ? 1 : SUBS.length - 1)) % SUBS.length];
+  setSub(k); $('st-' + k).focus();
+});
+/* Ug and Decay sit side by side; a tap opens that one's card under the pair, a second tap closes it */
+let openTool = null;
+function showTools() {
+  ['c-ug', 'c-decay'].forEach(id => { $(id).hidden = openTool !== id; });
+  document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-expanded', b.dataset.tool === openTool));
+}
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
+  openTool = openTool === b.dataset.tool ? null : b.dataset.tool;
+  showTools();
+}));
 function renderShots() {
+  showSub();
   const u = DB.settings.units, ui = DB.ui, src = srcNow();
   const opts = DB.cameras.map(c => `<option value="${esc(c.id)}">${esc(camName(c))}</option>`).join('') + '<option value="">No camera</option>';
   if (opts !== camOpts) { $('s-cam').innerHTML = opts; camOpts = opts; }
@@ -1624,7 +1682,25 @@ function renderShots() {
     : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R · SFD ${len(geo.sfd, u.sfd)} ${u.sfd} · ${len(th.mm, u.thick)} ${u.thick} = ${nf(th.mm / src.hvl, 2)} HVL`;
   renderCards(src);
 }
-function renderCards(src) { renderScale(src); renderDecay(src); renderUg(src); }
+function renderCards(src) { renderScale(src); renderDecay(src); renderUg(src); renderDens(); showTools(); }
+/* the time you shot fills in from the Shot time tab until it is typed over */
+function renderDens() {
+  const k = DB.ui.dens, auto = lastShot ? lastShot.sec : null, old = k.old || auto;
+  setVal('dn-old', old ? fmtTime(old) : '');
+  setVal('dn-got', k.got ? nf(k.got, 2) : '');
+  setVal('dn-want', k.want ? nf(k.want, 2) : '');
+  $('dn-old-a').hidden = !!k.old || !auto;
+  $('dn-oauto').hidden = !(k.old && auto);
+  const miss = [];
+  if (!old) miss.push('time you shot');
+  if (!k.got) miss.push('density you got');
+  if (!k.want) miss.push('density you want');
+  const sec = miss.length ? NaN : densSec(old, k.got, k.want), pct = miss.length ? 0 : Math.round((k.want / k.got - 1) * 100);
+  $('dn-time').textContent = fmtTime(sec);
+  $('dn-work').textContent = miss.length ? needs(miss) + (old ? '' : ' Or get a shot time on the Shot time tab.')
+    : `${fmtTime(old)}${k.old ? '' : ' (Shot time tab)'} × ${nf(k.want, 2)} ÷ ${nf(k.got, 2)} · ${pct ? Math.abs(pct) + (pct > 0 ? '% more time' : '% less time') : 'same time'}`;
+}
+$('dn-oauto').addEventListener('click', () => { DB.ui.dens.old = null; saveData(); renderShots(); });
 let ydate = null, ytable = false;
 function renderDecay(src) {
   const c = src.cam;
@@ -1715,6 +1791,8 @@ $('v-shots').addEventListener('input', e => {
     case 'k-ot': case 'k-nt': ui.scale[el.id.slice(2)] = pos ? toMm(pos, u.thick) : null; break;
     case 'g-f': ui.f = pos ? toMm(pos, u.diag) : null; break;
     case 'g-ofd': ui.ofd = pos ? toMm(pos, u.ofd) : null; break;
+    case 'dn-old': ui.dens.old = parseTime(el.value) || null; break;
+    case 'dn-got': case 'dn-want': ui.dens[el.id.slice(3)] = pos; break;
     default: return;
   }
   saveData(); renderShots();
