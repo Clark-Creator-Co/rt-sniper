@@ -312,7 +312,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="bc294177fd">
+<meta name="rt-sniper-version" content="8dcd93c75f">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -887,7 +887,7 @@ function calc(code, P) {
     const w = P.wmm, add = capRootMax(w), t = w + add;
     const b = band(T276, t, 0.25), col = S.side === 'film' ? 2 : 1;
     const r = { code, label: 'B31.3 ' + (S.side === 'film' ? 'film side' : 'source side'), wire: b.row ? b.row[col] : null, b, unit: 'mm',
-      work: [['Wall + cap and root allowed (Table 341.3.2) = thickness', `${mm2(w)} + ${add.toFixed(1)} = ${mm2(t)} mm`],
+      work: [['Wall + reinforcement (Table 341.3.2) = thickness', `${mm2(w)} + ${add.toFixed(1)} = ${mm2(t)} mm`],
         [`Table T-276, ${S.side === 'film' ? 'film' : 'source'} side`, bandTxt(b, 'mm')]] };
     r.other = b.row ? b.row[col === 1 ? 2 : 1] : null;
     if (b.near) { const o = b.near.row ? b.near.row[col] : null; r.near = `${o ? 'wire ' + o : 'not covered by this code'} if the weld is any ${b.near.dir > 0 ? 'thicker' : 'thinner'}`; }
@@ -896,7 +896,7 @@ function calc(code, P) {
   if (code === 'b314') {
     const w = P.win, t = w + S.cap + S.root, b = band(T17, t, 0.010);
     const r = { code, label: 'B31.4', wire: b.row ? b.row[1] : null, b, unit: 'in',
-      work: [['Wall + cap + root = thickness', `${w.toFixed(3)} + ${inch(S.cap)} + ${inch(S.root)} = ${inch(t)} in (${f1(t * 25.4)} mm)`],
+      work: [['Wall + reinforcement = thickness', `${w.toFixed(3)} + ${inch(S.cap + S.root)} = ${inch(t)} in (${f1(t * 25.4)} mm)`],
         ['API 1104 Table 17', bandTxt(b, 'in')]] };
     if (b.near) {
       const o = b.near.row ? b.near.row[1] : null;
@@ -908,7 +908,7 @@ function calc(code, P) {
   const xr = S.src === 'xray', tab = xr ? ZX : ZG, w = P.wmm, cr = crownNow(w), t = w + cr, b = band(tab, t, 0.25);
   const r = { code, label: 'Z662 ' + (xr ? 'X-ray' : 'gamma'), wire: b.row ? b.row[3] : null, b, unit: 'mm', crown: cr,
     iso: b.row ? { w: b.row[2], d: b.row[1] } : null,
-    work: [['Wall + cap (outside crown) = thickness', `${mm2(w)} + ${cr.toFixed(1)} = ${mm2(t)} mm`],
+    work: [['Wall + reinforcement = thickness', `${mm2(w)} + ${cr.toFixed(1)} = ${mm2(t)} mm`],
       [`Table ${xr ? '7.10, X-ray' : '7.11, gamma'}`, bandTxt(b, 'mm') + (b.row ? ` → ISO ${b.row[2]}, ${b.row[1]} mm max` : '')]] };
   if (!xr && b.row && P.odIn <= 4.5) {
     const k = ISO.findIndex(x => x[0] === b.row[2]), up = ISO[k + 1];
@@ -1840,29 +1840,23 @@ function renderShots() {
   const o = v => len(v, u.ofd), sm = v => `${o(v)} ${u.ofd}`, sv = v => `${len(v, u.sfd)} ${u.sfd}`, tn = v => len(v, u.thick), tv = v => `${tn(v)} ${u.thick}`;
   const both = (mm, x) => u.sfd === u.ofd ? x : `${x} (${sv(mm)})`;   // the SFD in its own unit too
   const ga = geo.auto, ct = geo.tech === 't4' || geo.tech === 't5', bothW = TECHS[geo.tech].both, dist = [];
-  const cp = o(geo.cap), rt = o(geo.root), wl = len(geo.wall, u.ofd, 1), sod = geo.sfd > geo.ofd ? geo.sfd - geo.ofd : null, fF = src.cam && src.cam.diag;
-  const nr = !(geo.root > 0);   // Z662 counts the cap only: no root in the sums
-  const ofdRow = bothW ? ['OFD = cap + OD + cap', `${cp} + ${o(geo.od)} + ${cp} = ${sm(geo.ofd)}`]
-    : nr ? ['OFD = wall + cap', `${wl} + ${cp} = ${sm(geo.ofd)}`] : ['OFD = root + wall + cap', `${rt} + ${wl} + ${cp} = ${sm(geo.ofd)}`];
-  if (ct && !ui.sfd) {   // contact, as the technique sheet lays it out: SOD, OFD, then SFD = SOD + OFD
-    const sf = (geo.c ? 'collimator + ' : '') + 'cap + OD − wall' + (nr ? '' : ' − root') + (geo.c ? '' : ' (no collimator)');
-    const sn = (geo.c ? `${o(geo.c)} + ` : '') + `${cp} + ${o(geo.od)} − ${wl}` + (nr ? '' : ` − ${rt}`);
-    dist.push(['SOD = ' + sf, `${sn} = ${sm(ga.sod)}`]);
-    dist.push(ofdRow, ['SFD = SOD + OFD', `${o(ga.sod)} + ${o(geo.ofd)} = ${both(ga.sfd, sm(ga.sfd))}`]);
-  } else {
-    const auto = { t1: nr ? ['SFD = OD ÷ 2 + cap', `${o(geo.od)} ÷ 2 + ${cp} = ${both(ga.sfd, sm(ga.sfd))}`]
-        : ['SFD = OD ÷ 2 + cap + root', `${o(geo.od)} ÷ 2 + ${cp} + ${rt} = ${both(ga.sfd, sm(ga.sfd))}`],
-      gap: ['Gap shot: SFD 8 to 10 in, the middle', u.sfd === 'mm' ? sv(GAP_SFD) : `${sv(GAP_SFD)} (${len(GAP_SFD, 'mm')} mm)`] }[geo.tech];
-    if (ui.sfd) dist.push(['SFD typed', sv(ui.sfd)], ...(ga.sfd ? [['Auto SFD', both(ga.sfd, sm(ga.sfd))]] : []));
-    else dist.push(auto || [`SFD: ${TECHS[geo.tech].short} has no set distance`, 'Type the SFD you set below']);
-    // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
-    if (geo.tech === 't6' || geo.tech === 't7') dist.push(geo.od > 88.9 + 1e-6 ? ['Tech 6 and 7', 'For 3.5 in OD and under'] : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}`]);
-    dist.push(ofdRow);
-    if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']);
-  }
+  const wl = len(geo.wall, u.ofd, 1), sod = geo.sfd > geo.ofd ? geo.sfd - geo.ofd : null, fF = src.cam && src.cam.diag;
+  // reinforcement as one term. Outside the pipe the beam crosses the cap of both welds (the sheet's cap ... cap):
+  // that is the reinforcement when cap = root (B31.3, B31.4 as set by default), 2 × reinforcement on Z662 (cap only)
+  const eq = Math.abs(geo.cap - geo.root) < 1e-9, outF = eq ? 'reinforcement' : geo.root > 0 ? '2 × cap' : '2 × reinforcement', outN = eq ? o(geo.r) : `2 × ${o(geo.cap)}`;
+  const auto = { t4: geo.c ? [`SFD = OD + collimator + ${outF}`, `${o(geo.od)} + ${o(geo.c)} + ${outN} = ${both(ga.sfd, sm(ga.sfd))}`]
+      : [`SFD = OD + ${outF}, no collimator`, `${o(geo.od)} + ${outN} = ${both(ga.sfd, sm(ga.sfd))}`],
+    t1: ['SFD = OD ÷ 2 + reinforcement', `${o(geo.od)} ÷ 2 + ${o(geo.r)} = ${both(ga.sfd, sm(ga.sfd))}`],
+    gap: ['Gap shot: SFD 8 to 10 in, the middle', u.sfd === 'mm' ? sv(GAP_SFD) : `${sv(GAP_SFD)} (${len(GAP_SFD, 'mm')} mm)`] }[ct ? 't4' : geo.tech];
+  if (ui.sfd) dist.push(['SFD typed', sv(ui.sfd)], ...(ga.sfd ? [['Auto SFD', both(ga.sfd, sm(ga.sfd))]] : []));
+  else dist.push(auto || [`SFD: ${TECHS[geo.tech].short} has no set distance`, 'Type the SFD you set below']);
+  // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
+  if (geo.tech === 't6' || geo.tech === 't7') dist.push(geo.od > 88.9 + 1e-6 ? ['Tech 6 and 7', 'For 3.5 in OD and under'] : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}`]);
+  dist.push(bothW ? [`OFD = OD + ${outF}`, `${o(geo.od)} + ${outN} = ${sm(geo.ofd)}`] : ['OFD = wall + reinforcement', `${wl} + ${o(geo.r)} = ${sm(geo.ofd)}`]);
+  if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']);
   if (fF && sod && !src.xray) dist.push(['Ug = F × OFD ÷ SOD', `${len(fF, 'mm')} × ${o(geo.ofd)} ÷ ${o(sod)} = ${ugMm(fF, geo.ofd, geo.sfd).toFixed(2)} mm`]);
   $('w-dist').innerHTML = fxRows(dist);
-  const tAuto = [`Thickness = ${a.walls === 1 ? 'wall' : '2 × wall'} + ${a.what}`, `${a.walls === 1 ? '' : '2 × '}${len(a.wall, u.thick, 1)} + ${tn(a.reinf)} = ${tv(a.mm)}`];
+  const tAuto = [`Thickness = ${a.walls === 1 ? 'wall' : '2 × wall'} + reinforcement`, `${a.walls === 1 ? '' : '2 × '}${len(a.wall, u.thick, 1)} + ${tn(a.reinf)} = ${tv(a.mm)}`];
   const thick = th.how === 'typed' ? [['Thickness typed', tv(th.mm)], ['Auto: ' + tAuto[0], tAuto[1]]] : [tAuto];
   if (!src.xray && th.mm > 0) thick.push([`HVLs = thickness ÷ HVL in steel (${ISOS[src.iso]})`, `${len(th.mm, 'mm')} ÷ ${nf(src.hvl, 2)} = ${nf(th.mm / src.hvl, 2)} HVL`]);
   $('w-thick').innerHTML = fxRows(thick);
