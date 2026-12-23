@@ -82,24 +82,21 @@ select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px
 .duo-spec{margin-top:4px;font:700 15px/1.25 var(--display);white-space:pre-line}
 .big.nc{font-size:clamp(30px,8vw,40px)}
 .duo>.cline{margin-top:8px}
-#s-work span{display:block}
-#s-work span+span{margin-top:2px}
-#s-work b{font-weight:700}
-.duo-iqi{margin-top:8px;border-top:1px solid var(--hero-line);padding-top:8px}
-.duo-iqi .h-code{margin-top:0}
-.work summary{min-height:44px;display:flex;align-items:center;gap:8px;font:700 16px var(--display);cursor:pointer}
-.work summary{list-style:none}
-.work summary::-webkit-details-marker{display:none}
-.work summary::after{content:"";width:8px;height:8px;margin-left:4px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg)}
+.wtabs{display:flex;margin-top:10px;border-bottom:1px solid var(--hero-line)}
+.wtabs button{flex:1 1 0;min-height:44px;border:0;background:none;color:var(--muted);font:700 16px var(--display);padding:0 2px;white-space:nowrap}
+.wtabs button[aria-selected="true"]{color:var(--hero-ink);box-shadow:inset 0 -3px 0 var(--claw)}
+.wpane{padding-top:10px}
+.wpane .h-code{margin-top:0}
+.fx{margin-top:10px}
+.fx:empty{display:none}
+.fxr+.fxr{margin-top:10px}
+.ff{font-size:14px;line-height:1.35;color:var(--muted)}
+.fn{font:700 17px/1.3 var(--display);font-variant-numeric:tabular-nums}
 .work[open] summary::after{transform:rotate(45deg)}
-.work .h-pipe{margin-bottom:6px}
 .h-tags{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .h-tags p{background:var(--chip);color:var(--ink);border-radius:6px;padding:4px 9px;font-size:14px;line-height:1.4}
 .h-tags p b{font-weight:600}
 .h-tags p.warn{border-left:4px solid var(--src)}
-.steps{font-size:14.5px;line-height:1.5}
-.steps i{font-style:normal;font-weight:700;margin:0 3px}
-.steps b{font-weight:700}
 .adj{margin-top:10px;border-top:2px solid var(--hero-line);padding-top:8px}
 .adj-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .adj-h b{font:700 18px var(--display)}
@@ -314,7 +311,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="5475273a73">
+<meta name="rt-sniper-version" content="2628255e57">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -390,11 +387,16 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
         <div><p class="lbl">Shot time</p><p class="big" id="s-time"></p></div>
         <div class="duo-w" aria-live="polite"><p class="lbl">Wire</p><p class="big" id="q-wire"></p><p class="duo-spec" id="q-spec"></p></div>
       </div>
-      <p class="cline" id="s-work"></p>
-      <div class="duo-iqi">
+      <p class="cline" id="s-work" hidden></p>   <!-- only when something is missing -->
+      <div class="wtabs" role="tablist" aria-label="Working">
+        <button type="button" role="tab" id="wt-iqi" data-work="iqi" aria-controls="wp-iqi">IQI</button><button type="button" role="tab" id="wt-dist" data-work="dist" aria-controls="wp-dist">Distance</button><button type="button" role="tab" id="wt-thick" data-work="thick" aria-controls="wp-thick">Thickness</button>
+      </div>
+      <div class="wpane" id="wp-iqi" role="tabpanel" aria-labelledby="wt-iqi">
         <p class="h-code" id="q-code"></p>
         <p class="h-iso" id="q-iso"></p>
         <div class="h-tags" id="q-tags"></div>
+        <p class="h-pipe" id="q-pipe"></p>
+        <div class="fx" id="w-iqi"></div>
         <div class="adj" id="adj-b314" hidden>
           <div class="adj-h"><b>Cap and root heights</b><span class="chk">Check with your procedure</span></div>
           <p class="adj-n">Default 1/16 in each – use the WPS or measured values.</p>
@@ -408,8 +410,9 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
           <div class="step"><label for="crown">Crown</label><button type="button" data-step="crown" data-d="-1" aria-label="Lower crown">−</button><input id="crown" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" data-step="crown" data-d="1" aria-label="Higher crown">+</button><span class="u" id="crown-x"></span></div>
           <button type="button" class="linkb" id="crown-max">Back to the maximum</button>
         </div>
-        <details class="work"><summary>Wire working</summary><p class="h-pipe" id="q-pipe"></p><div class="steps" id="q-steps"></div></details>
       </div>
+      <div class="wpane" id="wp-dist" role="tabpanel" aria-labelledby="wt-dist" hidden><div class="fx" id="w-dist"></div></div>
+      <div class="wpane" id="wp-thick" role="tabpanel" aria-labelledby="wt-thick" hidden><div class="fx" id="w-thick"></div></div>
     </div>
     <div class="row2 job" id="s-job"></div>   <!-- pipe size and schedule move in here on Shots -->
     <div class="row3">
@@ -883,7 +886,8 @@ function calc(code, P) {
     const w = P.wmm, add = capRootMax(w), t = w + add;
     const b = band(T276, t, 0.25), col = S.side === 'film' ? 2 : 1;
     const r = { code, label: 'B31.3 ' + (S.side === 'film' ? 'film side' : 'source side'), wire: b.row ? b.row[col] : null, b, unit: 'mm',
-      steps: [`${mm2(w)} mm wall`, '+', `${add.toFixed(1)} mm cap and root allowed`, '=', `${mm2(t)} mm`, '→', bandTxt(b, 'mm')] };
+      work: [['Wall + cap and root allowed (Table 341.3.2) = thickness', `${mm2(w)} + ${add.toFixed(1)} = ${mm2(t)} mm`],
+        [`Table T-276, ${S.side === 'film' ? 'film' : 'source'} side`, bandTxt(b, 'mm')]] };
     r.other = b.row ? b.row[col === 1 ? 2 : 1] : null;
     if (b.near) { const o = b.near.row ? b.near.row[col] : null; r.near = `${o ? 'wire ' + o : 'not covered by this code'} if the weld is any ${b.near.dir > 0 ? 'thicker' : 'thinner'}`; }
     return r;
@@ -891,7 +895,8 @@ function calc(code, P) {
   if (code === 'b314') {
     const w = P.win, t = w + S.cap + S.root, b = band(T17, t, 0.010);
     const r = { code, label: 'B31.4', wire: b.row ? b.row[1] : null, b, unit: 'in',
-      steps: [`${w.toFixed(3)} in wall`, '+', `${inch(S.cap)} in cap`, '+', `${inch(S.root)} in root`, '=', `${inch(t)} in (${f1(t * 25.4)} mm)`, '→', bandTxt(b, 'in')] };
+      work: [['Wall + cap + root = thickness', `${w.toFixed(3)} + ${inch(S.cap)} + ${inch(S.root)} = ${inch(t)} in (${f1(t * 25.4)} mm)`],
+        ['API 1104 Table 17', bandTxt(b, 'in')]] };
     if (b.near) {
       const o = b.near.row ? b.near.row[1] : null;
       r.near = b.near.dir > 0 ? `${o ? 'wire ' + o : 'not covered by this code'} with any more reinforcement`
@@ -902,8 +907,8 @@ function calc(code, P) {
   const xr = S.src === 'xray', tab = xr ? ZX : ZG, w = P.wmm, cr = crownNow(w), t = w + cr, b = band(tab, t, 0.25);
   const r = { code, label: 'Z662 ' + (xr ? 'X-ray' : 'gamma'), wire: b.row ? b.row[3] : null, b, unit: 'mm', crown: cr,
     iso: b.row ? { w: b.row[2], d: b.row[1] } : null,
-    steps: [`${mm2(w)} mm wall`, '+', `${cr.toFixed(1)} mm crown`, '=', `${mm2(t)} mm`, '→', bandTxt(b, 'mm')] };
-  if (b.row) r.steps.push('→', `ISO ${b.row[2]}, ${b.row[1]} mm max`);
+    work: [['Wall + cap (outside crown) = thickness', `${mm2(w)} + ${cr.toFixed(1)} = ${mm2(t)} mm`],
+      [`Table ${xr ? '7.10, X-ray' : '7.11, gamma'}`, bandTxt(b, 'mm') + (b.row ? ` → ISO ${b.row[2]}, ${b.row[1]} mm max` : '')]] };
   if (!xr && b.row && P.odIn <= 4.5) {
     const k = ISO.findIndex(x => x[0] === b.row[2]), up = ISO[k + 1];
     if (up) r.also = { w: up[0], d: up[1], n: up[2] };
@@ -918,6 +923,8 @@ function calc(code, P) {
 const tableName = r => r.code === 'b313' ? 'Table T-276' : r.code === 'b314' ? 'API 1104 Table 17' : (S.src === 'xray' ? 'Table 7.10' : 'Table 7.11');
 
 /* ---------- render: answer ---------- */
+/* the shot time box's working: each row is the formula, then the numbers under it */
+const fxRows = rows => rows.map(([f, n]) => `<div class="fxr"><p class="ff">${esc(f)}</p><p class="fn">${esc(n)}</p></div>`).join('');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function renderIqi() {
   const P = pipeNow(), r = calc(S.code, P), C = CODES[S.code];
@@ -936,8 +943,8 @@ function renderIqi() {
   if (r.code === 'b313' && S.side === 'film' && cur.kind === 'abc') tags.push(`<p class="warn"><b>This is a double-wall/double-view shot.</b> B31.3 wants the IQI on the source side.</p>`);
   if (r.code === 'z662' && r.wire >= 7 && r.wire <= 10) tags.push(`<p>ASTM wires 7–10 are about 0.01 mm over the ISO max. Z662 points to ASTM E747 for the equivalent.</p>`);
   $('q-tags').innerHTML = tags.join('');
-  $('q-steps').innerHTML = r.steps.map(s => /^[+=→]$/.test(s) ? `<i>${s}</i>` : esc(s)).join(' ') +
-    ` <i>→</i> <b>${nc ? 'not covered' : (r.code === 'z662' ? 'ASTM wire ' : 'wire ') + r.wire}</b>`;
+  const wl = r.work.map(([f, n], k) => [f, k === r.work.length - 1 ? `${n} → ${nc ? 'not covered' : (r.code === 'z662' ? 'ASTM wire ' : 'wire ') + r.wire}` : n]);
+  $('w-iqi').innerHTML = fxRows(wl);
   // adjusters
   $('adj-b314').hidden = S.code !== 'b314';
   $('adj-z662').hidden = S.code !== 'z662';
@@ -1362,7 +1369,7 @@ function freshData() {
     settings: { units: { ...UNIT_DEF }, films: { ...FILM_DEF }, coll: COLL_DEF, iso: JSON.parse(JSON.stringify(ISO_DEF)) },
     cameras: [],
     shots: [],
-    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, chem: {}, sub: 'time', lastBackup: null }
+    ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, chem: {}, sub: 'time', work: 'iqi', lastBackup: null }
   };
 }
 function cleanCam(c) {
@@ -1406,6 +1413,7 @@ function cleanData(o) {
   if (u.dens && typeof u.dens === 'object') ['old', 'got', 'want'].forEach(k => { if (isPos(u.dens[k])) du.dens[k] = u.dens[k]; });
   if (u.chem && typeof u.chem === 'object') ['now', 'then', 'got', 'want', 'dev'].forEach(k => { if (isPos(u.chem[k])) du.chem[k] = u.chem[k]; });
   if (SUBS.includes(u.sub)) du.sub = u.sub;
+  if (['iqi', 'dist', 'thick'].includes(u.work)) du.work = u.work;
   if (isWhen(u.lastBackup)) du.lastBackup = u.lastBackup;
   return d;
 }
@@ -1768,6 +1776,23 @@ function showSub() {
     $('st-' + k).tabIndex = on ? 0 : -1;
   });
 }
+/* the shot time box's tabs: IQI, Distance, Thickness. The one picked is remembered */
+const WORKS = ['iqi', 'dist', 'thick'];
+function showWork() {
+  WORKS.forEach(k => {
+    const on = k === DB.ui.work;
+    $('wp-' + k).hidden = !on;
+    $('wt-' + k).setAttribute('aria-selected', on);
+    $('wt-' + k).tabIndex = on ? 0 : -1;
+  });
+}
+function setWork(k) { if (DB.ui.work === k) return; DB.ui.work = k; saveData(); showWork(); }
+document.querySelector('.wtabs').addEventListener('click', e => { const b = e.target.closest('[data-work]'); if (b) setWork(b.dataset.work); });
+document.querySelector('.wtabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const k = WORKS[(WORKS.indexOf(DB.ui.work) + (e.key === 'ArrowRight' ? 1 : WORKS.length - 1)) % WORKS.length];
+  setWork(k); $('wt-' + k).focus();
+});
 function setSub(k) { if (DB.ui.sub === k) return; DB.ui.sub = k; saveData(); renderShots(); }
 document.querySelector('.stabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) setSub(b.dataset.sub); });
 document.querySelector('.stabs').addEventListener('keydown', e => {
@@ -1805,19 +1830,28 @@ function renderShots() {
   $('s-sauto').hidden = !(ui.sfd && geo.auto.sfd);
   $('s-t-a').hidden = th.how === 'typed';
   $('s-tauto').hidden = th.how !== 'typed';
-  // the working, shown in the shot time box: how the SFD and the thickness were got
-  const sm = v => `${len(v, u.ofd)} ${u.ofd}`, sv = v => `${len(v, u.sfd)} ${u.sfd}`, tv = v => `${len(v, u.thick)} ${u.thick}`;
-  const od = `${sm(geo.od)} OD`;   // the pipe's own OD, in the same unit as what is added to it
-  const how = { t4: ui.coll ? `= ${od} + ${sm(DB.settings.coll)} collimator + ${sm(geo.r)} ${a.what}` : `= ${od} + ${sm(geo.r)} ${a.what}, no collimator`,
-    t1: `= ${od} ÷ 2 + ${sm(geo.r)} ${a.what}`, gap: 'for a gap shot' }[geo.tech === 't5' ? 't4' : geo.tech];
+  // the working in the shot time box: the Distance and Thickness tabs, each formula first, then the numbers
+  const o = v => len(v, u.ofd), sm = v => `${o(v)} ${u.ofd}`, sv = v => `${len(v, u.sfd)} ${u.sfd}`, tn = v => len(v, u.thick), tv = v => `${tn(v)} ${u.thick}`;
+  const both = (mm, x) => u.sfd === u.ofd ? x : `${x} (${sv(mm)})`;   // the SFD in its own unit too
+  const ga = geo.auto, coll = DB.settings.coll, tk = geo.tech === 't5' ? 't4' : geo.tech, dist = [];
+  const auto = { t4: ui.coll ? [`SFD = OD + collimator + ${a.what}`, `${o(geo.od)} + ${o(coll)} + ${o(geo.r)} = ${both(ga.sfd, sm(ga.sfd))}`]
+      : [`SFD = OD + ${a.what}, no collimator`, `${o(geo.od)} + ${o(geo.r)} = ${both(ga.sfd, sm(ga.sfd))}`],
+    t1: [`SFD = OD ÷ 2 + ${a.what}`, `${o(geo.od)} ÷ 2 + ${o(geo.r)} = ${both(ga.sfd, sm(ga.sfd))}`],
+    gap: ['Gap shot: SFD 8 to 10 in, the middle', u.sfd === 'mm' ? sv(GAP_SFD) : `${sv(GAP_SFD)} (${len(GAP_SFD, 'mm')} mm)`] }[tk];
+  if (ui.sfd) { dist.push(['SFD typed', sv(ui.sfd)]); if (auto) dist.push(['Auto: ' + auto[0], auto[1]]); }
+  else dist.push(auto || [`SFD: ${TECHS[geo.tech].short} has no set distance`, 'Type the SFD you set below']);
   // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
-  const dw = geo.tech !== 't6' && geo.tech !== 't7' ? '' : geo.od > 88.9 + 1e-6 ? 'Tech 6 and 7 are for 3.5 in OD and under'
-    : `the sheet wants an SOD of at least 10 × ${od} = ${sv(10 * geo.od)}`;
-  const sLine = !(geo.sfd > 0) ? (dw ? `<b>SFD:</b> ${dw}` : '')
-    : `<b>SFD</b> ${sv(geo.sfd)} ` + (ui.sfd ? `typed${geo.auto.sfd ? ` · auto ${sv(geo.auto.sfd)}` : ''}` : how || '') + (dw ? ` · ${dw}` : '');
-  const hvlTxt = !src.xray && th.mm > 0 ? ` = ${nf(th.mm / src.hvl, 2)} HVL` : '';
-  const tLine = `<b>Thickness</b> ${tv(th.mm)} ` + (th.how === 'typed' ? `typed · auto ${tv(a.mm)}`
-    : `= ${a.walls} × ${len(a.wall, u.thick, 1)} wall + ${len(a.reinf, u.thick)} ${a.what}`) + hvlTxt;
+  if (geo.tech === 't6' || geo.tech === 't7') dist.push(geo.od > 88.9 + 1e-6 ? ['Tech 6 and 7', 'For 3.5 in OD and under'] : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}`]);
+  dist.push([`OFD = ${TECHS[geo.tech].both ? 'OD' : 'wall'} + ${a.what}`, `${TECHS[geo.tech].both ? o(geo.od) : len(pipeNow().wmm, u.ofd, 1)} + ${o(geo.r)} = ${sm(geo.ofd)}`]);
+  const sod = geo.sfd > geo.ofd ? geo.sfd - geo.ofd : null, fF = src.cam && src.cam.diag;
+  if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']);
+  if (fF && sod && !src.xray) dist.push(['Ug = F × OFD ÷ SOD', `${len(fF, 'mm')} × ${o(geo.ofd)} ÷ ${o(sod)} = ${ugMm(fF, geo.ofd, geo.sfd).toFixed(2)} mm`]);
+  $('w-dist').innerHTML = fxRows(dist);
+  const tAuto = [`Thickness = ${a.walls === 1 ? 'wall' : '2 × wall'} + ${a.what}`, `${a.walls === 1 ? '' : '2 × '}${len(a.wall, u.thick, 1)} + ${tn(a.reinf)} = ${tv(a.mm)}`];
+  const thick = th.how === 'typed' ? [['Thickness typed', tv(th.mm)], ['Auto: ' + tAuto[0], tAuto[1]]] : [tAuto];
+  if (!src.xray && th.mm > 0) thick.push([`HVLs = thickness ÷ HVL in steel (${ISOS[src.iso]})`, `${len(th.mm, 'mm')} ÷ ${nf(src.hvl, 2)} = ${nf(th.mm / src.hvl, 2)} HVL`]);
+  $('w-thick').innerHTML = fxRows(thick);
+  showWork();
   const miss = src.xray ? ['xray'] : [];
   if (!src.xray && !(src.ci > 0)) miss.push('Ci');
   if (!(geo.sfd > 0)) miss.push('SFD');
@@ -1827,8 +1861,8 @@ function renderShots() {
   lastShot = miss.length ? null : { sec, src, film, ff, th, sfdMm: geo.sfd, tech: geo.tech };
   $('s-save').disabled = !lastShot;
   $('s-msg').textContent = '';   // a "Saved" message only stays until something changes
-  const first = src.xray ? 'Shot time is worked for gamma. Pick Ir-192, Se-75 or Co-60 in Source.' : miss.length ? needs(miss) : `${ciTxt(src.ci)} ${ISOS[src.iso]} · ${film} ${nf(ff, 3)} R`;
-  $('s-work').innerHTML = [esc(first), sLine, tLine].filter(Boolean).map(t => `<span>${t}</span>`).join('');
+  const msg = src.xray ? 'Shot time is worked for gamma. Pick Ir-192, Se-75 or Co-60 in Source.' : miss.length ? needs(miss) : '';
+  $('s-work').textContent = msg; $('s-work').hidden = !msg;
   renderCards(src);
 }
 function renderCards(src) { renderScale(src); renderUg(src); renderDens(); renderChem(); }
