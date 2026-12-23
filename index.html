@@ -307,7 +307,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="140cf54ef1">
+<meta name="rt-sniper-version" content="c573a4aa28">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -1787,11 +1787,12 @@ function renderShots() {
   $('s-tauto').hidden = th.how !== 'typed';
   // the working, shown in the shot time box: how the SFD and the thickness were got
   const sm = v => `${len(v, u.ofd)} ${u.ofd}`, sv = v => `${len(v, u.sfd)} ${u.sfd}`, tv = v => `${len(v, u.thick)} ${u.thick}`;
-  const how = { t4: ui.coll ? `= OD + ${sm(DB.settings.coll)} collimator + ${sm(geo.r)} ${a.what}` : `= OD + ${sm(geo.r)} ${a.what}, no collimator`,
-    t1: `= OD ÷ 2 + ${sm(geo.r / 2)} cap`, gap: 'for a gap shot' }[geo.tech === 't5' ? 't4' : geo.tech];
+  const od = `${sm(geo.od)} OD`;   // the pipe's own OD, in the same unit as what is added to it
+  const how = { t4: ui.coll ? `= ${od} + ${sm(DB.settings.coll)} collimator + ${sm(geo.r)} ${a.what}` : `= ${od} + ${sm(geo.r)} ${a.what}, no collimator`,
+    t1: `= ${od} ÷ 2 + ${sm(geo.r / 2)} cap`, gap: 'for a gap shot' }[geo.tech === 't5' ? 't4' : geo.tech];
   // Tech 6 and 7: the procedure keeps them to 3.5 in OD and under; the sheet wants an SOD of at least 10 × OD
   const dw = geo.tech !== 't6' && geo.tech !== 't7' ? '' : geo.od > 88.9 + 1e-6 ? 'Tech 6 and 7 are for 3.5 in OD and under'
-    : `the sheet wants an SOD of at least 10 × OD = ${sv(10 * geo.od)}`;
+    : `the sheet wants an SOD of at least 10 × ${od} = ${sv(10 * geo.od)}`;
   const sLine = !(geo.sfd > 0) ? (dw ? `<b>SFD:</b> ${dw}` : '')
     : `<b>SFD</b> ${sv(geo.sfd)} ` + (ui.sfd ? `typed${geo.auto.sfd ? ` · auto ${sv(geo.auto.sfd)}` : ''}` : how || '') + (dw ? ` · ${dw}` : '');
   const hvlTxt = !src.xray && th.mm > 0 ? ` = ${nf(th.mm / src.hvl, 2)} HVL` : '';
