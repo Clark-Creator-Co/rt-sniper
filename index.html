@@ -64,6 +64,10 @@ button{cursor:pointer}
 .r1{grid-template-columns:minmax(0,.75fr) minmax(0,.85fr) minmax(0,1.3fr)}
 .r2{grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr)}
 #bar.shots .tonly{display:none}
+/* Tapes: pipe size, shots, code and IQI side. Schedule and source are set on Shots (the same settings) */
+#bar:not(.shots) .sonly{display:none}
+#bar:not(.shots) .r1,#bar:not(.shots) .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (min-width:408px){#bar:not(.shots) .wrap{grid-template-columns:minmax(81px,.8fr) minmax(99px,1fr) minmax(80px,.8fr) minmax(92px,.9fr);gap:8px}#bar:not(.shots) .r1,#bar:not(.shots) .r2{display:contents}}   /* one row once "12 shots" and "Source" fit */
 /* Shots: pipe size, schedule and source, on one row */
 #bar.shots .wrap{grid-template-columns:minmax(84px,.62fr) minmax(0,1.6fr) minmax(88px,.8fr);gap:8px}   /* room for "20 in" and "Ir-192" */
 #bar.shots .r1,#bar.shots .r2{display:contents}
@@ -88,6 +92,7 @@ select{width:100%;height:48px;appearance:none;-webkit-appearance:none;border:2px
 .h-pipe{font-size:14.5px;line-height:1.35}
 .h-pipe b{font:700 18px var(--display);margin-right:4px}
 .h-code{margin-top:6px;font:700 16px/1.25 var(--display)}
+#iqi .h-code{padding-right:40px}   /* wraps before the claw marks */
 .h-iso{margin-top:2px;font:700 17px/1.2 var(--display)}
 .h-ans{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
 .h-wire{font:700 clamp(44px,12vw,68px)/1 var(--display);color:var(--hero-num);letter-spacing:-.01em}
@@ -308,7 +313,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="73d0b4d365">
+<meta name="rt-sniper-version" content="8c1b2833aa">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -327,7 +332,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
     <div class="r1">
     <div class="f"><label for="size">Pipe size</label><select id="size"></select></div>
     <div class="f tonly"><label for="tape">Shots</label><select id="tape"></select></div>
-    <div class="f"><label for="sch">Schedule</label><select id="sch"></select></div>
+    <div class="f sonly"><label for="sch">Schedule</label><select id="sch"></select></div>
     </div>
     <div class="r2">
     <div class="f tonly"><label for="code">Code</label><select id="code">
@@ -335,7 +340,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
       <option value="b314">B31.4</option>
       <option value="z662">Z662</option>
     </select></div>
-    <div class="f"><label for="src">Source</label><select id="src">
+    <div class="f sonly"><label for="src">Source</label><select id="src">
       <option value="ir192">Ir-192</option>
       <option value="se75">Se-75</option>
       <option value="co60">Co-60</option>
@@ -891,7 +896,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 function renderIqi() {
   const P = pipeNow(), r = calc(S.code, P), C = CODES[S.code];
   $('q-pipe').innerHTML = `<b>${esc(cur.name)} · ${esc(schLabel(S.sch))}</b> OD ${P.odIn.toFixed(3)} in (${f1(P.odMm)} mm) · wall ${mm2(P.wmm)} mm (${P.win.toFixed(3)} in)`;
-  $('q-code').textContent = `${C.name} · ${r.code === 'b313' ? (S.side === 'film' ? 'film-side wire' : 'source-side wire') : r.code === 'z662' ? (S.src === 'xray' ? 'X-ray' : 'gamma') : 'essential wire'}`;
+  $('q-code').textContent = `${C.name} · ${r.code === 'b313' ? (S.side === 'film' ? 'film-side wire' : 'source-side wire') : r.code === 'z662' ? (S.src === 'xray' ? 'X-ray' : 'gamma') : 'essential wire'} · ${schLabel(S.sch)} ${mm2(P.wmm)} mm`;
   const nc = !r.wire;
   $('q-iso').textContent = r.iso ? `ISO ${r.iso.w} – ${r.iso.d} mm max → ASTM` : '';
   $('q-iso').hidden = !r.iso;
