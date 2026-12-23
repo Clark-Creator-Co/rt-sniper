@@ -347,7 +347,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="53fbac6fc6">
+<meta name="rt-sniper-version" content="bb864828cd">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -1452,8 +1452,11 @@ const ISO_DEF = { ir192: { g: 0.48, hvl: 12.7, half: 73.83, lead: 4.8, leadb: 4.
   se75: { g: 0.203, hvl: 8, half: 119.78, lead: 1, leadb: 3 / Math.log2(5), bg: 0.25, w: 0.8 },   // leadb 1.292: exactly ÷5 a 3 mm blanket
   co60: { g: 1.30, hvl: 21, half: 1925.3, lead: 12.5, leadb: 12.5, bg: 1.30, w: 7.9 } };
 /* barrier boundary in µSv/h (the sheet: CNSC Radiation Protection Regulations s.21); lead blanket per layer in mm;
-   wMm: the collimator's tungsten behind the source in mm (0 until it is measured: no credit) */
-const BAR_DEF = { uSv: 25, layer: 3, wMm: 0 };
+   collW: the collimator's tungsten behind the source in mm. The user's is the Exposure standard (IRSS): 1.5 in tungsten stock,
+   1.875 in long; IRSS gives no wall, so 12.7 mm (0.5 in) is the 0.75 in radius less the guide-tube bore, on the safe side
+   (QSA's similar TCN799 is rated ~4.3 Ir-192 HVLs; 12.7 ÷ 3.3 = 3.8). 0 gives no credit. (The first try's wMm started at 0.) */
+const COLL_STD = 12.7;
+const BAR_DEF = { uSv: 25, layer: 3, collW: COLL_STD };
 const FILM_DEF = { CR: 1.2, D3: 6.5, D4: 4.5, D5: 2.5, D7: 2.0 };   // roentgens the film needs
 const COLL_DEF = 10;                                                 // mm, collimator offset from the technique sheet
 const UNIT_DEF = { sfd: 'in', thick: 'mm', diag: 'mm', ofd: 'mm', pipe: 'mm' };
@@ -1499,7 +1502,7 @@ function freshData() {
     cameras: [],
     shots: [],
     ui: { tab: 'tapes', camId: null, film: 'D7', sfd: null, tech: null, coll: true, thick: null, noCam: { iso: 'ir192', ci: null }, scale: {}, dens: {}, chem: {}, sub: 'time', work: 'iqi', lastBackup: null,
-      calc: { iso: null, ci: null, layers: 0, steel: 0, room: null, mode: 'dist', coll: true, broad: true } }   // the barrier calculator's last numbers (iso, ci null: the Shots camera)
+      calc: { iso: null, ci: null, layers: 0, steel: 0, room: null, mode: 'dist', collOn: false, broad: true } }   // the barrier calculator's last numbers (iso, ci null: the Shots camera)
   };
 }
 function cleanCam(c) {
@@ -1527,7 +1530,7 @@ function cleanData(o) {
   Object.keys(ds.iso).forEach(k => ['g', 'hvl', 'half', 'lead', 'leadb', 'bg', 'w'].forEach(f => { if (s.iso && s.iso[k] && isPos(s.iso[k][f])) ds.iso[k][f] = s.iso[k][f]; }));
   // settings.barrier and iso lead replace the first try's bar and pb, which only ever held defaults (0.1 mSv/h, Se-75 2 mm)
   if (s.barrier && typeof s.barrier === 'object') { if (isPos(s.barrier.uSv)) ds.barrier.uSv = s.barrier.uSv; if (isPos(s.barrier.layer)) ds.barrier.layer = s.barrier.layer;
-    if (isNum(s.barrier.wMm) && s.barrier.wMm >= 0 && s.barrier.wMm <= 100) ds.barrier.wMm = s.barrier.wMm; }
+    if (isNum(s.barrier.collW) && s.barrier.collW >= 0 && s.barrier.collW <= 100) ds.barrier.collW = s.barrier.collW; }
   if (Array.isArray(o.cameras)) d.cameras = o.cameras.map(cleanCam).filter(Boolean);
   if (Array.isArray(o.shots)) d.shots = o.shots.map(cleanShot).filter(Boolean);
   const u = o.ui && typeof o.ui === 'object' ? o.ui : {}, du = d.ui;
@@ -1555,7 +1558,7 @@ function cleanData(o) {
     if (Number.isInteger(b.layers) && b.layers >= 0 && b.layers <= 50) db.layers = b.layers;
     if (isNum(b.steel) && b.steel >= 0 && b.steel <= 500) db.steel = b.steel;
     if (b.mode === 'dist' || b.mode === 'room') db.mode = b.mode;
-    db.coll = b.coll !== false;
+    db.collOn = b.collOn === true;   // renamed from coll, which started On when it gave no credit
     db.broad = b.broad !== false;
   }
   return d;
@@ -1717,8 +1720,9 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab
 const UNIT_L = { sfd: 'SFD (source to film)', thick: 'Thickness and reinforcement', diag: 'Capsule diagonal', ofd: 'OFD (object to film)', pipe: 'Schedule, pipe and wire sizes' };
 const ISO_F = { g: ['Output, shot times', 'R·m² per Ci·h'], hvl: ['HVL in steel', 'mm'], half: ['Half-life', 'days'],
   lead: ['HVL in lead', 'mm'], leadb: ['HVL in lead, broad beam', 'mm'], bg: ['Output, barriers', 'R·m² per Ci·h'], w: ['HVL in tungsten', 'mm'] };
-const wHvlTxt = () => DB.settings.barrier.wMm > 0 ? Object.keys(ISO_DEF).map(k => `${ISOS[k]} ${nf(collHvl(DB.settings.barrier.wMm, DB.settings.iso[k].w), 1)}`).join(', ') + ' HVLs.' : '';
-const barSame = () => DB.settings.barrier.uSv === BAR_DEF.uSv && DB.settings.barrier.layer === BAR_DEF.layer;
+const wHvlTxt = () => DB.settings.barrier.collW > 0 ? Object.keys(ISO_DEF).map(k => `${ISOS[k]} ${nf(collHvl(DB.settings.barrier.collW, DB.settings.iso[k].w), 1)}`).join(', ') + ' HVLs.' : 'No credit.';
+const barSame = () => ['uSv', 'layer', 'collW'].every(f => DB.settings.barrier[f] === BAR_DEF[f]);
+const collName = () => DB.settings.barrier.collW === COLL_STD ? 'Standard collimator' : 'Collimator';
 const numIn = (attrs, val, label) => `<input class="in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" ${attrs} value="${esc(val)}" aria-label="${esc(label)}">`;
 const isoSame = k => Object.keys(ISO_F).every(f => DB.settings.iso[k][f] === ISO_DEF[k][f]);
 function renderPrefs() {
@@ -1736,9 +1740,9 @@ function renderPrefs() {
     `<button type="button" class="tool rst" data-rcoll="1"${st.coll === COLL_DEF ? ' hidden' : ''}>Reset to ${len(COLL_DEF, tu)} ${tu}</button></div>`;
   $('pr-bar').innerHTML = `<div class="prow"><span class="pl">Barrier dose rate <span class="pmm" id="pr-bar-mr">${nf(st.barrier.uSv / 10, 3)} mR/h</span></span>${numIn('data-bar="uSv"', nf(st.barrier.uSv, 2), 'Barrier dose rate in µSv/h')}<span class="pu">µSv/h</span></div>` +
     `<div class="prow"><span class="pl">Lead blanket, each layer</span>${numIn('data-bar="layer"', nf(st.barrier.layer, 2), 'Lead blanket per layer in mm')}<span class="pu">mm</span></div>` +
-    `<div class="prow"><span class="pl">Collimator tungsten, behind the source</span>${numIn('data-bar="wMm"', nf(st.barrier.wMm, 2), 'Collimator tungsten behind the source in mm')}<span class="pu">mm</span></div>` +
-    `<p class="cline">Measure from the source channel to the back of the collimator. 0 gives no credit. <span id="pr-wh">${wHvlTxt()}</span></p>` +
-    `<button type="button" class="tool rst" data-rbar="1"${barSame() ? ' hidden' : ''}>Back to 25 µSv/h and 3 mm</button>`;
+    `<div class="prow"><span class="pl">Collimator tungsten, behind the source</span>${numIn('data-bar="collW"', nf(st.barrier.collW, 2), 'Collimator tungsten behind the source in mm')}<span class="pu">mm</span></div>` +
+    `<p class="cline">Standard collimator (Exposure, from IRSS): 1.5 in tungsten, 1.875 in long. IRSS doesn't list the wall, so 12.7 mm (0.5 in) is the radius less the guide-tube bore, on the safe side. Calipers on yours can firm it up; 0 gives no credit. <span id="pr-wh">${wHvlTxt()}</span></p>` +
+    `<button type="button" class="tool rst" data-rbar="1"${barSame() ? ' hidden' : ''}>Back to 25 µSv/h, 3 mm and the standard collimator</button>`;
   $('pr-iso').innerHTML = Object.keys(ISO_DEF).map(k => `<div class="pgrp"><b>${ISOS[k]}</b>` +
     Object.keys(ISO_F).map(f => `<div class="prow"><span class="pl">${ISO_F[f][0]}</span>` +
       `${numIn(`data-iso="${k}.${f}"`, nf(st.iso[k][f], 3), ISOS[k] + ' ' + ISO_F[f][0] + ' in ' + ISO_F[f][1])}<span class="pu">${ISO_F[f][1]}</span></div>`).join('') +
@@ -1762,7 +1766,7 @@ $('p-prefs').addEventListener('input', e => {
   else if (el.dataset.coll) { if (v === null || v < 0 || toMm(v, st.units.thick) > 100) return; st.coll = toMm(v, st.units.thick); }
   else if (el.dataset.b314) { if (v === null || v < 0) return; setAdj(el.dataset.b314, v); update(); syncResets(); return; }   // the tape's cap and root, not a DB setting
   else if (el.dataset.iso) { const [k, f] = el.dataset.iso.split('.'); if (!(v > 0)) return; st.iso[k][f] = v; }
-  else if (el.dataset.bar) { const f = el.dataset.bar; if (f === 'wMm' ? !(v !== null && v >= 0 && v <= 100) : !(v > 0)) return; st.barrier[f] = v; }
+  else if (el.dataset.bar) { const f = el.dataset.bar; if (f === 'collW' ? !(v !== null && v >= 0 && v <= 100) : !(v > 0)) return; st.barrier[f] = v; }
   else return;
   saveData(); syncResets();
 });
@@ -1783,7 +1787,7 @@ $('p-prefs').addEventListener('click', e => {
   else if (d.rcoll) st.coll = COLL_DEF;
   else if (d.rb314) { S.cap = DEF.cap; S.root = DEF.root; update(); }
   else if (d.riso) st.iso[d.riso] = { ...ISO_DEF[d.riso] };
-  else if (d.rbar) st.barrier = { ...BAR_DEF, wMm: st.barrier.wMm };   // the measured collimator stays
+  else if (d.rbar) st.barrier = { ...BAR_DEF };
   else return;
   saveData(); renderPrefs(); render(); renderTab();   // render: the schedule list follows the pipe unit
 });
@@ -1801,9 +1805,9 @@ const rhTxt = rh => rh >= 1 ? `${sig(rh)} R/h` : `${sig(rh * 1000)} mR/h`;
 const mTxt = m => `${sig(m)} m (${Math.round(m * 3.2808)} ft)`;
 function renderCalc(full) {
   const k = DB.ui.calc, st = DB.settings, src = calcSrc(), p = st.iso[src.iso], lay = st.barrier.layer, lim = st.barrier.uSv / 1000;
-  const wMm = st.barrier.wMm, coll = k.coll ? collHvl(wMm, p.w) : 0, pb = k.broad ? p.leadb : p.lead, per = Math.pow(2, lay / pb), hvlName = k.broad ? 'HVL in lead, broad beam' : 'HVL in lead';
+  const wMm = st.barrier.collW, coll = k.collOn ? collHvl(wMm, p.w) : 0, pb = k.broad ? p.leadb : p.lead, per = Math.pow(2, lay / pb), hvlName = k.broad ? 'HVL in lead, broad beam' : 'HVL in lead';
   document.querySelectorAll('[data-cmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cmode === k.mode));
-  document.querySelectorAll('[data-ccoll]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.ccoll === '1') === k.coll));
+  document.querySelectorAll('[data-ccoll]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.ccoll === '1') === k.collOn));
   document.querySelectorAll('[data-cbeam]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.cbeam === '1') === k.broad));
   $('bc-lead-f').hidden = k.mode !== 'dist';
   $('bc-room-f').hidden = k.mode !== 'room';
@@ -1812,7 +1816,7 @@ function renderCalc(full) {
     : src.cam ? `${esc(camName(src.cam))}, today.` : `No ${ISOS[src.iso]} camera saved: type the curies.`;
   $('bc-lead').textContent = k.layers;
   $('bc-leadmm').textContent = `${nf(lay, 2)} mm each, ÷${sig(per)} a sheet · ${nf(k.layers * lay, 2)} mm of lead`;
-  $('bc-collnote').innerHTML = wMm > 0 ? `${nf(wMm, 2)} mm tungsten ÷ ${nf(p.w, 2)} = ${nf(collHvl(wMm, p.w), 1)} HVLs for ${ISOS[src.iso]}. Use On for the back and sides it covers. In the open beam it doesn't count: put the steel the beam goes through instead.`
+  $('bc-collnote').innerHTML = wMm > 0 ? `${collName()}: ${nf(wMm, 2)} mm tungsten ÷ ${nf(p.w, 2)} = ${nf(collHvl(wMm, p.w), 1)} HVLs for ${ISOS[src.iso]}. On is for the back and sides it covers; the beam itself gets only the steel it goes through.`
     : `No collimator tungsten thickness yet, so no credit for it. <button type="button" class="linkb" data-open="prefs">Put it in Settings</button>`;
   $('bc-beamnote').textContent = k.broad ? 'Draped blankets let scatter back in. Use this one.' : 'The best case. Real draped blankets won\'t get there.';
   $('bc-lim').innerHTML = `Set the rope with your survey meter. Barrier ${nf(st.barrier.uSv, 2)} µSv/h (${nf(st.barrier.uSv / 10, 3)} mR/h). ${ISOS[src.iso]}: output for barriers ${nf(p.bg, 3)} R/h per Ci at 1 m, ${hvlName} ${nf(pb, 3)} mm. All in <button type="button" class="linkb" data-open="prefs">Settings</button>.`;
@@ -1828,7 +1832,8 @@ function renderCalc(full) {
     rows.push([`HVLs = ${f.join(' + ')}`, `${n.join(' + ')} = ${nf(r.hvls, 2)}`],
       ['Shielded = dose ÷ 2^HVLs', `${usvTxt(USV(d1))} ÷ ${usvTxt(Math.pow(2, r.hvls))} = ${usvTxt(USV(r.s1))} µSv/h at 1 m`],
       ['Barrier = √(shielded ÷ barrier dose rate)', `√(${usvTxt(USV(r.s1))} ÷ ${uLim}) = ${mTxt(r.dist)}`]);
-    return out('Barrier', `${sig(r.dist)} m`, (r.dist < 1 ? 'Under 1 m: arithmetic only, survey it' : `${Math.round(r.dist * 3.2808)} ft`) + (r.hvls > 0 ? ` · no shielding ${sig(r.bare)} m` : ''));
+    const beam = coll ? barrier({ ...base, pbMm: k.layers * lay, collHvl: 0 }) : null;
+    return out(coll ? 'Barrier, back and sides' : 'Barrier', r.dist < 0.1 ? 'Under 0.1 m' : `${sig(r.dist)} m`, (r.dist < 1 ? 'Under 1 m: arithmetic only, survey it' : `${Math.round(r.dist * 3.2808)} ft`) + (beam ? ` · in the beam ${sig(beam.dist)} m` : r.hvls > 0 ? ` · no shielding ${sig(r.bare)} m` : ''));
   }
   if (!(k.room > 0)) return out('Lead', '—', 'Put in the room you have for the barrier');
   const r = layersFor({ ...base, room: k.room, layerMm: lay }), w = barrier({ ...base, pbMm: r.layers * lay });
@@ -1840,13 +1845,13 @@ function renderCalc(full) {
     rows.push([`Sheets = lead ÷ ${nf(lay, 2)} mm, up to a whole sheet`, `${nf(r.pbMm, 1)} ÷ ${nf(lay, 2)} = ${nf(r.pbMm / lay, 2)} → ${r.layers}`],
       [`Barrier with ${r.layers} ${r.layers === 1 ? 'sheet' : 'sheets'}`, mTxt(w.dist)]);
   }
-  return out('Lead', `${r.layers} ${r.layers === 1 ? 'sheet' : 'sheets'}`, r.layers ? `${nf(r.layers * lay, 2)} mm of lead · barrier at ${sig(w.dist)} m` : `No lead needed · barrier at ${sig(w.dist)} m`);
+  return out(coll ? 'Lead, back and sides' : 'Lead', `${r.layers} ${r.layers === 1 ? 'sheet' : 'sheets'}`, r.layers ? `${nf(r.layers * lay, 2)} mm of lead · barrier at ${sig(w.dist)} m` : `No lead needed · barrier at ${sig(w.dist)} m`);
 }
 $('p-calc').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const k = DB.ui.calc, d = b.dataset;
   if (d.cmode) k.mode = d.cmode;
-  else if (d.ccoll) k.coll = d.ccoll === '1';
+  else if (d.ccoll) k.collOn = d.ccoll === '1';
   else if (d.cbeam) k.broad = d.cbeam === '1';
   else if (d.lead) k.layers = Math.max(0, Math.min(50, k.layers + +d.lead));
   else if (d.cuse) k.ci = null;
