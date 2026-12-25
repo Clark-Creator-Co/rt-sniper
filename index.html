@@ -348,7 +348,7 @@ select.cover{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:p
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RT Sniper">
-<meta name="rt-sniper-version" content="7dbe441c1b">
+<meta name="rt-sniper-version" content="0a481cc144">
 <meta name="application-name" content="RT Sniper">
 </head>
 <body>
@@ -1615,7 +1615,7 @@ function scaleSec({ oldSec, oldCi, newCi, oldSfd, newSfd, oldT, newT, hvl, oldFf
   if (oldFf > 0 && newFf > 0) t *= newFf / oldFf;
   return t;
 }
-const ugMm = (f, ofd, sfd) => f * ofd / (sfd - ofd);
+const ugMm = (f, ofd, sod) => f * ofd / sod;
 /* barrier and SCAR (small controlled area radiography). Dose rate at 1 m, no shielding = output × Ci (R/h).
    HVLs = lead ÷ HVL in lead + steel ÷ HVL in steel + the collimator's tungsten ÷ HVL in tungsten. Behind them the dose rate is × ½^HVLs,
    and it falls with 1 ÷ distance²: the barrier is where it is down to the barrier dose rate (limit, mSv/h). 1 R counted as 10 mSv */
@@ -1677,10 +1677,12 @@ const techOf = (tech, kind) => TECHS[tech] ? tech : kind === 'abc' ? 't7' : 't4'
    film for contact and source off cap. The gap shot keeps whatever side is set (null) */
 const techSide = tech => ['t1', 't2', 't3', 't6', 't7'].includes(tech) ? 'source' : tech === 't4' || tech === 't5' ? 'film' : null;
 const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 't7') : (tech === 't6' || tech === 't7' ? 't4' : tech);
-/* SFD, SOD and OFD as on the technique sheet (SOD and OFD Metric Calculations), in mm. cap and root: the code's, c = collimator offset.
-   Contact (Tech 4 and 5): the source sits in the collimator on the top weld's cap, SOD = c + cap + OD − wall − root, OFD = root + wall + cap,
-   so SFD = SOD + OFD = c + OD + 2 × cap (the cap on top and the cap against the film).
+/* SFD and OFD as on the technique sheet (SOD and OFD Metric Calculations), in mm. cap and root: the code's, c = collimator offset.
+   Contact (Tech 4 and 5): the source sits in the collimator on the top weld's cap, OFD = root + wall + cap,
+   SFD = c + OD + 2 × cap (the cap on top and the cap against the film).
    Panoramic: the source is centred and the SFD takes the full reinforcement, as the thickness does (the user's call), SFD = OD ÷ 2 + cap + root.
+   The SOD of those three is the user's own rule, the one on their reports: c + OD − OFD, and OD ÷ 2 − OFD on panoramic. It leaves out the
+   reinforcement that the SFD has on it, so there SOD + OFD is less than the SFD. The SFD sets the shot time.
    Both walls read (Tech 6, 7, gap shot): OFD = cap + OD + cap.
    Tech 6 and 7: the sheet wants an SOD of at least 10 × OD, so SOD = 10 × OD and SFD = SOD + OFD.
    Tech 2 and 3 (SWSI): f = the source size. The SFD that gives a Ug of UG_AIM, SOD = f × OFD ÷ UG_AIM, SFD = SOD + OFD,
@@ -1690,7 +1692,8 @@ const techForKind = (tech, kind) => kind === 'abc' ? (TECHS[tech].both ? tech : 
 const UG_AIM = 0.20;   // mm
 function autoGeo(tech, odMm, wallMm, cap, root, c, f) {
   const both = TECHS[tech].both, ofd = both ? odMm + 2 * cap : root + wallMm + cap;
-  if (tech === 't4' || tech === 't5') { const sod = c + cap + odMm - wallMm - root; return { sfd: sod + ofd, sod, ofd }; }
+  if (tech === 't4' || tech === 't5') return { sfd: c + odMm + 2 * cap, sod: c + odMm - ofd, ofd };
+  if (tech === 't1') return { sfd: odMm / 2 + cap + root, sod: odMm / 2 - ofd, ofd };
   if (tech === 't6' || tech === 't7') { const sod = 10 * odMm; return { sfd: sod + ofd, sod, ofd }; }
   if (tech === 't2' || tech === 't3') {
     const max = tech === 't2' ? odMm - wallMm - root + cap : Infinity;
@@ -1698,7 +1701,7 @@ function autoGeo(tech, odMm, wallMm, cap, root, c, f) {
     const aim = f * ofd / UG_AIM + ofd, up = Math.ceil(aim / 25.4 - 1e-9) * 25.4, far = up > max, sfd = far ? max : up;
     return { sfd, sod: sfd - ofd, ofd, aim, up, max, far };
   }
-  return { sfd: tech === 't1' ? odMm / 2 + cap + root : tech === 'gap' ? GAP_SFD : null, sod: null, ofd };
+  return { sfd: tech === 'gap' ? GAP_SFD : null, sod: null, ofd };
 }
 function fmtTime(sec) {
   if (!isNum(sec) || sec < 0) return '—';
@@ -2041,12 +2044,13 @@ function thickNow() {
   const P = pipeNow(), t = techNow(), one = TECHS[t].walls === 1, R = reinfNow(), a = { ...autoThick(P.wmm, one, R.mm), what: R.what }, pipe = `${cur.name} ${schLabel(S.sch)}`;
   return DB.ui.thick ? { mm: DB.ui.thick, how: 'typed', auto: a, pipe } : { mm: a.mm, how: t === 't1' ? 'panoramic' : one ? '1 wall' : '2 walls', auto: a, pipe };
 }
-/* the SFD and OFD in use: what was typed, or else the technique sheet's value for the technique */
+/* the SFD, SOD and OFD in use: the SFD that was typed (then SOD = SFD − OFD), or else what goes with the technique. sod is null when there is none */
 function geoNow() {
   const P = pipeNow(), ui = DB.ui, tech = techNow(), R = reinfNow(), c = ui.coll ? DB.settings.coll : 0;   // collimator off: the source sits on the cap
   const cam = srcNow().cam, f = cam && cam.diag ? cam.diag : 0;   // the source size, for the SWSI SFD
   const auto = autoGeo(tech, P.odMm, P.wmm, R.cap, R.root, c, f);
-  return { tech, f, r: R.mm, cap: R.cap, root: R.root, c, wall: P.wmm, od: P.odMm, auto, sfd: ui.sfd || auto.sfd, ofd: auto.ofd };
+  const sfd = ui.sfd || auto.sfd, sod = ui.sfd || auto.sod == null ? sfd - auto.ofd : auto.sod;
+  return { tech, f, r: R.mm, cap: R.cap, root: R.root, c, wall: P.wmm, od: P.odMm, auto, sfd, sod: sod > 0 ? sod : null, ofd: auto.ofd };
 }
 /* Shots has three tabs of its own: Shot time (with Ug and Decay), Density and Scale */
 function showSub() {
@@ -2115,7 +2119,7 @@ function renderShots() {
   const o = v => len(v, u.ofd), sm = v => `${o(v)} ${u.ofd}`, sv = v => `${len(v, u.sfd)} ${u.sfd}`, tn = v => len(v, u.thick), tv = v => `${tn(v)} ${u.thick}`;
   const both = (mm, x) => u.sfd === u.ofd ? x : `${x} (${sv(mm)})`;   // the SFD in its own unit too
   const ga = geo.auto, ct = geo.tech === 't4' || geo.tech === 't5', bothW = TECHS[geo.tech].both, dist = [];
-  const wl = len(geo.wall, u.ofd, 1), sod = geo.sfd > geo.ofd ? geo.sfd - geo.ofd : null, fF = src.cam && src.cam.diag;
+  const wl = len(geo.wall, u.ofd, 1), sod = geo.sod, fF = src.cam && src.cam.diag;
   // reinforcement as one term. Outside the pipe the beam crosses the cap of both welds (the sheet's cap ... cap):
   // that is the reinforcement when cap = root (B31.3, B31.4 as set by default), 2 × reinforcement on Z662 (cap only)
   const eq = Math.abs(geo.cap - geo.root) < 1e-9, outF = eq ? 'reinforcement' : geo.root > 0 ? '2 × cap' : '2 × reinforcement', outN = eq ? o(geo.r) : `2 × ${o(geo.cap)}`;
@@ -2149,9 +2153,11 @@ function renderShots() {
     if (sheet) dist.push(big ? ['Tech 6 and 7', 'For 3.5 in OD and under']
       : ['Sheet: SOD at least 10 × OD', `10 × ${o(geo.od)} = ${sm(10 * geo.od)}` + (sod && sod < 10 * geo.od - 0.05 ? ' · this SOD is short' : '')]);
     dist.push(ofdRow);
-    if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']);
+    if (ui.sfd || ga.sod == null) { if (geo.sfd > 0) dist.push(['SOD = SFD − OFD', sod ? `${o(geo.sfd)} − ${o(geo.ofd)} = ${sm(sod)}` : 'The SFD must be more than the OFD']); }
+    else if (ct) dist.push([geo.c ? 'SOD = OD + collimator − OFD' : 'SOD = OD − OFD, no collimator', `${o(geo.od)}${geo.c ? ` + ${o(geo.c)}` : ''} − ${o(geo.ofd)} = ${sm(sod)}`]);
+    else dist.push(['SOD = OD ÷ 2 − OFD', sod ? `${o(geo.od)} ÷ 2 − ${o(geo.ofd)} = ${sm(sod)}` : 'The OFD is more than half the OD']);
   }
-  if (fF && sod && !src.xray) dist.push(['Ug = F × OFD ÷ SOD', `${len(fF, 'mm')} × ${o(geo.ofd)} ÷ ${o(sod)} = ${ugMm(fF, geo.ofd, geo.sfd).toFixed(2)} mm`]);
+  if (fF && sod && !src.xray) dist.push(['Ug = F × OFD ÷ SOD', `${len(fF, 'mm')} × ${o(geo.ofd)} ÷ ${o(sod)} = ${ugMm(fF, geo.ofd, sod).toFixed(2)} mm`]);
   $('w-dist').innerHTML = fxRows(dist);
   const tAuto = [`Thickness = ${a.walls === 1 ? 'wall' : '2 × wall'} + reinforcement`, `${a.walls === 1 ? '' : '2 × '}${len(a.wall, u.thick, 1)} + ${tn(a.reinf)} = ${tv(a.mm)}`];
   const thick = th.how === 'typed' ? [['Thickness typed', tv(th.mm)], ['Auto: ' + tAuto[0], tAuto[1]]] : [tAuto];
@@ -2224,17 +2230,17 @@ function renderChem() {
   $('ch-work').textContent = `Test ${fmtTime(k.dev)} at ${deg(then)} = ${pc(r.testPct)} of chart · × ${nf(k.want, 2)} ÷ ${nf(k.got, 2)} = ${pc(r.newPct)} of ${fmtTime(chart)} at ${deg(k.now)} · ${agit}` +
     (short ? shortTxt : r.far ? (r.newPct > 2 ? '. Over double the chart time: check the exposure.' : '. Under half the chart time: check the exposure.') : '');
 }
-/* the camera card's numbers: F from the camera, reinforcement and OFD from the pipe and set-up, SOD = SFD − OFD, Ug = F × OFD ÷ SOD */
+/* the camera card's numbers: F from the camera, reinforcement, OFD and SOD from the pipe and set-up, Ug = F × OFD ÷ SOD */
 function renderUg(src) {
   const u = DB.settings.units, f = (src.cam && src.cam.diag) || null, geo = geoNow(), sfd = geo.sfd, ofd = geo.ofd, a = thickNow().auto;
-  const sod = sfd && ofd && sfd > ofd ? sfd - ofd : null, ug = f && sod ? ugMm(f, ofd, sfd) : NaN, v = (mm, unit) => isPos(mm) ? len(mm, unit) : '—';
+  const sod = geo.sod, ug = f && sod ? ugMm(f, ofd, sod) : NaN, v = (mm, unit) => isPos(mm) ? len(mm, unit) : '—';
   $('g-f-l').textContent = `F ${u.diag}`; $('g-f').textContent = v(f, u.diag);
   $('g-r-l').textContent = `Reinf ${u.thick}`; $('g-r').textContent = len(a.reinf, u.thick);
   $('g-ofd-l').textContent = `OFD ${u.ofd}`; $('g-ofd').textContent = v(ofd, u.ofd);
   $('g-sod-l').textContent = `SOD ${u.ofd}`; $('g-sod').textContent = v(sod, u.ofd);
   $('g-ug').textContent = isNum(ug) ? ug.toFixed(2) : '—';
   $('g-work').textContent = src.xray ? 'No Ug for X-ray: F is the focal spot.' : !f ? (src.cam ? 'Add the capsule diagonal on the Cameras tab to get Ug.' : 'Pick a camera to get Ug.')
-    : !sfd ? 'Type the SFD below to get Ug.' : !sod ? 'The SFD must be more than the OFD.' : '';
+    : !sfd ? 'Type the SFD below to get Ug.' : !sod ? (DB.ui.sfd || geo.auto.sod == null ? 'The SFD must be more than the OFD.' : 'The OFD is more than half the OD.') : '';
 }
 $('s-sauto').addEventListener('click', () => { DB.ui.sfd = null; saveData(); renderShots(); });
 function renderScale(src) {
